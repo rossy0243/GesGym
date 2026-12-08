@@ -334,6 +334,21 @@ class PaymentQuerySet(models.QuerySet):
             .exclude(category__in=Payment.CATEGORIES_HORS_DECAISSEMENT)
         )
 
+    def contre_recettes(self):
+        """
+        Ce qui vient en deduction des recettes : corrections de vente et
+        remboursements d'abonnement.
+
+        Ni une recette ni une depense. Le chiffre d'affaires d'une periode est
+        ``recettes() - contre_recettes()`` : sans cette deduction, une vente
+        remboursee resterait comptee comme si l'argent etait toujours la.
+        """
+        return self.filter(
+            type="out",
+            status="success",
+            category__in=Payment.CATEGORIES_CONTRE_RECETTE,
+        )
+
     def offerts(self):
         """
         Les gestes offerts, annulations comprises.
@@ -387,6 +402,7 @@ class Payment(models.Model):
         ("expense_refund", "Retour de decaissement"),
         ("cash_injection", "Apport en caisse"),
         ("sale_correction", "Correction de vente"),
+        ("subscription_refund", "Remboursement d'abonnement"),
         ("other", "Autre"),
     )
 
@@ -413,7 +429,14 @@ class Payment(models.Model):
     #
     # Toute lecture des decaissements passe par ``Payment.objects.sorties`` et
     # ecarte ces categories.
-    CATEGORIES_HORS_DECAISSEMENT = frozenset({"sale_correction"})
+    #
+    # Un remboursement d'abonnement suit la meme regle. L'argent sort bien du
+    # tiroir, mais la salle n'a rien achete : il rend une recette, il ne paie
+    # pas une charge. La vente d'origine reste dans sa journee ; le
+    # remboursement, date du jour ou il est verse, vient en deduction des
+    # encaissements de ce jour-la.
+    CATEGORIES_CONTRE_RECETTE = frozenset({"sale_correction", "subscription_refund"})
+    CATEGORIES_HORS_DECAISSEMENT = CATEGORIES_CONTRE_RECETTE
 
     gym = models.ForeignKey(
         Gym,

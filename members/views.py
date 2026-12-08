@@ -14,7 +14,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import redirect
 from django.db.models import Model, Subquery
-from django.db.models import Q, Exists, OuterRef, Count
+from django.db.models import Q, Exists, OuterRef, Count, Sum
 from django.core.paginator import Paginator
 from django.urls import reverse
 from django.utils.html import format_html
@@ -2076,6 +2076,44 @@ def edit_member(request, member_id):
     return JsonResponse(data)
 
 
+def _annulation_de(abonnement, aujourd_hui, peut_annuler):
+    """
+    Ce que la fiche montre d'une annulation : faite, ou a proposer.
+
+    Le prorata n'est calcule que pour qui peut annuler : c'est un montant de
+    caisse, il n'a rien a faire dans la fiche d'un receptionniste.
+    """
+    from subscriptions import annulations
+
+    if abonnement.is_cancelled:
+        auteur = abonnement.cancelled_by
+        rendu = (
+            abonnement.payments.filter(
+                category="subscription_refund", status="success"
+            ).aggregate(total=Sum("amount_cdf"))["total"]
+            or 0
+        )
+        return {
+            "at": timezone.localtime(abonnement.cancelled_at).strftime("%d/%m/%Y"),
+            "by": (auteur.get_full_name() or auteur.username) if auteur else "",
+            "reason": abonnement.cancellation_reason,
+            "refunded_cdf": f"{rendu:.0f}",
+        }
+
+    if not peut_annuler or not abonnement.is_active:
+        return None
+
+    restants, total = annulations.jours_restants(abonnement, aujourd_hui)
+    vente = annulations._ventes(abonnement).last()
+    return {
+        "paid_cdf": f"{annulations.montant_encaisse(abonnement):.0f}",
+        "proposed_cdf": f"{annulations.remboursement_propose(abonnement, aujourd_hui):.0f}",
+        "days_left": restants,
+        "days_total": total,
+        "sale_method": vente.method if vente else "cash",
+    }
+
+
 def _subscription_history(request, member):
     """
     Tous les abonnements du membre, pas seulement celui en cours.
@@ -2100,7 +2138,9 @@ def _subscription_history(request, member):
     )
 
     for abonnement in abonnements:
-        if not abonnement.is_active:
+        if abonnement.is_cancelled:
+            etat = "Annule"
+        elif not abonnement.is_active:
             etat = "Inactif"
         elif abonnement.start_date > aujourd_hui:
             etat = "A venir"
@@ -2141,8 +2181,17 @@ def _subscription_history(request, member):
             "can_correct": peut_corriger and abonnement.plan is not None,
             # Corriger la formule, en revanche, reste possible sans elle : c'est
             # meme le seul moyen d'en redonner une a un abonnement orphelin.
-            "can_correct_plan": peut_corriger,
+            "can_correct_plan": peut_corriger and not abonnement.is_cancelled,
             "corrections": traces,
+            # L'annulation : un abonnement deja termine n'a plus rien a rendre
+            # ni d'acces a couper, il n'est donc pas propose.
+            "can_cancel": (
+                peut_corriger
+                and abonnement.is_active
+                and not abonnement.is_cancelled
+                and abonnement.end_date >= aujourd_hui
+            ),
+            "cancellation": _annulation_de(abonnement, aujourd_hui, peut_corriger),
         })
 
     return historique

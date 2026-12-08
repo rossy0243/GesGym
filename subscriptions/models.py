@@ -260,6 +260,23 @@ class MemberSubscription(models.Model):
     is_paused = models.BooleanField(default=False, verbose_name="Abonnement en pause")
     paused_at = models.DateTimeField(null=True, blank=True, verbose_name="Date de mise en pause")
 
+    # L'annulation par l'administrateur. L'abonnement n'est pas supprime : sa
+    # vente reste dans sa journee, et ce qui a ete rendu au membre se lit dans
+    # la caisse, a la date du remboursement. Ces champs disent seulement qui a
+    # arrete l'abonnement, quand, et pourquoi.
+    cancelled_at = models.DateTimeField(null=True, blank=True, verbose_name="Annule le")
+    cancelled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="subscriptions_cancelled",
+        verbose_name="Annule par",
+    )
+    cancellation_reason = models.CharField(
+        max_length=255, blank=True, default="", verbose_name="Motif d'annulation"
+    )
+
     class Meta:
 
         ordering = ["-start_date"]
@@ -331,6 +348,10 @@ class MemberSubscription(models.Model):
         self.save()
         return paused_duration
     
+    @property
+    def is_cancelled(self):
+        return self.cancelled_at is not None
+
     def __str__(self):
         return f"{self.member} - {self.plan}"
 
