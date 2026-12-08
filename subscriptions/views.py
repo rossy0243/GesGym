@@ -24,6 +24,7 @@ from smartclub.access_control import (
 )
 from smartclub.decorators import module_required
 
+from etudiants import services as etudiants_services
 from subscriptions import avantages
 from products.models import Product
 from members.models import Member
@@ -383,19 +384,35 @@ def create_subscription(request):
             currency = form.cleaned_data["currency"]
 
             try:
-                subscription, payment = record_subscription_payment(
+                # Formule etudiant : l'universite est exigee avant d'encaisser,
+                # et le rattachement se fait dans la meme transaction.
+                universite = etudiants_services.universite_pour_vente(
                     gym=request.gym,
                     member=member,
                     plan=plan,
-                    currency=currency,
-                    method=payment_method,
-                    start_date=start_date,
-                    auto_renew=auto_renew,
-                    confirm_closed_period=form.cleaned_data.get(
-                        "confirm_closed_period", False
-                    ),
-                    created_by=request.user,
+                    universite_id=request.POST.get("universite"),
                 )
+                with transaction.atomic():
+                    subscription, payment = record_subscription_payment(
+                        gym=request.gym,
+                        member=member,
+                        plan=plan,
+                        currency=currency,
+                        method=payment_method,
+                        start_date=start_date,
+                        auto_renew=auto_renew,
+                        confirm_closed_period=form.cleaned_data.get(
+                            "confirm_closed_period", False
+                        ),
+                        created_by=request.user,
+                    )
+                    if universite:
+                        etudiants_services.rattacher(
+                            member=member,
+                            universite=universite,
+                            par=request.user,
+                            carte_verifiee=request.POST.get("carte_etudiant_vue") == "on",
+                        )
             except ValidationError as exc:
                 periode_close = getattr(exc, "code", None) == "periode_close"
                 form.add_error(None, exc.messages[0] if getattr(exc, "messages", None) else str(exc))
@@ -447,10 +464,18 @@ def create_subscription(request):
     else:
         form = MemberSubscriptionForm(gym=request.gym)
 
+    formules_etudiant_ids = etudiants_services.ids_formules_etudiant(request.gym)
     return render(
         request,
         "subscriptions/create_subscription.html",
-        {"form": form, "periode_close": periode_close},
+        {
+            "form": form,
+            "periode_close": periode_close,
+            "formules_etudiant": SubscriptionPlan.objects.filter(pk__in=formules_etudiant_ids),
+            "universites": etudiants_services.universites_proposees(request.gym)
+            if formules_etudiant_ids else [],
+            "universite_choisie": request.POST.get("universite", ""),
+        },
     )
 
 

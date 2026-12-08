@@ -115,6 +115,11 @@
                                 Preinscriptions
                             </a>
                         </li>
+                        <li class="nxl-item {% if nav_sub == 'etudiants' and nav_active == 'clients' %}active{% endif %}" id="nav-clients-etudiants">
+                            <a class="nxl-link" href="{% url 'etudiants:liste' %}">
+                                Etudiants
+                            </a>
+                        </li>
 
                     </ul>
                 </li>
@@ -201,6 +206,13 @@
                                 Etat de lieu
                             </a>
                         </li>
+                        {% if module_members %}
+                        <li class="nxl-item {% if nav_sub == 'etudiants' and nav_active == 'rapports' %}active{% endif %}">
+                            <a class="nxl-link" href="{% url 'etudiants:statistiques' %}">
+                                Etudiants par universite
+                            </a>
+                        </li>
+                        {% endif %}
                     </ul>
                 </li>
                 {% endif %}
