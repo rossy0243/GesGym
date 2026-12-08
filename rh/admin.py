@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Attendance, Employee, PaymentRecord
+from .models import Attendance, Employee, PayConfiguration, PaymentRecord
 
 
 @admin.register(Employee)
@@ -59,3 +59,11 @@ class PaymentRecordAdmin(admin.ModelAdmin):
 
     organization.short_description = "Organisation"
     organization.admin_order_field = "gym__organization__name"
+
+
+@admin.register(PayConfiguration)
+class PayConfigurationAdmin(admin.ModelAdmin):
+    list_display = ("name", "gym", "role", "compensation_type", "amount", "is_active")
+    list_filter = ("compensation_type", "is_active", "gym")
+    search_fields = ("name", "gym__name")
+    autocomplete_fields = ("gym",)

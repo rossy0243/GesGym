@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h1 class="mb-0">Configurations de paie</h1>
+        <div>
+            <a href="{% url 'rh:pay_configuration_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Nouvelle configuration
+            </a>
+            <a href="{% url 'rh:payroll_dashboard' %}" class="btn btn-secondary">
+                <i class="fas fa-money-bill"></i> Paie mensuelle
+            </a>
+        </div>
+    </div>
+
+    <div class="alert alert-info">
+        Une configuration fixe le mode de remuneration et le montant d'un poste.
+        Affectez-la a un employe depuis sa fiche : son salaire en est recopie.
+        Modifier une configuration met a jour tous les employes qui la portent ;
+        les bulletins deja payes ne changent pas.
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            {% if configurations %}
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Poste</th>
+                            <th>Mode</th>
+                            <th>Montant</th>
+                            <th>Employes actifs</th>
+                            <th>Statut</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for configuration in configurations %}
+                        <tr>
+                            <td>
+                                <strong>{{ configuration.name }}</strong>
+                                {% if configuration.notes %}<br><small class="text-muted">{{ configuration.notes }}</small>{% endif %}
+                            </td>
+                            <td>{{ configuration.get_role_display|default:"Tous les postes" }}</td>
+                            <td>{{ configuration.get_compensation_type_display }}</td>
+                            <td>{{ configuration.amount }} CDF{% if configuration.compensation_type == 'daily' %} / jour{% else %} / mois{% endif %}</td>
+                            <td>{{ configuration.nombre_employes }}</td>
+                            <td>
+                                <span class="badge {% if configuration.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {% if configuration.is_active %}Active{% else %}Inactive{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{% url 'rh:pay_configuration_update' configuration.id %}" class="btn btn-outline-primary btn-sm">Modifier</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted mb-0">Aucune configuration pour le moment. Creez-en une par poste (ex : "Coach temps plein", "Accueil journalier").</p>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if sans_configuration %}
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Employes payes sans configuration ({{ sans_configuration|length }})</h5>
+        </div>
+        <div class="card-body">
+            <p class="text-muted">Leur salaire est saisi a la main sur leur fiche. Il reste valable ; affectez-leur une configuration quand vous le souhaitez.</p>
+            <ul class="mb-0">
+                {% for employee in sans_configuration %}
+                <li>
+                    <a href="{% url 'rh:update' employee.id %}">{{ employee.name }}</a>
+                    - {{ employee.get_role_display }} - {{ employee.get_compensation_label }} : {{ employee.get_compensation_amount }} CDF
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

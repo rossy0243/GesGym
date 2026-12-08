@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -25,6 +25,7 @@ from .forms import (
     EmployeeForm,
     LeaveRequestForm,
     OvertimeEntryForm,
+    PayConfigurationForm,
     PaymentForm,
     PayrollAdjustmentForm,
     PayrollContributionRuleForm,
@@ -35,6 +36,7 @@ from .models import (
     Employee,
     LeaveRequest,
     OvertimeEntry,
+    PayConfiguration,
     PaymentRecord,
     PayrollAdjustment,
     PayrollContributionRule,
@@ -155,7 +157,7 @@ def _log_workflow_action(slip, user, action, note=""):
 @role_required(RH_EMPLOYEE_ROLES)
 def employee_list(request):
     gym = request.gym
-    employees = Employee.objects.filter(gym=gym).order_by("name")
+    employees = Employee.objects.filter(gym=gym).select_related("pay_configuration").order_by("name")
 
     role_filter = request.GET.get("role")
     if role_filter:
@@ -247,7 +249,7 @@ def employee_create(request):
     gym = request.gym
 
     if request.method == "POST":
-        form = EmployeeForm(request.POST)
+        form = EmployeeForm(request.POST, gym=gym)
         if form.is_valid():
             employee = form.save(commit=False)
             employee.gym = gym
@@ -273,7 +275,7 @@ def employee_create(request):
             messages.success(request, f'Employe "{employee.name}" cree avec succes. {email_status}')
             return redirect("rh:detail", employee_id=employee.id)
     else:
-        form = EmployeeForm()
+        form = EmployeeForm(gym=gym)
 
     return render(request, "rh/employee_form.html", {"gym": gym, "form": form, "title": "Ajouter un employe"})
 
@@ -285,7 +287,7 @@ def employee_update(request, employee_id):
     employee = get_object_or_404(Employee, id=employee_id, gym=request.gym)
 
     if request.method == "POST":
-        form = EmployeeForm(request.POST, instance=employee)
+        form = EmployeeForm(request.POST, instance=employee, gym=request.gym)
         if form.is_valid():
             # Releve avant enregistrement : une modification de salaire doit
             # pouvoir se relire plus tard, avec l'ancienne et la nouvelle valeur.
@@ -310,7 +312,7 @@ def employee_update(request, employee_id):
                 _retirer_des_lecteurs(request, employee)
             return redirect("rh:detail", employee_id=employee.id)
     else:
-        form = EmployeeForm(instance=employee)
+        form = EmployeeForm(instance=employee, gym=request.gym)
 
     return render(
         request,
@@ -727,3 +729,113 @@ def download_payslip_pdf(request, employee_id, year, month):
             lines.append(f"- {line['name']} ({line['party_label']}) : {line['amount']} CDF")
     filename = f"bulletin-paie-{employee.id}-{year}-{month}.pdf"
     return _simple_pdf_response(filename, lines)
+
+
+@login_required
+@module_required("RH")
+@role_required(RH_PAYROLL_ROLES)
+def pay_configuration_list(request):
+    gym = request.gym
+    configurations = (
+        PayConfiguration.objects.filter(gym=gym)
+        .annotate(nombre_employes=Count("employees", filter=Q(employees__is_active=True)))
+        .order_by("-is_active", "name")
+    )
+    sans_configuration = Employee.objects.filter(gym=gym, is_active=True, pay_configuration__isnull=True).exclude(
+        role=Employee.ROLE_PROPRIETAIRE
+    )
+    context = {
+        "gym": gym,
+        "configurations": configurations,
+        "sans_configuration": sans_configuration.order_by("name"),
+    }
+    return render(request, "rh/pay_configuration_list.html", context)
+
+
+def _pay_configuration_snapshot(configuration):
+    return {
+        "nom": configuration.name,
+        "poste": configuration.role,
+        "mode": configuration.compensation_type,
+        "montant": str(configuration.amount),
+        "active": configuration.is_active,
+    }
+
+
+@login_required
+@module_required("RH")
+@role_required(RH_PAYROLL_ROLES)
+def pay_configuration_create(request):
+    gym = request.gym
+    if request.method == "POST":
+        form = PayConfigurationForm(request.POST, gym=gym)
+        if form.is_valid():
+            configuration = form.save(commit=False)
+            configuration.gym = gym
+            configuration.save()
+            log_sensitive_action(
+                request,
+                "rh.pay_configuration_created",
+                "PayConfiguration",
+                configuration.name,
+                metadata={"configuration_id": configuration.id, **_pay_configuration_snapshot(configuration)},
+                gym=gym,
+            )
+            messages.success(request, f'Configuration "{configuration.name}" creee.')
+            return redirect("rh:pay_configuration_list")
+    else:
+        form = PayConfigurationForm(gym=gym, initial={"role": request.GET.get("role", "")})
+    return render(
+        request,
+        "rh/pay_configuration_form.html",
+        {"gym": gym, "form": form, "title": "Nouvelle configuration de paie"},
+    )
+
+
+@login_required
+@module_required("RH")
+@role_required(RH_PAYROLL_ROLES)
+def pay_configuration_update(request, configuration_id):
+    gym = request.gym
+    configuration = get_object_or_404(PayConfiguration, id=configuration_id, gym=gym)
+    employes = configuration.employees.filter(is_active=True).order_by("name")
+    if request.method == "POST":
+        avant = _pay_configuration_snapshot(PayConfiguration.objects.get(pk=configuration.pk))
+        form = PayConfigurationForm(request.POST, instance=configuration, gym=gym)
+        if form.is_valid():
+            # La configuration et ses employes changent ensemble, ou pas du
+            # tout : une paie a moitie recopiee serait pire que l'ancienne.
+            with transaction.atomic():
+                configuration = form.save()
+                nombre = configuration.propagate_to_employees()
+            log_sensitive_action(
+                request,
+                "rh.pay_configuration_updated",
+                "PayConfiguration",
+                configuration.name,
+                metadata={
+                    "configuration_id": configuration.id,
+                    "avant": avant,
+                    "apres": _pay_configuration_snapshot(configuration),
+                    "employes_mis_a_jour": nombre,
+                },
+                gym=gym,
+            )
+            message = f'Configuration "{configuration.name}" modifiee.'
+            if nombre:
+                message += f" {nombre} fiche(s) d'employe mise(s) a jour."
+            messages.success(request, message)
+            return redirect("rh:pay_configuration_list")
+    else:
+        form = PayConfigurationForm(instance=configuration, gym=gym)
+    return render(
+        request,
+        "rh/pay_configuration_form.html",
+        {
+            "gym": gym,
+            "form": form,
+            "configuration": configuration,
+            "employes": employes,
+            "title": f"Modifier la configuration {configuration.name}",
+        },
+    )

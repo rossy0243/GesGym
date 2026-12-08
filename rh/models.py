@@ -70,6 +70,15 @@ class Employee(models.Model):
     compensation_type = models.CharField(max_length=20, choices=COMPENSATION_TYPE_CHOICES, default=COMPENSATION_DAILY)
     daily_salary = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     monthly_salary = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    # Facultative : sans configuration, le mode et le montant se saisissent a
+    # la main, comme avant. Avec, ils sont recopies depuis la configuration.
+    pay_configuration = models.ForeignKey(
+        "PayConfiguration",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="employees",
+    )
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -93,6 +102,8 @@ class Employee(models.Model):
         # et pour les presences, pas pour la paie : il ne se verse pas un
         # salaire par ce module. Lui en imposer un ferait grossir la masse
         # salariale d'un montant que la salle ne doit a personne.
+        if self.pay_configuration_id and self.gym_id and self.pay_configuration.gym_id != self.gym_id:
+            raise ValidationError({"pay_configuration": "La configuration de paie doit appartenir a la meme salle."})
         if self.role != self.ROLE_PROPRIETAIRE:
             if self.compensation_type == self.COMPENSATION_DAILY and self.daily_salary <= 0:
                 raise ValidationError({"daily_salary": "Le salaire journalier doit etre superieur a zero."})
@@ -100,6 +111,8 @@ class Employee(models.Model):
                 raise ValidationError({"monthly_salary": "Le salaire mensuel doit etre superieur a zero."})
 
     def save(self, *args, **kwargs):
+        if self.pay_configuration_id:
+            self.pay_configuration.apply_to(self)
         self.full_clean()
         super().save(*args, **kwargs)
 
@@ -196,6 +209,71 @@ class Employee(models.Model):
                 current_date = date(year, month - 1, 1)
 
         return unpaid_months
+
+
+class PayConfiguration(models.Model):
+    """
+    Une maniere de payer, definie une fois et affectee a plusieurs employes.
+
+    Elle reprend les deux modes que la paie sait deja calculer : journalier
+    (paye par jour de presence et de conge paye) et mensuel fixe (moins les
+    conges sans solde). Le calcul ne change pas : l'employe recoit une copie
+    du mode et du montant, et c'est toujours sa fiche que lit le bulletin.
+    Une modification de la configuration est recopiee sur tous les employes
+    qui la portent.
+
+    Le poste n'est qu'une indication pour retrouver la bonne configuration :
+    rien n'interdit d'affecter la configuration "Coach senior" a un manager.
+    """
+
+    gym = models.ForeignKey(Gym, on_delete=models.CASCADE, related_name="pay_configurations", db_index=True)
+    name = models.CharField(max_length=120)
+    role = models.CharField(max_length=50, choices=Employee.ROLE_CHOICES, blank=True)
+    compensation_type = models.CharField(
+        max_length=20, choices=Employee.COMPENSATION_TYPE_CHOICES, default=Employee.COMPENSATION_DAILY
+    )
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    notes = models.CharField(max_length=255, blank=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(fields=["gym", "name"], name="rh_payconfig_nom_unique_par_salle"),
+        ]
+
+    def __str__(self):
+        return f"{self.name} - {self.amount} CDF ({self.get_compensation_type_display().lower()})"
+
+    def clean(self):
+        super().clean()
+        if self.amount is not None and self.amount <= 0:
+            raise ValidationError({"amount": "Le montant doit etre superieur a zero."})
+
+    def save(self, *args, **kwargs):
+        self.amount = _money(self.amount)
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+    def apply_to(self, employee):
+        """Recopie le mode et le montant sur la fiche, sans l'enregistrer."""
+        employee.compensation_type = self.compensation_type
+        if self.compensation_type == Employee.COMPENSATION_MONTHLY:
+            employee.monthly_salary = self.amount
+            employee.daily_salary = Decimal("0")
+        else:
+            employee.daily_salary = self.amount
+            employee.monthly_salary = Decimal("0")
+
+    def propagate_to_employees(self):
+        """Recopie la configuration sur ses employes. Renvoie leur nombre."""
+        employees = list(self.employees.all())
+        for employee in employees:
+            self.apply_to(employee)
+            employee.save(update_fields=["compensation_type", "daily_salary", "monthly_salary"])
+        return len(employees)
 
 
 class Attendance(models.Model):
@@ -649,6 +727,12 @@ class PayrollSlip(models.Model):
                 "net_salary": Decimal("0"),
             },
         )
+        # Un bulletin paye est fige : il dit ce qui a ete verse. Sans ce garde,
+        # une hausse de salaire - ou la modification d'une configuration de
+        # paie, qui touche plusieurs employes d'un coup - reecrivait le net
+        # des mois deja regles.
+        if slip.status == cls.STATUS_PAID and slip.payment_record_id:
+            return slip
         if payment_record and not slip.payment_record_id:
             slip.payment_record = payment_record
         if payment_record and payment_record.is_paid and payment_record.pos_payment_id:

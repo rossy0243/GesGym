@@ -88,7 +88,7 @@
 
                     <p class="card-text">
                         <strong>Role :</strong> {{ employee.get_role_display }}<br>
-                        <strong>Remuneration :</strong> {{ employee.get_compensation_label }}<br>
+                        <strong>Remuneration :</strong> {{ employee.get_compensation_label }}{% if employee.pay_configuration %} ({{ employee.pay_configuration.name }}){% endif %}<br>
                         {% if employee.compensation_type == 'monthly' %}
                         <strong>Salaire mensuel :</strong> {{ employee.monthly_salary }} CDF<br>
                         {% else %}
