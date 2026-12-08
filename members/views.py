@@ -14,7 +14,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import redirect
 from django.db.models import Model, Subquery
-from django.db.models import Q, Exists, OuterRef, Count
+from django.db.models import BooleanField, Case, Q, Exists, OuterRef, Count, When
 from django.core.paginator import Paginator
 from django.urls import reverse
 from django.utils.html import format_html
@@ -1700,6 +1700,8 @@ def member_api_coaching_feedback(request):
 #######   liste  ######
 # Paliers d'expiration proposes par le tableau de bord.
 EXPIRING_WINDOWS = (1, 3, 7, 15)
+# Une formule de cette duree est un passage journalier.
+DUREE_JOURNALIER = 1
 
 
 @login_required
@@ -1761,6 +1763,11 @@ def member_list(request):
         .order_by("end_date")
         .values("end_date")[:1]
     )
+    # Dernier abonnement du membre, actif ou non : sa formule dit si c'etait
+    # un passage journalier.
+    dernier_abonnement = MemberSubscription.objects.filter(
+        member=OuterRef("pk")
+    ).order_by("-end_date", "-id")
     any_access_exists = AccessLog.objects.filter(member=OuterRef("pk"))
     recent_access_exists = AccessLog.objects.filter(
         member=OuterRef("pk"),
@@ -1780,6 +1787,22 @@ def member_list(request):
             has_any_access=Exists(any_access_exists),
             has_recent_access=Exists(recent_access_exists),
             active_subscription_end=Subquery(active_subscription_end),
+            dernier_plan_jours=Subquery(
+                dernier_abonnement.values("plan__duration_days")[:1]
+            ),
+            derniere_fin=Subquery(dernier_abonnement.values("end_date")[:1]),
+        )
+        .annotate(
+            journalier_expire=Case(
+                When(
+                    has_active_subscription=False,
+                    dernier_plan_jours=DUREE_JOURNALIER,
+                    derniere_fin__lt=today,
+                    then=True,
+                ),
+                default=False,
+                output_field=BooleanField(),
+            )
         )
     )
 
@@ -1794,6 +1817,17 @@ def member_list(request):
     created_from = request.GET.get("created_from")
     created_to = request.GET.get("created_to")
     sort = request.GET.get("sort", "newest")
+
+    # Passages journaliers termines : un client d'un jour ne doit pas
+    # encombrer la liste une fois son jour passe. Ils restent trouvables par
+    # la recherche - pour lui revendre un passage quand il revient - et par
+    # le filtre qui leur est dedie. Rien n'est supprime.
+    journaliers_masques = 0
+    if status == "daily_expired":
+        members = members.filter(journalier_expire=True)
+    elif not search:
+        journaliers_masques = members.filter(journalier_expire=True).count()
+        members = members.filter(journalier_expire=False)
 
     # 🔍 Recherche
     if search:
@@ -1903,6 +1937,7 @@ def member_list(request):
         "created_from": created_from or "",
         "created_to": created_to or "",
         "sort_selected": sort,
+        "journaliers_masques": journaliers_masques,
         "form" : form,
         "pre_registration_link": pre_registration_link,
         "pre_registration_url": pre_registration_url,

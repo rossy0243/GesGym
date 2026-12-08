@@ -3901,3 +3901,101 @@ class RelanceDesEcheancesTests(TestCase):
         alerte = self._alerte_echeance(1)
 
         self.assertIn("1 abonnement arrive a echeance", alerte["titre"])
+
+
+class JournaliersExpiresTests(TestCase):
+    """Un passage journalier termine ne reste pas dans la liste des membres."""
+
+    def setUp(self):
+        org = Organization.objects.create(name="Org Journalier", slug="org-journalier")
+        self.gym = Gym.objects.create(
+            organization=org, name="Gym Journalier",
+            slug="gym-journalier", subdomain="gym-journalier",
+        )
+        self.owner = User.objects.create_user(
+            username="owner-journalier", password="pass12345", owned_organization=org
+        )
+        self.journalier = SubscriptionPlan.objects.create(
+            gym=self.gym, name="Seance", duration_days=1, price=5
+        )
+        self.mensuel = SubscriptionPlan.objects.create(
+            gym=self.gym, name="Mensuel", duration_days=30, price=25
+        )
+        self.today = timezone.now().date()
+        self.client.force_login(self.owner)
+
+    def _membre(self, prenom, telephone, *abonnements):
+        membre = Member.objects.create(
+            gym=self.gym, first_name=prenom, last_name="Test", phone=telephone
+        )
+        for plan, debut, fin in abonnements:
+            MemberSubscription.objects.create(
+                gym=self.gym, member=membre, plan=plan,
+                start_date=self.today + timedelta(days=debut),
+                end_date=self.today + timedelta(days=fin),
+            )
+        return membre
+
+    def _noms(self, **params):
+        reponse = self.client.get(reverse("members:member_list"), params)
+        return reponse, {m.first_name for m in reponse.context["page_obj"]}
+
+    def test_an_ended_daily_pass_is_hidden_from_the_list(self):
+        self._membre("Passe", "+243810007001", (self.journalier, -3, -2))
+        self._membre("Fidele", "+243810007002", (self.mensuel, -40, -10))
+
+        reponse, noms = self._noms()
+
+        self.assertNotIn("Passe", noms)
+        # Un abonnement mensuel expire, lui, reste a relancer.
+        self.assertIn("Fidele", noms)
+        self.assertEqual(reponse.context["journaliers_masques"], 1)
+        self.assertContains(reponse, "1 passage journalier terminé masqué")
+
+    def test_a_daily_pass_still_running_stays_visible(self):
+        self._membre("Aujourdhui", "+243810007003", (self.journalier, 0, 1))
+
+        _, noms = self._noms()
+
+        self.assertIn("Aujourdhui", noms)
+
+    def test_the_expired_filter_hides_them_too(self):
+        self._membre("Passe", "+243810007001", (self.journalier, -3, -2))
+
+        _, noms = self._noms(status="expired")
+
+        self.assertNotIn("Passe", noms)
+
+    def test_a_search_still_finds_them(self):
+        # Le client revient : il faut le retrouver pour lui revendre un passage.
+        self._membre("Passe", "+243810007001", (self.journalier, -3, -2))
+
+        _, noms = self._noms(search="Passe")
+
+        self.assertIn("Passe", noms)
+
+    def test_a_dedicated_filter_lists_them(self):
+        self._membre("Passe", "+243810007001", (self.journalier, -3, -2))
+        self._membre("Fidele", "+243810007002", (self.mensuel, -40, -10))
+
+        _, noms = self._noms(status="daily_expired")
+
+        self.assertEqual(noms, {"Passe"})
+
+    def test_only_the_latest_subscription_counts(self):
+        # Venu un jour a l'essai, puis abonne au mois : c'est un vrai membre.
+        self._membre(
+            "Converti", "+243810007004",
+            (self.journalier, -60, -59), (self.mensuel, -40, -10),
+        )
+
+        _, noms = self._noms()
+
+        self.assertIn("Converti", noms)
+
+    def test_members_without_subscription_are_untouched(self):
+        self._membre("Nouveau", "+243810007005")
+
+        _, noms = self._noms()
+
+        self.assertIn("Nouveau", noms)
