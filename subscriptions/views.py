@@ -1,4 +1,5 @@
 from datetime import timedelta
+from itertools import zip_longest
 
 import logging
 
@@ -356,7 +357,11 @@ def edit_offer(request, offer_id):
             "grants_group_coaching": offer.grants_group_coaching,
             "is_active": offer.is_active,
             "items": [
-                {"product_id": article.product_id, "quantity": article.quantity}
+                {
+                    "product_id": article.product_id,
+                    "quantity": article.quantity,
+                    "frequency": article.frequency,
+                }
                 for article in offer.items.all()
             ],
         }
@@ -626,7 +631,14 @@ def acknowledge_correction(request, correction_id):
 def _articles_du_formulaire(request):
     """Les lignes du kit saisies dans le formulaire d'offre : article et quantite."""
     return list(
-        zip(request.POST.getlist("kit_product"), request.POST.getlist("kit_quantity"))
+        zip_longest(
+            request.POST.getlist("kit_product"),
+            request.POST.getlist("kit_quantity"),
+            # Un envoi sans rythme (ancien formulaire) garde le credit a chaque
+            # paiement.
+            request.POST.getlist("kit_frequency"),
+            fillvalue="",
+        )
     )
 
 
@@ -649,8 +661,12 @@ def remettre_avantage(request, member_id):
         return JsonResponse({"success": False, "error": "Acces refuse."}, status=403)
 
     membre = get_object_or_404(Member, id=member_id, gym=request.gym)
+    # Le droit quotidien (une bouteille par jour) et le solde du kit sont deux
+    # gestes distincts : le premier ne touche jamais au solde.
+    quotidien = request.POST.get("quotidien") == "1"
+    remettre = avantages.remettre_du_jour if quotidien else avantages.remettre
     try:
-        remise = avantages.remettre(
+        remise = remettre(
             membre,
             request.POST.get("product_id"),
             request.POST.get("quantite", 1),
@@ -671,6 +687,7 @@ def remettre_avantage(request, member_id):
             "movement_id": remise.id,
             "product": remise.product.name,
             "quantity": -remise.quantity,
+            "quotidien": quotidien,
         },
     )
     return JsonResponse({

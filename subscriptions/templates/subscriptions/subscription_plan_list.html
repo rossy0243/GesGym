@@ -893,8 +893,11 @@ body.subscription-plan-screen #addFormuleModal .modal-dialog {
                     <div class="mb-3">
                         <label class="form-label">Articles remis avec l'offre</label>
                         <div class="form-text mb-2">
-                            Credites au membre a chaque paiement d'une formule qui porte cette offre,
-                            renouvellements compris. Modifier le kit n'agit que sur les paiements futurs.
+                            « A chaque paiement » : credite au solde du membre a chaque paiement d'une formule
+                            qui porte cette offre, renouvellements compris ; le solde se reporte.
+                            « Chaque jour » : remis au plus une fois par jour tant que l'abonnement est valide
+                            (ex. une bouteille d'eau par jour) ; un jour sans passage est perdu, rien ne se cumule.
+                            Modifier le kit n'agit que sur les paiements futurs.
                         </div>
                         <div id="kitLignes" class="vstack gap-2"></div>
                         <button type="button" class="btn btn-sm btn-light mt-2" id="kitAjouter">+ Ajouter un article</button>
@@ -906,6 +909,10 @@ body.subscription-plan-screen #addFormuleModal .modal-dialog {
                                 </select>
                                 <input type="number" name="kit_quantity" min="1" value="1"
                                        class="form-control form-control-sm" style="width:90px;" aria-label="Quantite">
+                                <select name="kit_frequency" class="form-select form-select-sm" style="width:170px;" aria-label="Rythme">
+                                    <option value="paiement">A chaque paiement</option>
+                                    <option value="jour">Chaque jour</option>
+                                </select>
                                 <button type="button" class="btn btn-sm btn-outline-danger kit-retirer" aria-label="Retirer l'article">&times;</button>
                             </div>
                         </template>
@@ -1018,11 +1025,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const kitLignes = document.getElementById('kitLignes');
     const kitModele = document.getElementById('kitModele');
 
-    function ajouterLigneKit(productId, quantity) {
+    function ajouterLigneKit(productId, quantity, frequency) {
         if (!kitLignes || !kitModele) return;
         const ligne = kitModele.content.firstElementChild.cloneNode(true);
-        if (productId) ligne.querySelector('select').value = String(productId);
+        if (productId) ligne.querySelector('select[name="kit_product"]').value = String(productId);
         if (quantity) ligne.querySelector('input').value = quantity;
+        if (frequency) ligne.querySelector('select[name="kit_frequency"]').value = frequency;
         ligne.querySelector('.kit-retirer').addEventListener('click', () => ligne.remove());
         kitLignes.appendChild(ligne);
     }
@@ -1030,7 +1038,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function remplirKit(items) {
         if (!kitLignes) return;
         kitLignes.innerHTML = '';
-        (items || []).forEach((item) => ajouterLigneKit(item.product_id, item.quantity));
+        (items || []).forEach((item) => ajouterLigneKit(item.product_id, item.quantity, item.frequency));
     }
 
     const kitAjouter = document.getElementById('kitAjouter');

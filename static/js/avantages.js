@@ -6,6 +6,10 @@
  * et offrent les memes gestes. Les ecrire deux fois, c'etait s'assurer qu'ils
  * divergent un jour.
  *
+ * Deux sortes d'articles : le solde du kit, credite a chaque paiement et qui
+ * se reporte, et le droit du jour (une bouteille par jour), qui ne se cumule
+ * pas et se lit chaque jour a neuf.
+ *
  * Le serveur decide de tout : ce qui est remettable, ce qui est annulable. Ce
  * fichier ne fait qu'afficher l'etat qu'il renvoie, et le redessiner apres
  * chaque geste avec l'etat mis a jour.
@@ -30,7 +34,11 @@
     }
 
     function aQuelqueChose(etat) {
-        return Boolean(etat && ((etat.soldes || []).length || (etat.remises_du_jour || []).length));
+        return Boolean(etat && (
+            (etat.soldes || []).length
+            || (etat.quotidiens || []).length
+            || (etat.remises_du_jour || []).length
+        ));
     }
 
     function rendre(etat) {
@@ -46,6 +54,26 @@
                 + "Pas d'abonnement actif : le solde est conserve et redeviendra utilisable au prochain paiement."
                 + '</div>';
         }
+
+        (etat.quotidiens || []).forEach(function (ligne) {
+            var action;
+            if (ligne.remettable) {
+                // Un seul article a la fois : le bouton se desactive au clic et
+                // le serveur refuse ce qui depasse le droit du jour.
+                action = '<button type="button" class="btn btn-sm btn-success"'
+                    + ' data-avantage-quotidien="' + ligne.product_id + '">Remettre 1</button>';
+            } else if (ligne.restant <= 0) {
+                action = '<span class="badge bg-success-subtle text-success border">Deja remis aujourd\'hui</span>';
+            } else {
+                action = '<span class="badge bg-light text-muted border">Rupture de stock</span>';
+            }
+            html += '<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 py-2 border-bottom">'
+                + '<span><strong>' + echapper(ligne.nom) + '</strong>'
+                + ' <span class="text-muted small">' + ligne.par_jour + ' par jour &middot; reste '
+                + ligne.restant + ' aujourd\'hui</span></span>'
+                + '<span class="d-flex align-items-center gap-2">' + action + '</span>'
+                + '</div>';
+        });
 
         etat.soldes.forEach(function (ligne) {
             var action;
@@ -75,6 +103,7 @@
                         + ' data-avantage-annuler="' + echapper(remise.url_annuler) + '">Annuler</button>';
                 html += '<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 small py-1">'
                     + '<span>' + remise.quantite + ' ' + echapper(remise.nom)
+                    + (remise.quotidienne ? ' <span class="text-muted">(du jour)</span>' : '')
                     + ' a ' + echapper(remise.heure)
                     + (remise.par ? ' par ' + echapper(remise.par) : '') + '</span>'
                     + fin + '</div>';
@@ -129,6 +158,7 @@
         conteneur.addEventListener("click", function (evenement) {
             var remettre = evenement.target.closest("[data-avantage-remettre]");
             var annuler = evenement.target.closest("[data-avantage-annuler]");
+            var quotidien = evenement.target.closest("[data-avantage-quotidien]");
             var courant = conteneur._etatAvantages;
 
             if (remettre && courant) {
@@ -136,6 +166,16 @@
                 var champ = conteneur.querySelector('[data-avantage-quantite="' + id + '"]');
                 remettre.disabled = true;
                 envoyer(courant.url_remettre, { product_id: id, quantite: champ ? champ.value : 1 }, conteneur);
+                return;
+            }
+
+            if (quotidien && courant) {
+                quotidien.disabled = true;
+                envoyer(courant.url_remettre, {
+                    product_id: quotidien.getAttribute("data-avantage-quotidien"),
+                    quantite: 1,
+                    quotidien: "1"
+                }, conteneur);
                 return;
             }
 

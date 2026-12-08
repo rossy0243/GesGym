@@ -531,7 +531,20 @@ class OfferItem(models.Model):
     L'offre « Kit Premium » porte par exemple une serviette et quatre bouteilles
     d'eau. Attachee a une formule, elle credite ces articles au solde du membre
     chaque fois qu'il paie cette formule - renouvellements compris.
+
+    Un article peut aussi etre remis **chaque jour** : une bouteille par jour
+    tant que l'abonnement est valide. Celui-la n'est jamais credite au solde.
+    Le droit du jour se lit chaque jour a neuf, et ce qui n'est pas pris le
+    jour meme est perdu : les jours ne s'accumulent pas.
     """
+
+    FREQUENCY_PAYMENT = "paiement"
+    FREQUENCY_DAILY = "jour"
+
+    FREQUENCY_CHOICES = (
+        (FREQUENCY_PAYMENT, "A chaque paiement"),
+        (FREQUENCY_DAILY, "Chaque jour"),
+    )
 
     offer = models.ForeignKey(
         SubscriptionOffer,
@@ -544,6 +557,11 @@ class OfferItem(models.Model):
         related_name="offer_items",
     )
     quantity = models.PositiveIntegerField(default=1)
+    frequency = models.CharField(
+        max_length=20,
+        choices=FREQUENCY_CHOICES,
+        default=FREQUENCY_PAYMENT,
+    )
 
     class Meta:
         constraints = [
@@ -564,7 +582,8 @@ class OfferItem(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.offer.name} : {self.product.name} x{self.quantity}"
+        rythme = " par jour" if self.frequency == self.FREQUENCY_DAILY else ""
+        return f"{self.offer.name} : {self.product.name} x{self.quantity}{rythme}"
 
 
 class BenefitMovement(models.Model):
@@ -583,10 +602,14 @@ class BenefitMovement(models.Model):
     KIND_CREDIT = "credit"
     KIND_REMISE = "remise"
     KIND_ANNULATION = "annulation"
+    # La remise du droit quotidien : elle ne touche pas au solde, elle consomme
+    # le droit du jour, qui ne se reporte pas au lendemain.
+    KIND_REMISE_JOUR = "remise_jour"
 
     KIND_CHOICES = (
         (KIND_CREDIT, "Credit a la vente"),
         (KIND_REMISE, "Remise au comptoir"),
+        (KIND_REMISE_JOUR, "Remise quotidienne"),
         (KIND_ANNULATION, "Annulation d'une remise"),
     )
 

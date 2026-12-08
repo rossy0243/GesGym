@@ -2098,6 +2098,295 @@ class SubscriptionKitTests(TestCase):
         self.assertEqual(offerts["articles"], [])
 
 
+class DailyBenefitTests(SubscriptionKitTests):
+    """
+    La bouteille du jour, offerte avec le Premium.
+
+    Une par jour, seulement si l'abonnement est valide ce jour-la. Elle ne se
+    cumule pas : un jour sans passage est perdu. Elle sort du stock sans passer
+    par la caisse, et un double-clic n'en fait jamais sortir deux.
+
+    Herite du kit pour reprendre la meme salle et les memes fabriques ; les
+    tests du kit sont donc rejoues ici avec, en plus, une offre quotidienne -
+    ce qui verifie au passage qu'elle ne derange pas le solde.
+    """
+
+    def setUp(self):
+        super().setUp()
+        self.eau = Product.objects.create(
+            gym=self.gym, name="Eau du jour", price=Decimal("1000"),
+            currency=Product.CURRENCY_CDF, quantity=10,
+        )
+        self.quotidienne = SubscriptionOffer.objects.create(
+            gym=self.gym, name="Bouteille quotidienne", is_active=True
+        )
+        avantages.definir_articles(
+            self.quotidienne, [(self.eau.id, 1, OfferItem.FREQUENCY_DAILY)]
+        )
+        self.premium.offers.add(self.quotidienne)
+
+    def _donner(self):
+        return avantages.remettre_du_jour(self.membre, self.eau.id, 1, par=self.caissiere)
+
+    def _vieillir(self, mouvement, jours):
+        BenefitMovement.objects.filter(pk=mouvement.pk).update(
+            created_at=mouvement.created_at - timedelta(days=jours)
+        )
+
+    def _restant(self):
+        lignes = avantages.etat(self.membre)["quotidiens"]
+        return {ligne["nom"]: ligne["restant"] for ligne in lignes}.get("Eau du jour")
+
+    # --- Le droit -------------------------------------------------------------------
+
+    def test_the_daily_article_is_never_credited_to_the_balance(self):
+        self._vendre()
+        self._vendre()
+
+        self.assertEqual(self._solde(self.eau), 0)
+        self.assertFalse(
+            BenefitMovement.objects.filter(
+                product=self.eau, kind=BenefitMovement.KIND_CREDIT
+            ).exists()
+        )
+
+    def test_a_valid_premium_gets_one_bottle_today(self):
+        self._vendre()
+
+        self.assertEqual(self._restant(), 1)
+        self._donner()
+
+        self.eau.refresh_from_db()
+        self.assertEqual(self.eau.quantity, 9)
+        self.assertEqual(self._restant(), 0)
+
+    def test_a_second_bottle_the_same_day_is_refused(self):
+        # Le double-clic : le second geste relit ce qui a deja ete pris.
+        self._vendre()
+        self._donner()
+
+        with self.assertRaises(ValidationError):
+            self._donner()
+
+        self.eau.refresh_from_db()
+        self.assertEqual(self.eau.quantity, 9)
+        self.assertEqual(
+            BenefitMovement.objects.filter(kind=BenefitMovement.KIND_REMISE_JOUR).count(), 1
+        )
+
+    def test_the_right_comes_back_the_next_day(self):
+        self._vendre()
+        self._vieillir(self._donner(), 1)
+
+        self.assertEqual(self._restant(), 1)
+        self._donner()
+
+    def test_missed_days_do_not_add_up(self):
+        # Absent trois jours : toujours une seule bouteille aujourd'hui.
+        self._vendre()
+        self._vieillir(self._donner(), 4)
+
+        self.assertEqual(self._restant(), 1)
+        self._donner()
+        with self.assertRaises(ValidationError):
+            self._donner()
+
+    def test_cannot_take_two_at_once(self):
+        self._vendre()
+
+        with self.assertRaises(ValidationError):
+            avantages.remettre_du_jour(self.membre, self.eau.id, 2, par=self.caissiere)
+
+    def test_a_standard_plan_gives_no_bottle(self):
+        self._vendre(plan=self.standard)
+
+        self.assertEqual(avantages.etat(self.membre)["quotidiens"], [])
+        with self.assertRaises(ValidationError):
+            self._donner()
+
+    def test_an_expired_subscription_gives_no_bottle(self):
+        self._vendre()
+        hier = timezone.localdate() - timedelta(days=1)
+        MemberSubscription.objects.filter(member=self.membre).update(
+            start_date=hier - timedelta(days=30), end_date=hier
+        )
+
+        with self.assertRaises(ValidationError):
+            self._donner()
+
+    def test_a_paused_subscription_gives_no_bottle(self):
+        self._vendre()
+        MemberSubscription.objects.filter(member=self.membre).update(
+            is_paused=True, paused_at=timezone.now()
+        )
+
+        with self.assertRaises(ValidationError):
+            self._donner()
+
+    def test_an_inactive_daily_offer_gives_no_bottle(self):
+        self._vendre()
+        SubscriptionOffer.objects.filter(pk=self.quotidienne.pk).update(is_active=False)
+
+        with self.assertRaises(ValidationError):
+            self._donner()
+
+    def test_out_of_stock_is_refused(self):
+        self._vendre()
+        Product.objects.filter(pk=self.eau.pk).update(quantity=0)
+
+        with self.assertRaises(ValidationError):
+            self._donner()
+
+    # --- Le stock et la caisse ---------------------------------------------------------
+
+    def test_the_bottle_creates_no_payment(self):
+        self._vendre()
+        avant = Payment.objects.filter(gym=self.gym).count()
+
+        self._donner()
+
+        self.assertEqual(Payment.objects.filter(gym=self.gym).count(), avant)
+
+    def test_the_stock_movement_says_why(self):
+        self._vendre()
+        self._donner()
+
+        mouvement = StockMovement.objects.filter(
+            product=self.eau, movement_type="out"
+        ).latest("created_at")
+        self.assertTrue(mouvement.reason.startswith("Avantage quotidien abonne"))
+
+    def test_the_daily_bottle_leaves_the_kit_balance_alone(self):
+        # La meme bouteille offerte au kit et chaque jour : deux droits separes.
+        avantages.definir_articles(
+            self.quotidienne, [(self.bouteille.id, 1, OfferItem.FREQUENCY_DAILY)]
+        )
+        self._vendre()
+
+        avantages.remettre_du_jour(self.membre, self.bouteille.id, 1, par=self.caissiere)
+
+        self.assertEqual(self._solde(self.bouteille), 4)
+        avantages.remettre(self.membre, self.bouteille.id, 4, par=self.caissiere)
+        self.assertEqual(self._solde(self.bouteille), 0)
+
+    def test_the_revenue_grid_counts_the_bottle_but_not_as_revenue(self):
+        self._vendre()
+        self._donner()
+
+        offerts = avantages.offerts_sur_periode(
+            self.gym, timezone.localdate(), timezone.localdate()
+        )
+
+        self.assertEqual(offerts["articles"], [{"nom": "Eau du jour", "quantite": 1}])
+        self.assertEqual(offerts["valeur_cdf"], Decimal("1000.00"))
+
+    # --- L'annulation ------------------------------------------------------------------
+
+    def test_cancelling_gives_back_stock_and_today_right(self):
+        self._vendre()
+        remise = self._donner()
+
+        avantages.annuler(remise, "Erreur de membre", par=self.caissiere)
+
+        self.eau.refresh_from_db()
+        self.assertEqual(self.eau.quantity, 10)
+        self.assertEqual(self._restant(), 1)
+        self.assertEqual(self._solde(self.eau), 0)
+        self.assertEqual(
+            avantages.offerts_sur_periode(
+                self.gym, timezone.localdate(), timezone.localdate()
+            )["articles"],
+            [],
+        )
+
+    def test_taking_back_a_cancelled_sale_kit_is_not_counted_as_given(self):
+        # Reprendre le kit d'une vente annulee ne fait rien sortir du stock.
+        abonnement, _ = self._vendre()
+
+        avantages.reprendre_kit(abonnement, motif="Vente annulee")
+
+        self.assertEqual(
+            avantages.offerts_sur_periode(
+                self.gym, timezone.localdate(), timezone.localdate()
+            )["articles"],
+            [],
+        )
+
+    # --- Au comptoir -------------------------------------------------------------------
+
+    def _poster(self):
+        return self.client.post(
+            reverse("subscriptions:remettre_avantage", args=[self.membre.id]),
+            {"product_id": self.eau.id, "quantite": 1, "quotidien": "1"},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+
+    def test_a_double_click_at_the_counter_gives_one_bottle(self):
+        self._vendre()
+        self._connecter(self._utilisateur("accueil-jour", "reception"))
+
+        premier = self._poster()
+        second = self._poster()
+
+        self.assertTrue(premier.json()["success"])
+        self.assertEqual(second.status_code, 400)
+        self.assertIn("deja remis", second.json()["error"])
+        self.eau.refresh_from_db()
+        self.assertEqual(self.eau.quantity, 9)
+
+    def test_the_scan_shows_today_right(self):
+        self._vendre()
+        self._connecter(self._utilisateur("accueil-jour2", "reception"))
+
+        reponse = self.client.post(
+            reverse("access:member_access", args=[self.membre.qr_code])
+        ).json()
+
+        quotidiens = reponse["avantages"]["quotidiens"]
+        self.assertEqual(quotidiens[0]["nom"], "Eau du jour")
+        self.assertTrue(quotidiens[0]["remettable"])
+
+    # --- Le parametrage ----------------------------------------------------------------
+
+    def test_the_offer_form_saves_the_rhythm(self):
+        self._connecter(self._utilisateur("gerant-jour", "manager"))
+
+        reponse = self.client.post(
+            reverse("subscriptions:create_subscription_offer"),
+            {
+                "offer-name": "Eau Premium",
+                "offer-category": "access",
+                "offer-is_active": "on",
+                "kit_present": "1",
+                "kit_product": [self.serviette.id, self.eau.id],
+                "kit_quantity": ["1", "1"],
+                "kit_frequency": ["paiement", "jour"],
+            },
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+
+        self.assertTrue(reponse.json()["success"])
+        offre = SubscriptionOffer.objects.get(gym=self.gym, name="Eau Premium")
+        self.assertEqual(
+            {(a.product_id, a.frequency) for a in offre.items.all()},
+            {(self.serviette.id, "paiement"), (self.eau.id, "jour")},
+        )
+        donnees = self.client.get(
+            reverse("subscriptions:edit_subscription_offer", args=[offre.id])
+        ).json()
+        self.assertEqual(
+            {(a["product_id"], a["frequency"]) for a in donnees["items"]},
+            {(self.serviette.id, "paiement"), (self.eau.id, "jour")},
+        )
+
+    def test_one_article_cannot_have_two_rhythms_in_one_offer(self):
+        with self.assertRaises(ValidationError):
+            avantages.definir_articles(
+                self.quotidienne,
+                [(self.eau.id, 1, "jour"), (self.eau.id, 1, "paiement")],
+            )
+
+
 class SubscriptionPaymentPathTests(TestCase):
     """
     Les deux constats corriges en construisant le kit.
