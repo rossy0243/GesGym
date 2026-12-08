@@ -135,6 +135,13 @@ body.subscription-plan-screen #addFormuleModal .modal-dialog {
                                             {% if offer.grants_group_coaching %}
                                                 <span class="badge bg-light-primary text-primary">Coaching groupe</span>
                                             {% endif %}
+                                            {% for article in offer.items.all %}
+                                                <span class="badge bg-light text-dark border"
+                                                      title="{% if article.frequency == 'jour' %}Une remise par jour au plus, tant que l'abonnement est valide. Non cumulable.{% else %}Credite au solde a chaque paiement, se reporte.{% endif %}">
+                                                    {{ article.quantity }} {{ article.product.name }}
+                                                    {% if article.frequency == 'jour' %}/ jour{% else %}/ paiement{% endif %}
+                                                </span>
+                                            {% endfor %}
                                         </div>
                                         <a href="#"
                                            class="btn btn-sm btn-outline-primary btn-edit-offer"
@@ -893,12 +900,24 @@ body.subscription-plan-screen #addFormuleModal .modal-dialog {
                     <div class="mb-3">
                         <label class="form-label">Articles remis avec l'offre</label>
                         <div class="form-text mb-2">
-                            « A chaque paiement » : credite au solde du membre a chaque paiement d'une formule
-                            qui porte cette offre, renouvellements compris ; le solde se reporte.
-                            « Chaque jour » : remis au plus une fois par jour tant que l'abonnement est valide
-                            (ex. une bouteille d'eau par jour) ; un jour sans passage est perdu, rien ne se cumule.
-                            Modifier le kit n'agit que sur les paiements futurs.
+                            Pour chaque article, choisissez son <strong>rythme</strong> :
                         </div>
+                        <ul class="form-text ps-3 mb-2">
+                            <li><strong>A chaque paiement</strong> : l'article est ajoute au solde du membre a chaque
+                                paiement de la formule (renouvellements compris). Ce qui n'est pas pris reste au solde
+                                et s'ajoute au paiement suivant. Exemple : une serviette par mois.</li>
+                            <li><strong>Chaque jour</strong> : le membre peut recevoir cet article une fois par jour,
+                                uniquement les jours ou son abonnement est valide (paye, ni expire ni en pause).
+                                Un jour sans passage est perdu : rien ne se cumule. Exemple : une bouteille d'eau par jour.</li>
+                        </ul>
+                        <div class="alert alert-light border small py-2 mb-2">
+                            <strong>Bouteille du jour pour le Premium :</strong> creez une offre « Bouteille quotidienne »,
+                            ajoutez l'article <em>Eau</em>, quantite 1, rythme <em>Chaque jour</em>, enregistrez,
+                            puis cochez cette offre dans la formule Premium. La bouteille se remet ensuite au comptoir,
+                            apres le scan ou depuis la fiche du membre (onglet Avantages). Elle sort du stock
+                            sans passer par la caisse : le chiffre d'affaires n'est pas touche.
+                        </div>
+                        <div class="form-text mb-2">Modifier les articles n'agit que sur les paiements futurs.</div>
                         <div id="kitLignes" class="vstack gap-2"></div>
                         <button type="button" class="btn btn-sm btn-light mt-2" id="kitAjouter">+ Ajouter un article</button>
                         <template id="kitModele">

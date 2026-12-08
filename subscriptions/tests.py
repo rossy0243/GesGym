@@ -2379,6 +2379,15 @@ class DailyBenefitTests(SubscriptionKitTests):
             {(self.serviette.id, "paiement"), (self.eau.id, "jour")},
         )
 
+    def test_the_catalog_says_the_bottle_is_daily(self):
+        self._connecter(self._utilisateur("gerant-jour2", "manager"))
+
+        page = self.client.get(reverse("subscriptions:subscription_plan_list"))
+
+        self.assertContains(page, "Eau du jour")
+        self.assertContains(page, "/ jour")
+        self.assertContains(page, "Bouteille du jour pour le Premium")
+
     def test_one_article_cannot_have_two_rhythms_in_one_offer(self):
         with self.assertRaises(ValidationError):
             avantages.definir_articles(

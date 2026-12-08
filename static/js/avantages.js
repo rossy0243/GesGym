@@ -55,6 +55,11 @@
                 + '</div>';
         }
 
+        if ((etat.quotidiens || []).length) {
+            html += '<div class="small text-muted mb-1">Offert chaque jour : une remise par jour au plus,'
+                + ' non cumulable (un jour sans passage est perdu).</div>';
+        }
+
         (etat.quotidiens || []).forEach(function (ligne) {
             var action;
             if (ligne.remettable) {
