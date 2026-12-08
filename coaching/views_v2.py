@@ -20,6 +20,7 @@ from .forms import CoachForm, CoachMemberForm, CoachingFollowUpForm, GroupCoachi
 from .eligibilite import filtre_abonnement_en_cours, filtre_groupe, filtre_individuel
 from .kpis import build_coaching_kpis, coaches_queryset
 from .models import Coach, CoachAssignment, CoachingFeedback, CoachingFollowUp, GroupCoachingProgram
+from smartclub.navigation import rester_sur_la_page
 
 
 def _validation_message(exc):
@@ -466,7 +467,7 @@ def coach_delete(request, coach_id):
             gym=request.gym,
         )
         messages.success(request, f'Coach "{coach.name}" desactive avec succes.')
-        return redirect("coaching:list")
+        return rester_sur_la_page(request, "coaching:list")
 
     return render(
         request,
@@ -649,7 +650,7 @@ def group_program_delete(request, program_id):
             gym=request.gym,
         )
         messages.success(request, f'Programme "{program.name}" desactive avec succes.')
-        return redirect("coaching:group_program_list")
+        return rester_sur_la_page(request, "coaching:group_program_list")
 
     return render(
         request,

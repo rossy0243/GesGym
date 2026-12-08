@@ -30,6 +30,7 @@ from .forms import (
     PayrollContributionRuleForm,
 )
 from .kpis import available_months, build_rh_kpis, payroll_rows
+from smartclub.navigation import rester_sur_la_page
 from .models import (
     Attendance,
     Employee,
@@ -338,7 +339,7 @@ def employee_delete(request, employee_id):
         )
         messages.success(request, f'Employe "{employee.name}" desactive avec succes.')
         _retirer_des_lecteurs(request, employee)
-        return redirect("rh:list")
+        return rester_sur_la_page(request, "rh:list")
 
     return render(request, "rh/employee_confirm_delete.html", {"gym": request.gym, "employee": employee})
 
@@ -369,7 +370,7 @@ def attendance_create(request):
                 f"Presence enregistree pour {attendance.employee.name}." if cree
                 else f"Presence corrigee pour {attendance.employee.name}.",
             )
-            return redirect("rh:attendance_list")
+            return rester_sur_la_page(request, "rh:attendance_list")
     else:
         form = AttendanceForm(gym=gym)
 
@@ -402,7 +403,7 @@ def attendance_bulk(request):
                     )
                     count += 1
             messages.success(request, f"{count} presences enregistrees pour le {attendance_date}.")
-            return redirect("rh:attendance_list")
+            return rester_sur_la_page(request, "rh:attendance_list")
     else:
         form = BulkAttendanceForm(gym=gym)
         form.fields["date"].initial = timezone.localdate()

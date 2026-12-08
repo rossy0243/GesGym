@@ -23,6 +23,7 @@ from .kpis import (
     maintenance_queryset,
 )
 from .models import Machine, MaintenanceLog
+from smartclub.navigation import rester_sur_la_page
 
 
 def _validation_message(exc):
@@ -160,7 +161,7 @@ def machine_delete(request, machine_id):
             gym=request.gym,
         )
         messages.success(request, f'Machine "{machine_name}" supprimee avec succes.')
-        return redirect("machines:list")
+        return rester_sur_la_page(request, "machines:list")
 
     return render(
         request,

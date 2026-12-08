@@ -15,6 +15,7 @@ from django.core.paginator import Paginator
 
 from .models import Product, StockMovement
 from .pricing import gym_exchange_rate
+from smartclub.navigation import rester_sur_la_page
 
 
 # Assez pour parcourir un rayon d'un coup d'oeil, assez peu pour que la page
@@ -205,7 +206,7 @@ def product_delete(request, product_id):
             gym=request.gym,
         )
         messages.success(request, f'Produit "{product.name}" desactive avec succes.')
-        return redirect("products:list")
+        return rester_sur_la_page(request, "products:list")
 
     return render(
         request,

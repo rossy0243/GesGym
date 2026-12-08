@@ -51,6 +51,7 @@ from pos.models import Payment
 from subscriptions import avantages as subscription_avantages
 from subscriptions import corrections as subscription_corrections
 from subscriptions.models import MemberSubscription, SubscriptionPlan, SubscriptionRequest
+from smartclub.navigation import rester_sur_la_page
 
 
 #######   MEMBRE  ######
@@ -1921,7 +1922,7 @@ def create_member(request):
         raise PermissionDenied
     
     if request.method != "POST":
-        return redirect("members:member_list")
+        return rester_sur_la_page(request, "members:member_list")
 
     form = MemberCreationForm(request.POST, request.FILES, gym=request.gym)
 
@@ -1937,7 +1938,7 @@ def create_member(request):
             )
             for error in errors:
                 messages.error(request, f"{label} : {error}")
-        return redirect("members:member_list")
+        return rester_sur_la_page(request, "members:member_list")
 
     member = form.save(commit=False)
     member.gym = request.gym
@@ -1998,7 +1999,7 @@ def create_member(request):
         # stocke nulle part en clair. Il ne doit pas disparaitre tout seul.
         extra_tags="safe toast-success persistent",
     )
-    return redirect("members:member_list")
+    return rester_sur_la_page(request, "members:member_list")
 
 #Qrcode
 @login_required
@@ -2326,7 +2327,7 @@ def reset_member_password(request, member_id):
 
     if not member.user:
         messages.error(request, "Ce membre n'a pas encore de compte utilisateur associe.")
-        return redirect("members:member_list")
+        return rester_sur_la_page(request, "members:member_list")
 
     temporary_password = generate_temporary_password()
     member.user.set_password(temporary_password)
@@ -2368,7 +2369,7 @@ def reset_member_password(request, member_id):
         f"Mot de passe temporaire regenere pour {member.first_name} {member.last_name}. "
         f"{delivery}",
     )
-    return redirect("members:member_list")
+    return rester_sur_la_page(request, "members:member_list")
 
 
 @login_required
@@ -2406,7 +2407,7 @@ def delete_member(request, member_id):
     )
     messages.success(request, "Membre supprime avec succes.")
 
-    return redirect("members:member_list")
+    return rester_sur_la_page(request, "members:member_list")
 
 
 @login_required
@@ -2451,7 +2452,7 @@ def suspend_member(request, member_id):
         request,
         f"{member.first_name} {member.last_name} a ete suspendu. {detail}",
     )
-    return redirect("members:member_list")
+    return rester_sur_la_page(request, "members:member_list")
 
 
 @login_required
@@ -2504,7 +2505,7 @@ def reactivate_member(request, member_id):
         request,
         f"{member.first_name} {member.last_name} a ete reactive. {detail}",
     )
-    return redirect("members:member_list")
+    return rester_sur_la_page(request, "members:member_list")
 
 
 # ---------------------------------------------------------------------------
