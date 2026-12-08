@@ -1172,7 +1172,7 @@ class FutureStartDateTests(TestCase):
         )
 
     def _abonnement(self, debut, fin):
-        return MemberSubscription.objects.create(
+        abonnement = MemberSubscription.objects.create(
             gym=self.gym,
             member=self.member,
             plan=self.plan,
@@ -1180,6 +1180,13 @@ class FutureStartDateTests(TestCase):
             end_date=fin,
             is_active=True,
         )
+        # Un abonnement deja en place, pas une vente faite a l'instant : sinon
+        # la garde contre le double-clic le prendrait pour un doublon.
+        MemberSubscription.objects.filter(pk=abonnement.pk).update(
+            created_at=timezone.now() - timedelta(hours=1)
+        )
+        abonnement.refresh_from_db()
+        return abonnement
 
     # --- Payer d'avance --------------------------------------------------------
 
