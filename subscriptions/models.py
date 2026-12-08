@@ -316,7 +316,18 @@ class MemberSubscription(models.Model):
         self.full_clean()
         return super().save(*args, **kwargs)
 
-    def resume_subscription(self):
+    def paused_days(self, today=None):
+        """
+        Nombre de jours calendaires passes en pause (jour de mise en pause inclus,
+        jour de reprise exclu). Une pause et une reprise le meme jour donnent 0.
+        """
+        if not self.is_paused or not self.paused_at:
+            return 0
+        today = today or timezone.localdate()
+        paused_on = timezone.localdate(self.paused_at)
+        return max((today - paused_on).days, 0)
+
+    def resume_subscription(self, today=None):
         """
         Reprend l'abonnement apres une pause et renvoie le nombre de jours
         rendus au membre, afin que l'interface puisse l'annoncer.
@@ -324,7 +335,7 @@ class MemberSubscription(models.Model):
         if not (self.is_paused and self.paused_at):
             return 0
 
-        paused_duration = (timezone.now() - self.paused_at).days
+        paused_duration = self.paused_days(today)
         self.end_date += timedelta(days=paused_duration)
         self.is_paused = False
         self.paused_at = None

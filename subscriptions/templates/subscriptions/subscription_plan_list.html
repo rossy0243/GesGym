@@ -35,6 +35,9 @@ body.subscription-plan-screen #addFormuleModal .modal-dialog {
     <div class="page-header-right ms-auto">
         <div class="page-header-right-items">
             <div class="d-flex gap-2">
+                <a class="btn btn-sm btn-outline-warning" id="bulkPauseBtn" href="{% url 'subscriptions:bulk_pause_page' %}">
+                    <span class="material-icons me-2" style="font-size: 18px;">pause_circle</span>Suspension groupee
+                </a>
                 <button class="btn btn-sm btn-outline-primary" id="newOfferBtn" type="button" onclick="window.subscriptionOffersPage && window.subscriptionOffersPage.openOfferCreateModal && window.subscriptionOffersPage.openOfferCreateModal();">
                     <span class="material-icons me-2" style="font-size: 18px;">local_offer</span>Nouvelle offre
                 </button>

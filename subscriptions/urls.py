@@ -1,6 +1,9 @@
 # subscriptions/urls.py
 from django.urls import path
 from .views import (
+    bulk_pause,
+    bulk_pause_page,
+    bulk_resume,
     create_offer,
     create_plan,
     acknowledge_correction,
@@ -30,4 +33,7 @@ urlpatterns = [
     path('corrections/<int:correction_id>/vue/', acknowledge_correction, name='acknowledge_correction'),
     path('avantages/<int:member_id>/remettre/', remettre_avantage, name='remettre_avantage'),
     path('avantages/remises/<int:movement_id>/annuler/', annuler_avantage, name='annuler_avantage'),
+    path('subscriptions/bulk-pause/', bulk_pause_page, name='bulk_pause_page'),
+    path('subscriptions/bulk-pause/pause/', bulk_pause, name='bulk_pause'),
+    path('subscriptions/bulk-pause/resume/', bulk_resume, name='bulk_resume'),
 ]

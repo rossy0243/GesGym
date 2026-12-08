@@ -30,6 +30,12 @@ from members.models import Member
 from . import corrections
 from .forms import MemberSubscriptionForm, SubscriptionOfferForm, SubscriptionPlanForm
 from .models import BenefitMovement, MemberSubscription, SubscriptionCorrection, SubscriptionOffer, SubscriptionPlan
+from .services import (
+    bulk_pause_subscriptions,
+    bulk_resume_subscriptions,
+    pausable_subscriptions,
+    resumable_subscriptions,
+)
 
 logger = logging.getLogger("subscriptions")
 
@@ -722,3 +728,146 @@ def annuler_avantage(request, movement_id):
         "message": "Remise annulee : l'article revient en stock et au solde.",
         "avantages": avantages.etat(remise.member),
     })
+
+
+def _propager_aux_lecteurs(subscriptions):
+    """
+    Les lecteurs faciaux gardent localement la periode de validite de chaque
+    membre : on leur pousse le nouvel etat (pause = fiche fermee, reprise =
+    nouvelle echeance). propager() ne leve jamais.
+    """
+    from access import enrollment
+
+    if not subscriptions or not enrollment.lecteurs_de(subscriptions[0].gym):
+        return 0
+    echecs = 0
+    for subscription in subscriptions:
+        resultats = enrollment.propager(subscription.member)
+        if any(not resultat["ok"] for resultat in resultats):
+            echecs += 1
+    return echecs
+
+
+def _selected_subscription_ids(request):
+    ids = []
+    for raw_id in request.POST.getlist("subscription_ids"):
+        try:
+            ids.append(int(raw_id))
+        except (TypeError, ValueError):
+            continue
+    return ids
+
+
+@login_required
+@module_required("SUBSCRIPTIONS")
+def bulk_pause_page(request):
+    _require_gym_role(request, SUBSCRIPTION_MANAGEMENT_ROLES)
+    today = timezone.localdate()
+    pausable = (
+        pausable_subscriptions(request.gym, today=today)
+        .select_related("member", "plan")
+        .order_by("member__last_name", "member__first_name")
+    )
+    resumable = list(
+        resumable_subscriptions(request.gym)
+        .select_related("member", "plan")
+        .order_by("member__last_name", "member__first_name")
+    )
+    for subscription in resumable:
+        subscription.pending_extension_days = subscription.paused_days(today)
+        subscription.projected_end_date = subscription.end_date + timedelta(days=subscription.pending_extension_days)
+    return render(
+        request,
+        "subscriptions/bulk_pause.html",
+        {
+            "pausable_subscriptions": pausable,
+            "resumable_subscriptions": resumable,
+            "today": today,
+        },
+    )
+
+
+@login_required
+@module_required("SUBSCRIPTIONS")
+@require_POST
+def bulk_pause(request):
+    _require_gym_role(request, SUBSCRIPTION_MANAGEMENT_ROLES)
+    ids = _selected_subscription_ids(request)
+    if not ids:
+        messages.warning(request, "Selectionnez au moins un abonnement a suspendre.")
+        return redirect("subscriptions:bulk_pause_page")
+
+    paused = bulk_pause_subscriptions(request.gym, ids)
+    sync_failures = _propager_aux_lecteurs(paused)
+    if sync_failures:
+        messages.warning(
+            request,
+            f"{sync_failures} membre(s) n'ont pas pu etre mis a jour sur les lecteurs d'acces. "
+            "Verifiez que les lecteurs sont joignables.",
+        )
+    if paused:
+        log_sensitive_action(
+            request,
+            "subscription.bulk_paused",
+            "MemberSubscription",
+            f"{len(paused)} abonnement(s)",
+            metadata={
+                "subscription_ids": [subscription.pk for subscription in paused],
+                "reason": (request.POST.get("reason") or "").strip()[:255],
+            },
+        )
+        messages.success(
+            request,
+            f"{len(paused)} abonnement{'s' if len(paused) > 1 else ''} suspendu{'s' if len(paused) > 1 else ''}. "
+            "Les jours de pause seront ajoutes a la date de fin lors de la reprise.",
+        )
+    skipped = len(set(ids)) - len(paused)
+    if skipped:
+        messages.info(request, f"{skipped} abonnement(s) ignore(s) : deja en pause, expire(s) ou introuvable(s).")
+    return redirect("subscriptions:bulk_pause_page")
+
+
+@login_required
+@module_required("SUBSCRIPTIONS")
+@require_POST
+def bulk_resume(request):
+    _require_gym_role(request, SUBSCRIPTION_MANAGEMENT_ROLES)
+    ids = _selected_subscription_ids(request)
+    if not ids:
+        messages.warning(request, "Selectionnez au moins un abonnement a reprendre.")
+        return redirect("subscriptions:bulk_pause_page")
+
+    today = timezone.localdate()
+    # Calcule les prolongations avant la reprise pour l'audit.
+    extensions = {
+        subscription.pk: subscription.paused_days(today)
+        for subscription in resumable_subscriptions(request.gym).filter(pk__in=ids)
+    }
+    resumed = bulk_resume_subscriptions(request.gym, ids, today=today)
+    sync_failures = _propager_aux_lecteurs(resumed)
+    if sync_failures:
+        messages.warning(
+            request,
+            f"{sync_failures} membre(s) n'ont pas pu etre mis a jour sur les lecteurs d'acces. "
+            "Verifiez que les lecteurs sont joignables, puis resynchronisez ces membres.",
+        )
+    if resumed:
+        log_sensitive_action(
+            request,
+            "subscription.bulk_resumed",
+            "MemberSubscription",
+            f"{len(resumed)} abonnement(s)",
+            metadata={
+                "subscription_ids": [subscription.pk for subscription in resumed],
+                "extension_days": {str(pk): extensions.get(pk, 0) for pk in (s.pk for s in resumed)},
+            },
+        )
+        messages.success(
+            request,
+            f"{len(resumed)} abonnement{'s' if len(resumed) > 1 else ''} repris. "
+            "Les dates de fin ont ete prolongees de la duree de la pause.",
+        )
+    skipped = len(set(ids)) - len(resumed)
+    if skipped:
+        messages.info(request, f"{skipped} abonnement(s) ignore(s) : deja repris, membre suspendu ou introuvable(s).")
+    return redirect("subscriptions:bulk_pause_page")
