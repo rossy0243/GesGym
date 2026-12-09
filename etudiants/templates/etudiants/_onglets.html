@@ -1,0 +1,9 @@
+<ul class="nav nav-pills mb-3 gap-1">
+    {% if can_reports %}
+    <li class="nav-item"><a class="nav-link {% if onglet == 'statistiques' %}active{% endif %}" href="{% url 'etudiants:statistiques' %}">Statistiques par universite</a></li>
+    {% endif %}
+    <li class="nav-item"><a class="nav-link {% if onglet == 'liste' %}active{% endif %}" href="{% url 'etudiants:liste' %}">Etudiants et rattachement</a></li>
+    {% if can_subscriptions %}
+    <li class="nav-item"><a class="nav-link {% if onglet == 'reglages' %}active{% endif %}" href="{% url 'etudiants:reglages' %}">Universites et formules</a></li>
+    {% endif %}
+</ul>

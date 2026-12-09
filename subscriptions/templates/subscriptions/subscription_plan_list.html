@@ -35,6 +35,9 @@ body.subscription-plan-screen #addFormuleModal .modal-dialog {
     <div class="page-header-right ms-auto">
         <div class="page-header-right-items">
             <div class="d-flex gap-2">
+                <a class="btn btn-sm btn-outline-warning" id="bulkPauseBtn" href="{% url 'subscriptions:bulk_pause_page' %}">
+                    <span class="material-icons me-2" style="font-size: 18px;">pause_circle</span>Suspension groupee
+                </a>
                 <button class="btn btn-sm btn-outline-primary" id="newOfferBtn" type="button" onclick="window.subscriptionOffersPage && window.subscriptionOffersPage.openOfferCreateModal && window.subscriptionOffersPage.openOfferCreateModal();">
                     <span class="material-icons me-2" style="font-size: 18px;">local_offer</span>Nouvelle offre
                 </button>
@@ -135,6 +138,13 @@ body.subscription-plan-screen #addFormuleModal .modal-dialog {
                                             {% if offer.grants_group_coaching %}
                                                 <span class="badge bg-light-primary text-primary">Coaching groupe</span>
                                             {% endif %}
+                                            {% for article in offer.items.all %}
+                                                <span class="badge bg-light text-dark border"
+                                                      title="{% if article.frequency == 'jour' %}Une remise par jour au plus, tant que l'abonnement est valide. Non cumulable.{% else %}Credite au solde a chaque paiement, se reporte.{% endif %}">
+                                                    {{ article.quantity }} {{ article.product.name }}
+                                                    {% if article.frequency == 'jour' %}/ jour{% else %}/ paiement{% endif %}
+                                                </span>
+                                            {% endfor %}
                                         </div>
                                         <a href="#"
                                            class="btn btn-sm btn-outline-primary btn-edit-offer"
@@ -893,9 +903,24 @@ body.subscription-plan-screen #addFormuleModal .modal-dialog {
                     <div class="mb-3">
                         <label class="form-label">Articles remis avec l'offre</label>
                         <div class="form-text mb-2">
-                            Credites au membre a chaque paiement d'une formule qui porte cette offre,
-                            renouvellements compris. Modifier le kit n'agit que sur les paiements futurs.
+                            Pour chaque article, choisissez son <strong>rythme</strong> :
                         </div>
+                        <ul class="form-text ps-3 mb-2">
+                            <li><strong>A chaque paiement</strong> : l'article est ajoute au solde du membre a chaque
+                                paiement de la formule (renouvellements compris). Ce qui n'est pas pris reste au solde
+                                et s'ajoute au paiement suivant. Exemple : une serviette par mois.</li>
+                            <li><strong>Chaque jour</strong> : le membre peut recevoir cet article une fois par jour,
+                                uniquement les jours ou son abonnement est valide (paye, ni expire ni en pause).
+                                Un jour sans passage est perdu : rien ne se cumule. Exemple : une bouteille d'eau par jour.</li>
+                        </ul>
+                        <div class="alert alert-light border small py-2 mb-2">
+                            <strong>Bouteille du jour pour le Premium :</strong> creez une offre « Bouteille quotidienne »,
+                            ajoutez l'article <em>Eau</em>, quantite 1, rythme <em>Chaque jour</em>, enregistrez,
+                            puis cochez cette offre dans la formule Premium. La bouteille se remet ensuite au comptoir,
+                            apres le scan ou depuis la fiche du membre (onglet Avantages). Elle sort du stock
+                            sans passer par la caisse : le chiffre d'affaires n'est pas touche.
+                        </div>
+                        <div class="form-text mb-2">Modifier les articles n'agit que sur les paiements futurs.</div>
                         <div id="kitLignes" class="vstack gap-2"></div>
                         <button type="button" class="btn btn-sm btn-light mt-2" id="kitAjouter">+ Ajouter un article</button>
                         <template id="kitModele">
@@ -906,6 +931,10 @@ body.subscription-plan-screen #addFormuleModal .modal-dialog {
                                 </select>
                                 <input type="number" name="kit_quantity" min="1" value="1"
                                        class="form-control form-control-sm" style="width:90px;" aria-label="Quantite">
+                                <select name="kit_frequency" class="form-select form-select-sm" style="width:170px;" aria-label="Rythme">
+                                    <option value="paiement">A chaque paiement</option>
+                                    <option value="jour">Chaque jour</option>
+                                </select>
                                 <button type="button" class="btn btn-sm btn-outline-danger kit-retirer" aria-label="Retirer l'article">&times;</button>
                             </div>
                         </template>
@@ -1018,11 +1047,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const kitLignes = document.getElementById('kitLignes');
     const kitModele = document.getElementById('kitModele');
 
-    function ajouterLigneKit(productId, quantity) {
+    function ajouterLigneKit(productId, quantity, frequency) {
         if (!kitLignes || !kitModele) return;
         const ligne = kitModele.content.firstElementChild.cloneNode(true);
-        if (productId) ligne.querySelector('select').value = String(productId);
+        if (productId) ligne.querySelector('select[name="kit_product"]').value = String(productId);
         if (quantity) ligne.querySelector('input').value = quantity;
+        if (frequency) ligne.querySelector('select[name="kit_frequency"]').value = frequency;
         ligne.querySelector('.kit-retirer').addEventListener('click', () => ligne.remove());
         kitLignes.appendChild(ligne);
     }
@@ -1030,7 +1060,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function remplirKit(items) {
         if (!kitLignes) return;
         kitLignes.innerHTML = '';
-        (items || []).forEach((item) => ajouterLigneKit(item.product_id, item.quantity));
+        (items || []).forEach((item) => ajouterLigneKit(item.product_id, item.quantity, item.frequency));
     }
 
     const kitAjouter = document.getElementById('kitAjouter');

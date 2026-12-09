@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from django.conf import settings
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 from members.models import Member
 from organizations.models import Gym
@@ -225,6 +225,17 @@ class SubscriptionPlan(models.Model):
         }
 
 
+def fin_de_periode(debut, duree_jours):
+    """
+    Dernier jour d'acces d'une periode de ``duree_jours`` jours.
+
+    La date de fin d'un abonnement est incluse : le membre entre encore ce
+    jour-la. Une formule de 30 jours commencee le 1er decembre se termine donc
+    le 30 decembre, et non le 31 - sinon chaque vente offrait un jour de trop.
+    """
+    return debut + timedelta(days=max(duree_jours, 1) - 1)
+
+
 class MemberSubscription(models.Model):
 
     gym = models.ForeignKey(
@@ -260,6 +271,23 @@ class MemberSubscription(models.Model):
     is_paused = models.BooleanField(default=False, verbose_name="Abonnement en pause")
     paused_at = models.DateTimeField(null=True, blank=True, verbose_name="Date de mise en pause")
 
+    # L'annulation par l'administrateur. L'abonnement n'est pas supprime : sa
+    # vente reste dans sa journee, et ce qui a ete rendu au membre se lit dans
+    # la caisse, a la date du remboursement. Ces champs disent seulement qui a
+    # arrete l'abonnement, quand, et pourquoi.
+    cancelled_at = models.DateTimeField(null=True, blank=True, verbose_name="Annule le")
+    cancelled_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="subscriptions_cancelled",
+        verbose_name="Annule par",
+    )
+    cancellation_reason = models.CharField(
+        max_length=255, blank=True, default="", verbose_name="Motif d'annulation"
+    )
+
     class Meta:
 
         ordering = ["-start_date"]
@@ -273,7 +301,7 @@ class MemberSubscription(models.Model):
     def clean(self):
         """
         Validation métier :
-        - start_date < end_date
+        - start_date <= end_date (une formule d'un jour commence et finit le meme jour)
         - un seul abonnement actif par membre
         """
 
@@ -289,8 +317,8 @@ class MemberSubscription(models.Model):
         if self.member_id and self.plan_id and self.member.gym_id != self.plan.gym_id:
             raise ValidationError("Le membre et la formule doivent appartenir au meme gym.")
 
-        if self.start_date and self.end_date and self.start_date >= self.end_date:
-            raise ValidationError("La date de fin doit être après la date de début.")
+        if self.start_date and self.end_date and self.start_date > self.end_date:
+            raise ValidationError("La date de fin ne peut pas précéder la date de début.")
 
         if self.is_active and self.member_id and self.gym_id and not getattr(self, "_skip_active_collision_validation", False):
             # Ce qu'il faut empecher, c'est le chevauchement : deux abonnements
@@ -316,7 +344,18 @@ class MemberSubscription(models.Model):
         self.full_clean()
         return super().save(*args, **kwargs)
 
-    def resume_subscription(self):
+    def paused_days(self, today=None):
+        """
+        Nombre de jours calendaires passes en pause (jour de mise en pause inclus,
+        jour de reprise exclu). Une pause et une reprise le meme jour donnent 0.
+        """
+        if not self.is_paused or not self.paused_at:
+            return 0
+        today = today or timezone.localdate()
+        paused_on = timezone.localdate(self.paused_at)
+        return max((today - paused_on).days, 0)
+
+    def resume_subscription(self, today=None):
         """
         Reprend l'abonnement apres une pause et renvoie le nombre de jours
         rendus au membre, afin que l'interface puisse l'annoncer.
@@ -324,13 +363,51 @@ class MemberSubscription(models.Model):
         if not (self.is_paused and self.paused_at):
             return 0
 
-        paused_duration = (timezone.now() - self.paused_at).days
-        self.end_date += timedelta(days=paused_duration)
-        self.is_paused = False
-        self.paused_at = None
-        self.save()
+        paused_duration = self.paused_days(today)
+        with transaction.atomic():
+            # Les abonnements payes d'avance glissent d'abord : sinon la fin
+            # prolongee les chevaucherait et l'enregistrement serait refuse.
+            self.decaler_les_suivants(paused_duration)
+            self.end_date += timedelta(days=paused_duration)
+            self.is_paused = False
+            self.paused_at = None
+            self.save()
         return paused_duration
+
+    def abonnements_suivants(self):
+        """Abonnements du membre payes d'avance, qui commencent apres celui-ci."""
+        return MemberSubscription.objects.filter(
+            gym_id=self.gym_id,
+            member_id=self.member_id,
+            is_active=True,
+            start_date__gt=self.end_date,
+        ).exclude(pk=self.pk)
+
+    def decaler_les_suivants(self, jours):
+        """
+        Repousse de ``jours`` les abonnements payes d'avance qui suivent celui-ci.
+
+        Pendant la pause, l'abonnement suivant reste en attente : il ne doit
+        pas commencer tant que celui-ci n'est pas termine. A la reprise, il se
+        recolle au lendemain de la nouvelle fin, avec sa duree intacte. A
+        appeler avant de prolonger ``end_date``. Renvoie le nombre decale.
+        """
+        if jours <= 0:
+            return 0
+        decalage = timedelta(days=jours)
+        suivants = list(self.abonnements_suivants().values_list("pk", "start_date", "end_date"))
+        # update() ligne a ligne : les suivants glissent ensemble, et la
+        # validation de chevauchement ne doit pas juger un etat intermediaire.
+        for pk, debut, fin in suivants:
+            MemberSubscription.objects.filter(pk=pk).update(
+                start_date=debut + decalage, end_date=fin + decalage
+            )
+        return len(suivants)
     
+    @property
+    def is_cancelled(self):
+        return self.cancelled_at is not None
+
     def __str__(self):
         return f"{self.member} - {self.plan}"
 
@@ -531,7 +608,20 @@ class OfferItem(models.Model):
     L'offre « Kit Premium » porte par exemple une serviette et quatre bouteilles
     d'eau. Attachee a une formule, elle credite ces articles au solde du membre
     chaque fois qu'il paie cette formule - renouvellements compris.
+
+    Un article peut aussi etre remis **chaque jour** : une bouteille par jour
+    tant que l'abonnement est valide. Celui-la n'est jamais credite au solde.
+    Le droit du jour se lit chaque jour a neuf, et ce qui n'est pas pris le
+    jour meme est perdu : les jours ne s'accumulent pas.
     """
+
+    FREQUENCY_PAYMENT = "paiement"
+    FREQUENCY_DAILY = "jour"
+
+    FREQUENCY_CHOICES = (
+        (FREQUENCY_PAYMENT, "A chaque paiement"),
+        (FREQUENCY_DAILY, "Chaque jour"),
+    )
 
     offer = models.ForeignKey(
         SubscriptionOffer,
@@ -544,6 +634,11 @@ class OfferItem(models.Model):
         related_name="offer_items",
     )
     quantity = models.PositiveIntegerField(default=1)
+    frequency = models.CharField(
+        max_length=20,
+        choices=FREQUENCY_CHOICES,
+        default=FREQUENCY_PAYMENT,
+    )
 
     class Meta:
         constraints = [
@@ -564,7 +659,8 @@ class OfferItem(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.offer.name} : {self.product.name} x{self.quantity}"
+        rythme = " par jour" if self.frequency == self.FREQUENCY_DAILY else ""
+        return f"{self.offer.name} : {self.product.name} x{self.quantity}{rythme}"
 
 
 class BenefitMovement(models.Model):
@@ -583,10 +679,14 @@ class BenefitMovement(models.Model):
     KIND_CREDIT = "credit"
     KIND_REMISE = "remise"
     KIND_ANNULATION = "annulation"
+    # La remise du droit quotidien : elle ne touche pas au solde, elle consomme
+    # le droit du jour, qui ne se reporte pas au lendemain.
+    KIND_REMISE_JOUR = "remise_jour"
 
     KIND_CHOICES = (
         (KIND_CREDIT, "Credit a la vente"),
         (KIND_REMISE, "Remise au comptoir"),
+        (KIND_REMISE_JOUR, "Remise quotidienne"),
         (KIND_ANNULATION, "Annulation d'une remise"),
     )
 

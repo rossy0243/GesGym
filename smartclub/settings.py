@@ -164,6 +164,7 @@ INSTALLED_APPS = [
     'machines',
     'coaching',
     'rh',
+    'etudiants',
     'website',
     'anymail',
 ]

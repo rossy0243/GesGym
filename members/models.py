@@ -136,8 +136,22 @@ class Member(models.Model):
         complet = self.created_by.get_full_name()
         return complet or self.created_by.username
 
+    @property
+    def paused_subscription(self):
+        """Abonnement actuellement en pause, s'il y en a un."""
+        return (
+            self.subscriptions.filter(is_active=True, is_paused=True)
+            .order_by("-start_date")
+            .first()
+        )
+
     def _current_subscription_queryset(self):
         today = timezone.localdate()
+        # Pendant une pause, l'abonnement paye d'avance attend son tour : il
+        # ne doit ni ouvrir la porte ni etre pousse au lecteur. Il reprendra
+        # au lendemain de la fin recalculee.
+        if self.subscriptions.filter(is_active=True, is_paused=True).exists():
+            return self.subscriptions.none()
         return self.subscriptions.filter(
             is_active=True,
             is_paused=False,
@@ -206,7 +220,10 @@ class Member(models.Model):
         if not self.expiration_date:
             return None
 
-        return (self.expiration_date - timezone.now().date()).days
+        # La date de fin est incluse : le dernier jour, il reste 1 jour
+        # d'acces, pas 0. Une fois passee, la valeur devient negative (expire).
+        ecart = (self.expiration_date - timezone.now().date()).days
+        return ecart + 1 if ecart >= 0 else ecart
 
     @property
     def has_coaching_access(self):

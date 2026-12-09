@@ -22,6 +22,7 @@ from smartclub.access_control import (
 from smartclub.public_links import build_public_url, is_local_url
 from .forms import MemberPreRegistrationForm
 from .models import MemberPreRegistration, MemberPreRegistrationLink
+from smartclub.navigation import rester_sur_la_page
 
 
 def _cleanup_expired_pre_registrations():
@@ -197,7 +198,7 @@ def regenerate_pre_registration_link(request):
         request,
         "Nouveau lien de preinscription genere. L'ancien lien ne fonctionne plus.",
     )
-    return redirect("members:pre_registration_list")
+    return rester_sur_la_page(request, "members:pre_registration_list")
 
 
 @login_required
@@ -221,17 +222,17 @@ def confirm_pre_registration(request, pre_registration_id):
             "Cette preinscription a expire. Elle reste consultable dans le filtre "
             "« Expirees », mais ne peut plus etre confirmee.",
         )
-        return redirect("members:pre_registration_list")
+        return rester_sur_la_page(request, "members:pre_registration_list")
 
     if pre_registration.status != MemberPreRegistration.STATUS_PENDING:
         messages.error(request, "Cette preinscription n'est plus en attente.")
-        return redirect("members:pre_registration_list")
+        return rester_sur_la_page(request, "members:pre_registration_list")
 
     try:
         member = pre_registration.confirm(request.user)
     except ValueError as exc:
         messages.error(request, str(exc))
-        return redirect("members:pre_registration_list")
+        return rester_sur_la_page(request, "members:pre_registration_list")
 
     log_sensitive_action(
         request,
@@ -246,7 +247,7 @@ def confirm_pre_registration(request, pre_registration_id):
         gym=request.gym,
     )
     _announce_member_credentials(request, member, action="Preinscription confirmee.")
-    return redirect("members:pre_registration_list")
+    return rester_sur_la_page(request, "members:pre_registration_list")
 
 
 def _announce_member_credentials(request, member, action):
@@ -310,4 +311,4 @@ def cancel_pre_registration(request, pre_registration_id):
         gym=request.gym,
     )
     messages.info(request, "Preinscription annulee.")
-    return redirect("members:pre_registration_list")
+    return rester_sur_la_page(request, "members:pre_registration_list")

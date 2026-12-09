@@ -15,6 +15,7 @@ from smartclub.decorators import module_required, role_required
 
 from .forms import InAppMessageForm
 from .models import Notification
+from smartclub.navigation import rester_sur_la_page
 
 
 @login_required
@@ -148,7 +149,7 @@ def cancel_message_batch(request, batch_id):
 
     if not total:
         messages.warning(request, "Cet envoi n'existe plus ou est deja annule.")
-        return redirect("notifications:dashboard")
+        return rester_sur_la_page(request, "notifications:dashboard")
 
     already_read = batch.filter(read_at__isnull=False).count()
     title = batch.first().title or "Message de la salle"
@@ -175,7 +176,7 @@ def cancel_message_batch(request, batch_id):
         request,
         f"Envoi annule : retire de la boite de reception de {total} membre(s).{detail}",
     )
-    return redirect("notifications:dashboard")
+    return rester_sur_la_page(request, "notifications:dashboard")
 
 
 @login_required
@@ -189,7 +190,7 @@ def delete_message_batch(request, batch_id):
 
     if not total:
         messages.warning(request, "Cet envoi n'existe plus.")
-        return redirect("notifications:dashboard")
+        return rester_sur_la_page(request, "notifications:dashboard")
 
     title = batch.first().title or "Message de la salle"
 
@@ -204,7 +205,7 @@ def delete_message_batch(request, batch_id):
         metadata={"recipients_count": total},
     )
     messages.success(request, f"Envoi supprime pour {total} membre(s).")
-    return redirect("notifications:dashboard")
+    return rester_sur_la_page(request, "notifications:dashboard")
 
 
 def _audience_cards(gym):

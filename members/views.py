@@ -14,7 +14,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import redirect
 from django.db.models import Model, Subquery
-from django.db.models import Q, Exists, OuterRef, Count
+from django.db.models import BooleanField, Case, Q, Exists, OuterRef, Count, Sum, When
 from django.core.paginator import Paginator
 from django.urls import reverse
 from django.utils.html import format_html
@@ -51,6 +51,7 @@ from pos.models import Payment
 from subscriptions import avantages as subscription_avantages
 from subscriptions import corrections as subscription_corrections
 from subscriptions.models import MemberSubscription, SubscriptionPlan, SubscriptionRequest
+from smartclub.navigation import rester_sur_la_page
 
 
 #######   MEMBRE  ######
@@ -1700,6 +1701,8 @@ def member_api_coaching_feedback(request):
 #######   liste  ######
 # Paliers d'expiration proposes par le tableau de bord.
 EXPIRING_WINDOWS = (1, 3, 7, 15)
+# Une formule de cette duree est un passage journalier.
+DUREE_JOURNALIER = 1
 
 
 @login_required
@@ -1761,6 +1764,11 @@ def member_list(request):
         .order_by("end_date")
         .values("end_date")[:1]
     )
+    # Dernier abonnement du membre, actif ou non : sa formule dit si c'etait
+    # un passage journalier.
+    dernier_abonnement = MemberSubscription.objects.filter(
+        member=OuterRef("pk")
+    ).order_by("-end_date", "-id")
     any_access_exists = AccessLog.objects.filter(member=OuterRef("pk"))
     recent_access_exists = AccessLog.objects.filter(
         member=OuterRef("pk"),
@@ -1780,6 +1788,22 @@ def member_list(request):
             has_any_access=Exists(any_access_exists),
             has_recent_access=Exists(recent_access_exists),
             active_subscription_end=Subquery(active_subscription_end),
+            dernier_plan_jours=Subquery(
+                dernier_abonnement.values("plan__duration_days")[:1]
+            ),
+            derniere_fin=Subquery(dernier_abonnement.values("end_date")[:1]),
+        )
+        .annotate(
+            journalier_expire=Case(
+                When(
+                    has_active_subscription=False,
+                    dernier_plan_jours=DUREE_JOURNALIER,
+                    derniere_fin__lt=today,
+                    then=True,
+                ),
+                default=False,
+                output_field=BooleanField(),
+            )
         )
     )
 
@@ -1794,6 +1818,17 @@ def member_list(request):
     created_from = request.GET.get("created_from")
     created_to = request.GET.get("created_to")
     sort = request.GET.get("sort", "newest")
+
+    # Passages journaliers termines : un client d'un jour ne doit pas
+    # encombrer la liste une fois son jour passe. Ils restent trouvables par
+    # la recherche - pour lui revendre un passage quand il revient - et par
+    # le filtre qui leur est dedie. Rien n'est supprime.
+    journaliers_masques = 0
+    if status == "daily_expired":
+        members = members.filter(journalier_expire=True)
+    elif not search:
+        journaliers_masques = members.filter(journalier_expire=True).count()
+        members = members.filter(journalier_expire=False)
 
     # 🔍 Recherche
     if search:
@@ -1903,6 +1938,7 @@ def member_list(request):
         "created_from": created_from or "",
         "created_to": created_to or "",
         "sort_selected": sort,
+        "journaliers_masques": journaliers_masques,
         "form" : form,
         "pre_registration_link": pre_registration_link,
         "pre_registration_url": pre_registration_url,
@@ -1921,7 +1957,7 @@ def create_member(request):
         raise PermissionDenied
     
     if request.method != "POST":
-        return redirect("members:member_list")
+        return rester_sur_la_page(request, "members:member_list")
 
     form = MemberCreationForm(request.POST, request.FILES, gym=request.gym)
 
@@ -1937,7 +1973,7 @@ def create_member(request):
             )
             for error in errors:
                 messages.error(request, f"{label} : {error}")
-        return redirect("members:member_list")
+        return rester_sur_la_page(request, "members:member_list")
 
     member = form.save(commit=False)
     member.gym = request.gym
@@ -1998,7 +2034,7 @@ def create_member(request):
         # stocke nulle part en clair. Il ne doit pas disparaitre tout seul.
         extra_tags="safe toast-success persistent",
     )
-    return redirect("members:member_list")
+    return rester_sur_la_page(request, "members:member_list")
 
 #Qrcode
 @login_required
@@ -2076,6 +2112,44 @@ def edit_member(request, member_id):
     return JsonResponse(data)
 
 
+def _annulation_de(abonnement, aujourd_hui, peut_annuler):
+    """
+    Ce que la fiche montre d'une annulation : faite, ou a proposer.
+
+    Le prorata n'est calcule que pour qui peut annuler : c'est un montant de
+    caisse, il n'a rien a faire dans la fiche d'un receptionniste.
+    """
+    from subscriptions import annulations
+
+    if abonnement.is_cancelled:
+        auteur = abonnement.cancelled_by
+        rendu = (
+            abonnement.payments.filter(
+                category="subscription_refund", status="success"
+            ).aggregate(total=Sum("amount_cdf"))["total"]
+            or 0
+        )
+        return {
+            "at": timezone.localtime(abonnement.cancelled_at).strftime("%d/%m/%Y"),
+            "by": (auteur.get_full_name() or auteur.username) if auteur else "",
+            "reason": abonnement.cancellation_reason,
+            "refunded_cdf": f"{rendu:.0f}",
+        }
+
+    if not peut_annuler or not abonnement.is_active:
+        return None
+
+    restants, total = annulations.jours_restants(abonnement, aujourd_hui)
+    vente = annulations._ventes(abonnement).last()
+    return {
+        "paid_cdf": f"{annulations.montant_encaisse(abonnement):.0f}",
+        "proposed_cdf": f"{annulations.remboursement_propose(abonnement, aujourd_hui):.0f}",
+        "days_left": restants,
+        "days_total": total,
+        "sale_method": vente.method if vente else "cash",
+    }
+
+
 def _subscription_history(request, member):
     """
     Tous les abonnements du membre, pas seulement celui en cours.
@@ -2100,7 +2174,9 @@ def _subscription_history(request, member):
     )
 
     for abonnement in abonnements:
-        if not abonnement.is_active:
+        if abonnement.is_cancelled:
+            etat = "Annule"
+        elif not abonnement.is_active:
             etat = "Inactif"
         elif abonnement.start_date > aujourd_hui:
             etat = "A venir"
@@ -2141,8 +2217,17 @@ def _subscription_history(request, member):
             "can_correct": peut_corriger and abonnement.plan is not None,
             # Corriger la formule, en revanche, reste possible sans elle : c'est
             # meme le seul moyen d'en redonner une a un abonnement orphelin.
-            "can_correct_plan": peut_corriger,
+            "can_correct_plan": peut_corriger and not abonnement.is_cancelled,
             "corrections": traces,
+            # L'annulation : un abonnement deja termine n'a plus rien a rendre
+            # ni d'acces a couper, il n'est donc pas propose.
+            "can_cancel": (
+                peut_corriger
+                and abonnement.is_active
+                and not abonnement.is_cancelled
+                and abonnement.end_date >= aujourd_hui
+            ),
+            "cancellation": _annulation_de(abonnement, aujourd_hui, peut_corriger),
         })
 
     return historique
@@ -2326,7 +2411,7 @@ def reset_member_password(request, member_id):
 
     if not member.user:
         messages.error(request, "Ce membre n'a pas encore de compte utilisateur associe.")
-        return redirect("members:member_list")
+        return rester_sur_la_page(request, "members:member_list")
 
     temporary_password = generate_temporary_password()
     member.user.set_password(temporary_password)
@@ -2368,7 +2453,7 @@ def reset_member_password(request, member_id):
         f"Mot de passe temporaire regenere pour {member.first_name} {member.last_name}. "
         f"{delivery}",
     )
-    return redirect("members:member_list")
+    return rester_sur_la_page(request, "members:member_list")
 
 
 @login_required
@@ -2406,7 +2491,7 @@ def delete_member(request, member_id):
     )
     messages.success(request, "Membre supprime avec succes.")
 
-    return redirect("members:member_list")
+    return rester_sur_la_page(request, "members:member_list")
 
 
 @login_required
@@ -2421,15 +2506,14 @@ def suspend_member(request, member_id):
     member.status = "suspended"
     member.save()
 
-    # Le lecteur decide seul a la porte : sans cette mise a jour, il
-    # appliquerait encore l'etat precedent jusqu'a la prochaine
-    # resynchronisation.
-    from access import enrollment
-
-    enrollment.propager(member)
-
-    # Mettre en pause l'abonnement actif
-    active_sub = member.latest_active_subscription
+    # Mettre en pause l'abonnement en cours. Le plus recent peut etre un
+    # abonnement paye d'avance, pas encore commence : c'est celui d'aujourd'hui
+    # qu'il faut arreter, le suivant attendra.
+    active_sub = (
+        member.paused_subscription
+        or member.active_subscription
+        or member.latest_active_subscription
+    )
     if active_sub is None:
         detail = "Il n'avait aucun abonnement actif a mettre en pause."
     elif active_sub.is_paused:
@@ -2439,6 +2523,13 @@ def suspend_member(request, member_id):
         active_sub.paused_at = timezone.now()
         active_sub.save()
         detail = "Son abonnement est en pause."
+
+    # Le lecteur decide seul a la porte : on lui pousse l'etat une fois
+    # l'abonnement mis a jour (pause, ou nouvelle echeance a la reprise),
+    # sinon il garderait l'ancienne periode jusqu'a la resynchronisation.
+    from access import enrollment
+
+    enrollment.propager(member)
 
     log_sensitive_action(
         request,
@@ -2451,7 +2542,7 @@ def suspend_member(request, member_id):
         request,
         f"{member.first_name} {member.last_name} a ete suspendu. {detail}",
     )
-    return redirect("members:member_list")
+    return rester_sur_la_page(request, "members:member_list")
 
 
 @login_required
@@ -2466,15 +2557,9 @@ def reactivate_member(request, member_id):
     member.status = "active"
     member.save()
 
-    # Le lecteur decide seul a la porte : sans cette mise a jour, il
-    # appliquerait encore l'etat precedent jusqu'a la prochaine
-    # resynchronisation.
-    from access import enrollment
-
-    enrollment.propager(member)
-
-    # Reprendre l'abonnement en pause
-    active_sub = member.latest_active_subscription
+    # Reprendre l'abonnement en pause, meme si un abonnement paye d'avance
+    # est plus recent.
+    active_sub = member.paused_subscription or member.latest_active_subscription
     if active_sub is None:
         detail = "Il n'a aucun abonnement a reprendre."
     elif not active_sub.is_paused:
@@ -2493,6 +2578,13 @@ def reactivate_member(request, member_id):
                 "l'echeance est inchangee."
             )
 
+    # Le lecteur decide seul a la porte : on lui pousse l'etat une fois
+    # l'abonnement mis a jour (pause, ou nouvelle echeance a la reprise),
+    # sinon il garderait l'ancienne periode jusqu'a la resynchronisation.
+    from access import enrollment
+
+    enrollment.propager(member)
+
     log_sensitive_action(
         request,
         "member.reactivated",
@@ -2504,7 +2596,7 @@ def reactivate_member(request, member_id):
         request,
         f"{member.first_name} {member.last_name} a ete reactive. {detail}",
     )
-    return redirect("members:member_list")
+    return rester_sur_la_page(request, "members:member_list")
 
 
 # ---------------------------------------------------------------------------

@@ -27,7 +27,20 @@ from subscriptions.models import (
     SubscriptionPlan,
     SubscriptionRequest,
 )
-from pos.services import record_subscription_payment
+from pos.services import FENETRE_DOUBLON_ABONNEMENT, record_subscription_payment
+
+
+def _vieillir_abonnements():
+    """
+    Fait comme si les ventes deja passees dataient d'il y a un moment.
+
+    Deux ventes de la meme formule a la suite, dans un test, ressemblent a un
+    double-clic : la garde contre les doublons refuserait la seconde. Les tests
+    qui simulent un vrai renouvellement font d'abord passer le temps.
+    """
+    MemberSubscription.objects.update(
+        created_at=timezone.now() - FENETRE_DOUBLON_ABONNEMENT - timedelta(minutes=1)
+    )
 
 
 class SubscriptionTenantSafetyTests(TestCase):
@@ -173,6 +186,7 @@ class SubscriptionTenantSafetyTests(TestCase):
             gym=self.gym_a, member=self.member_a, plan=self.plan_a,
             currency="USD", method="cash",
         )
+        _vieillir_abonnements()
         second_subscription, _ = record_subscription_payment(
             gym=self.gym_a, member=self.member_a, plan=self.plan_a,
             currency="USD", method="cash",
@@ -460,6 +474,7 @@ class SubscriptionTenantSafetyTests(TestCase):
             (self.member_a, self.plan_a),
             (second_member, other_plan),
         ):
+            _vieillir_abonnements()
             record_subscription_payment(
                 gym=self.gym_a, member=membre, plan=formule,
                 currency="USD", method="cash",
@@ -616,15 +631,17 @@ class SubscriptionRenewalTests(TestCase):
         response = self._buy()
 
         self.assertTrue(
-            any("20 jour(s) restant(s)" in message for message in self._messages(response))
+            # Aujourd'hui compris : du jour de l'achat a l'ancienne fin, 21 jours.
+            any("21 jour(s) restant(s)" in message for message in self._messages(response))
         )
 
     def test_a_first_subscription_gets_exactly_the_plan_duration(self):
         response = self._buy()
 
         subscription = self._active()
+        # Fin incluse : N jours d'acces, debut et fin compris.
         self.assertEqual(
-            (subscription.end_date - subscription.start_date).days,
+            (subscription.end_date - subscription.start_date).days + 1,
             self.plan.duration_days,
         )
         self.assertFalse(
@@ -645,7 +662,7 @@ class SubscriptionRenewalTests(TestCase):
 
         subscription = self._active()
         self.assertEqual(
-            (subscription.end_date - subscription.start_date).days,
+            (subscription.end_date - subscription.start_date).days + 1,
             self.plan.duration_days,
         )
 
@@ -1021,7 +1038,8 @@ class SubscriptionCorrectionTests(TestCase):
         self._corriger(debut=debut)
 
         self.abonnement.refresh_from_db()
-        self.assertEqual(self.abonnement.end_date, debut + timedelta(days=30))
+        # Fin incluse : 30 jours d'acces, du debut au 29e jour apres.
+        self.assertEqual(self.abonnement.end_date, debut + timedelta(days=29))
 
     def test_the_payment_is_never_touched(self):
         # C'est la frontiere du dispositif : corriger une periode n'annule pas
@@ -1733,6 +1751,7 @@ class SubscriptionKitTests(TestCase):
         session.save()
 
     def _vendre(self, plan=None):
+        _vieillir_abonnements()
         return record_subscription_payment(
             gym=self.gym, member=self.membre, plan=plan or self.premium,
             currency="USD", method="cash", created_by=self.caissiere,
@@ -2098,6 +2117,304 @@ class SubscriptionKitTests(TestCase):
         self.assertEqual(offerts["articles"], [])
 
 
+class DailyBenefitTests(SubscriptionKitTests):
+    """
+    La bouteille du jour, offerte avec le Premium.
+
+    Une par jour, seulement si l'abonnement est valide ce jour-la. Elle ne se
+    cumule pas : un jour sans passage est perdu. Elle sort du stock sans passer
+    par la caisse, et un double-clic n'en fait jamais sortir deux.
+
+    Herite du kit pour reprendre la meme salle et les memes fabriques ; les
+    tests du kit sont donc rejoues ici avec, en plus, une offre quotidienne -
+    ce qui verifie au passage qu'elle ne derange pas le solde.
+    """
+
+    def setUp(self):
+        super().setUp()
+        self.eau = Product.objects.create(
+            gym=self.gym, name="Eau du jour", price=Decimal("1000"),
+            currency=Product.CURRENCY_CDF, quantity=10,
+        )
+        self.quotidienne = SubscriptionOffer.objects.create(
+            gym=self.gym, name="Bouteille quotidienne", is_active=True
+        )
+        avantages.definir_articles(
+            self.quotidienne, [(self.eau.id, 1, OfferItem.FREQUENCY_DAILY)]
+        )
+        self.premium.offers.add(self.quotidienne)
+
+    def _donner(self):
+        return avantages.remettre_du_jour(self.membre, self.eau.id, 1, par=self.caissiere)
+
+    def _vieillir(self, mouvement, jours):
+        BenefitMovement.objects.filter(pk=mouvement.pk).update(
+            created_at=mouvement.created_at - timedelta(days=jours)
+        )
+
+    def _restant(self):
+        lignes = avantages.etat(self.membre)["quotidiens"]
+        return {ligne["nom"]: ligne["restant"] for ligne in lignes}.get("Eau du jour")
+
+    # --- Le droit -------------------------------------------------------------------
+
+    def test_the_daily_article_is_never_credited_to_the_balance(self):
+        self._vendre()
+        self._vendre()
+
+        self.assertEqual(self._solde(self.eau), 0)
+        self.assertFalse(
+            BenefitMovement.objects.filter(
+                product=self.eau, kind=BenefitMovement.KIND_CREDIT
+            ).exists()
+        )
+
+    def test_a_valid_premium_gets_one_bottle_today(self):
+        self._vendre()
+
+        self.assertEqual(self._restant(), 1)
+        self._donner()
+
+        self.eau.refresh_from_db()
+        self.assertEqual(self.eau.quantity, 9)
+        self.assertEqual(self._restant(), 0)
+
+    def test_a_second_bottle_the_same_day_is_refused(self):
+        # Le double-clic : le second geste relit ce qui a deja ete pris.
+        self._vendre()
+        self._donner()
+
+        with self.assertRaises(ValidationError):
+            self._donner()
+
+        self.eau.refresh_from_db()
+        self.assertEqual(self.eau.quantity, 9)
+        self.assertEqual(
+            BenefitMovement.objects.filter(kind=BenefitMovement.KIND_REMISE_JOUR).count(), 1
+        )
+
+    def test_the_right_comes_back_the_next_day(self):
+        self._vendre()
+        self._vieillir(self._donner(), 1)
+
+        self.assertEqual(self._restant(), 1)
+        self._donner()
+
+    def test_missed_days_do_not_add_up(self):
+        # Absent trois jours : toujours une seule bouteille aujourd'hui.
+        self._vendre()
+        self._vieillir(self._donner(), 4)
+
+        self.assertEqual(self._restant(), 1)
+        self._donner()
+        with self.assertRaises(ValidationError):
+            self._donner()
+
+    def test_cannot_take_two_at_once(self):
+        self._vendre()
+
+        with self.assertRaises(ValidationError):
+            avantages.remettre_du_jour(self.membre, self.eau.id, 2, par=self.caissiere)
+
+    def test_a_standard_plan_gives_no_bottle(self):
+        self._vendre(plan=self.standard)
+
+        self.assertEqual(avantages.etat(self.membre)["quotidiens"], [])
+        with self.assertRaises(ValidationError):
+            self._donner()
+
+    def test_an_expired_subscription_gives_no_bottle(self):
+        self._vendre()
+        hier = timezone.localdate() - timedelta(days=1)
+        MemberSubscription.objects.filter(member=self.membre).update(
+            start_date=hier - timedelta(days=30), end_date=hier
+        )
+
+        with self.assertRaises(ValidationError):
+            self._donner()
+
+    def test_a_paused_subscription_gives_no_bottle(self):
+        self._vendre()
+        MemberSubscription.objects.filter(member=self.membre).update(
+            is_paused=True, paused_at=timezone.now()
+        )
+
+        with self.assertRaises(ValidationError):
+            self._donner()
+
+    def test_an_inactive_daily_offer_gives_no_bottle(self):
+        self._vendre()
+        SubscriptionOffer.objects.filter(pk=self.quotidienne.pk).update(is_active=False)
+
+        with self.assertRaises(ValidationError):
+            self._donner()
+
+    def test_out_of_stock_is_refused(self):
+        self._vendre()
+        Product.objects.filter(pk=self.eau.pk).update(quantity=0)
+
+        with self.assertRaises(ValidationError):
+            self._donner()
+
+    # --- Le stock et la caisse ---------------------------------------------------------
+
+    def test_the_bottle_creates_no_payment(self):
+        self._vendre()
+        avant = Payment.objects.filter(gym=self.gym).count()
+
+        self._donner()
+
+        self.assertEqual(Payment.objects.filter(gym=self.gym).count(), avant)
+
+    def test_the_stock_movement_says_why(self):
+        self._vendre()
+        self._donner()
+
+        mouvement = StockMovement.objects.filter(
+            product=self.eau, movement_type="out"
+        ).latest("created_at")
+        self.assertTrue(mouvement.reason.startswith("Avantage quotidien abonne"))
+
+    def test_the_daily_bottle_leaves_the_kit_balance_alone(self):
+        # La meme bouteille offerte au kit et chaque jour : deux droits separes.
+        avantages.definir_articles(
+            self.quotidienne, [(self.bouteille.id, 1, OfferItem.FREQUENCY_DAILY)]
+        )
+        self._vendre()
+
+        avantages.remettre_du_jour(self.membre, self.bouteille.id, 1, par=self.caissiere)
+
+        self.assertEqual(self._solde(self.bouteille), 4)
+        avantages.remettre(self.membre, self.bouteille.id, 4, par=self.caissiere)
+        self.assertEqual(self._solde(self.bouteille), 0)
+
+    def test_the_revenue_grid_counts_the_bottle_but_not_as_revenue(self):
+        self._vendre()
+        self._donner()
+
+        offerts = avantages.offerts_sur_periode(
+            self.gym, timezone.localdate(), timezone.localdate()
+        )
+
+        self.assertEqual(offerts["articles"], [{"nom": "Eau du jour", "quantite": 1}])
+        self.assertEqual(offerts["valeur_cdf"], Decimal("1000.00"))
+
+    # --- L'annulation ------------------------------------------------------------------
+
+    def test_cancelling_gives_back_stock_and_today_right(self):
+        self._vendre()
+        remise = self._donner()
+
+        avantages.annuler(remise, "Erreur de membre", par=self.caissiere)
+
+        self.eau.refresh_from_db()
+        self.assertEqual(self.eau.quantity, 10)
+        self.assertEqual(self._restant(), 1)
+        self.assertEqual(self._solde(self.eau), 0)
+        self.assertEqual(
+            avantages.offerts_sur_periode(
+                self.gym, timezone.localdate(), timezone.localdate()
+            )["articles"],
+            [],
+        )
+
+    def test_taking_back_a_cancelled_sale_kit_is_not_counted_as_given(self):
+        # Reprendre le kit d'une vente annulee ne fait rien sortir du stock.
+        abonnement, _ = self._vendre()
+
+        avantages.reprendre_kit(abonnement, motif="Vente annulee")
+
+        self.assertEqual(
+            avantages.offerts_sur_periode(
+                self.gym, timezone.localdate(), timezone.localdate()
+            )["articles"],
+            [],
+        )
+
+    # --- Au comptoir -------------------------------------------------------------------
+
+    def _poster(self):
+        return self.client.post(
+            reverse("subscriptions:remettre_avantage", args=[self.membre.id]),
+            {"product_id": self.eau.id, "quantite": 1, "quotidien": "1"},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+
+    def test_a_double_click_at_the_counter_gives_one_bottle(self):
+        self._vendre()
+        self._connecter(self._utilisateur("accueil-jour", "reception"))
+
+        premier = self._poster()
+        second = self._poster()
+
+        self.assertTrue(premier.json()["success"])
+        self.assertEqual(second.status_code, 400)
+        self.assertIn("deja remis", second.json()["error"])
+        self.eau.refresh_from_db()
+        self.assertEqual(self.eau.quantity, 9)
+
+    def test_the_scan_shows_today_right(self):
+        self._vendre()
+        self._connecter(self._utilisateur("accueil-jour2", "reception"))
+
+        reponse = self.client.post(
+            reverse("access:member_access", args=[self.membre.qr_code])
+        ).json()
+
+        quotidiens = reponse["avantages"]["quotidiens"]
+        self.assertEqual(quotidiens[0]["nom"], "Eau du jour")
+        self.assertTrue(quotidiens[0]["remettable"])
+
+    # --- Le parametrage ----------------------------------------------------------------
+
+    def test_the_offer_form_saves_the_rhythm(self):
+        self._connecter(self._utilisateur("gerant-jour", "manager"))
+
+        reponse = self.client.post(
+            reverse("subscriptions:create_subscription_offer"),
+            {
+                "offer-name": "Eau Premium",
+                "offer-category": "access",
+                "offer-is_active": "on",
+                "kit_present": "1",
+                "kit_product": [self.serviette.id, self.eau.id],
+                "kit_quantity": ["1", "1"],
+                "kit_frequency": ["paiement", "jour"],
+            },
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+
+        self.assertTrue(reponse.json()["success"])
+        offre = SubscriptionOffer.objects.get(gym=self.gym, name="Eau Premium")
+        self.assertEqual(
+            {(a.product_id, a.frequency) for a in offre.items.all()},
+            {(self.serviette.id, "paiement"), (self.eau.id, "jour")},
+        )
+        donnees = self.client.get(
+            reverse("subscriptions:edit_subscription_offer", args=[offre.id])
+        ).json()
+        self.assertEqual(
+            {(a["product_id"], a["frequency"]) for a in donnees["items"]},
+            {(self.serviette.id, "paiement"), (self.eau.id, "jour")},
+        )
+
+    def test_the_catalog_says_the_bottle_is_daily(self):
+        self._connecter(self._utilisateur("gerant-jour2", "manager"))
+
+        page = self.client.get(reverse("subscriptions:subscription_plan_list"))
+
+        self.assertContains(page, "Eau du jour")
+        self.assertContains(page, "/ jour")
+        self.assertContains(page, "Bouteille du jour pour le Premium")
+
+    def test_one_article_cannot_have_two_rhythms_in_one_offer(self):
+        with self.assertRaises(ValidationError):
+            avantages.definir_articles(
+                self.quotidienne,
+                [(self.eau.id, 1, "jour"), (self.eau.id, 1, "paiement")],
+            )
+
+
 class SubscriptionPaymentPathTests(TestCase):
     """
     Les deux constats corriges en construisant le kit.
@@ -2257,7 +2574,7 @@ class CorrectionDeFormuleTests(TestCase):
 
         self.abonnement.refresh_from_db()
         self.assertEqual(self.abonnement.start_date, debut)
-        self.assertEqual(self.abonnement.end_date, debut + timedelta(days=30))
+        self.assertEqual(self.abonnement.end_date, debut + timedelta(days=29))
 
     def test_the_trace_carries_both_plans(self):
         trace = self._corriger()
@@ -2537,3 +2854,207 @@ class CorrectionDeFormuleVueTests(TestCase):
         )
 
         self.assertFalse(reponse.json()["subscriptions"][0]["can_correct_plan"])
+
+
+class DoubleActivationTests(TestCase):
+    """
+    Un double-clic sur « Encaisser » ne doit enregistrer qu'un abonnement.
+
+    Constate en production : le second clic encaissait une seconde fois et,
+    prenant le premier abonnement pour celui « en cours », en reportait les
+    jours. Le membre repartait avec une duree doublee et la caisse comptait
+    deux paiements.
+    """
+
+    def setUp(self):
+        self.organization = Organization.objects.create(name="Org Clic", slug="org-clic")
+        self.gym = Gym.objects.create(
+            organization=self.organization, name="Gym Clic",
+            slug="gym-clic", subdomain="gym-clic",
+        )
+        for code, nom in (("SUBSCRIPTIONS", "Subscriptions"), ("POS", "POS")):
+            module, _ = Module.objects.get_or_create(code=code, defaults={"name": nom})
+            GymModule.objects.get_or_create(
+                gym=self.gym, module=module, defaults={"is_active": True}
+            )
+        self.owner = User.objects.create_user(
+            username="owner-clic", password="pass12345",
+            owned_organization=self.organization,
+        )
+        CashRegister.objects.create(
+            gym=self.gym, opened_by=self.owner,
+            opening_amount=Decimal("0.00"), exchange_rate=Decimal("2800.00"),
+        )
+        self.plan = SubscriptionPlan.objects.create(
+            gym=self.gym, name="Mensuel", duration_days=30, price=Decimal("100.00")
+        )
+        self.autre_plan = SubscriptionPlan.objects.create(
+            gym=self.gym, name="Trimestre", duration_days=90, price=Decimal("250.00")
+        )
+        self.member = Member.objects.create(
+            gym=self.gym, first_name="Jean", last_name="Clic", phone="+243890000777",
+        )
+        self.today = timezone.localdate()
+
+    def _vendre(self, plan=None, start_date=None):
+        return record_subscription_payment(
+            gym=self.gym, member=self.member, plan=plan or self.plan,
+            currency="USD", method="cash", start_date=start_date,
+            created_by=self.owner,
+        )
+
+    def _connecter(self):
+        self.client.force_login(self.owner)
+        session = self.client.session
+        session["current_gym_id"] = self.gym.id
+        session.save()
+
+    def _abonnements(self):
+        return MemberSubscription.objects.filter(gym=self.gym, member=self.member)
+
+    def _paiements(self):
+        return Payment.objects.filter(gym=self.gym, category="subscription")
+
+    # --- Le service ------------------------------------------------------------
+
+    def test_the_second_click_is_refused_as_a_duplicate(self):
+        self._vendre()
+
+        with self.assertRaises(ValidationError) as ctx:
+            self._vendre()
+
+        self.assertEqual(ctx.exception.code, "doublon_abonnement")
+
+    def test_only_one_subscription_and_one_payment_are_recorded(self):
+        self._vendre()
+        with self.assertRaises(ValidationError):
+            self._vendre()
+
+        self.assertEqual(self._abonnements().count(), 1)
+        self.assertEqual(self._paiements().count(), 1)
+
+    def test_the_duration_is_not_doubled(self):
+        abonnement, _ = self._vendre()
+        with self.assertRaises(ValidationError):
+            self._vendre()
+
+        abonnement.refresh_from_db()
+        self.assertTrue(abonnement.is_active)
+        self.assertEqual(abonnement.end_date, self.today + timedelta(days=29))  # N jours exacts (PR #14)
+
+    def test_the_refusal_says_nothing_was_charged_twice(self):
+        self._vendre()
+
+        with self.assertRaises(ValidationError) as ctx:
+            self._vendre()
+
+        self.assertIn("Aucun second encaissement", ctx.exception.messages[0])
+
+    def test_a_real_renewal_later_still_carries_the_days_over(self):
+        self._vendre()
+        _vieillir_abonnements()
+
+        abonnement, _ = self._vendre()
+
+        self.assertEqual(abonnement.end_date, self.today + timedelta(days=59))  # N jours exacts (PR #14)
+        self.assertEqual(self._paiements().count(), 2)
+
+    def test_another_plan_right_after_is_not_a_duplicate(self):
+        self._vendre()
+
+        abonnement, _ = self._vendre(plan=self.autre_plan)
+
+        self.assertEqual(abonnement.plan, self.autre_plan)
+
+    def test_paying_the_next_period_in_advance_is_not_a_duplicate(self):
+        premier, _ = self._vendre()
+
+        suivant, _ = self._vendre(start_date=premier.end_date + timedelta(days=1))
+
+        self.assertEqual(self._abonnements().filter(is_active=True).count(), 2)
+        self.assertEqual(suivant.start_date, premier.end_date + timedelta(days=1))
+
+    def test_a_cancelled_sale_can_be_redone_at_once(self):
+        # Une vente annulee (abonnement desactive) ne bloque pas la ressaisie.
+        abonnement, _ = self._vendre()
+        MemberSubscription.objects.filter(pk=abonnement.pk).update(is_active=False)
+
+        nouveau, _ = self._vendre()
+
+        self.assertTrue(nouveau.is_active)
+
+    def test_another_member_is_not_affected(self):
+        self._vendre()
+        autre = Member.objects.create(
+            gym=self.gym, first_name="Marie", last_name="Autre", phone="+243890000778",
+        )
+
+        abonnement, _ = record_subscription_payment(
+            gym=self.gym, member=autre, plan=self.plan,
+            currency="USD", method="cash", created_by=self.owner,
+        )
+
+        self.assertTrue(abonnement.is_active)
+
+    # --- Les ecrans ------------------------------------------------------------
+
+    def _poster_abonnement(self):
+        return self.client.post(
+            reverse("subscriptions:create_subscription"),
+            {
+                "member": self.member.id,
+                "plan": self.plan.id,
+                "start_date": self.today.isoformat(),
+                "currency": "USD",
+                "payment_method": "cash",
+            },
+            follow=True,
+        )
+
+    def test_double_post_on_the_subscription_screen_records_one_sale(self):
+        self._connecter()
+
+        self._poster_abonnement()
+        response = self._poster_abonnement()
+
+        self.assertEqual(self._abonnements().count(), 1)
+        self.assertEqual(self._paiements().count(), 1)
+        # Le second envoi mene au meme ecran qu'un succes, avec une explication,
+        # pas a un formulaire en erreur qui pousserait a ressaisir.
+        self.assertEqual(response.redirect_chain[-1][0], reverse("members:member_list"))
+        textes = [str(m) for m in response.context["messages"]]
+        self.assertTrue(any("vient deja d'etre enregistre" in t for t in textes))
+
+    def _poster_caisse(self):
+        return self.client.post(
+            reverse("pos:cashier_dashboard"),
+            {
+                "action": "record_payment",
+                "sale_type": "subscription",
+                "member": self.member.id,
+                "plan": self.plan.id,
+                "currency": "USD",
+                "method": "cash",
+            },
+            follow=True,
+        )
+
+    def test_double_post_on_the_cashier_screen_records_one_sale(self):
+        self._connecter()
+
+        self._poster_caisse()
+        response = self._poster_caisse()
+
+        self.assertEqual(self._abonnements().count(), 1)
+        self.assertEqual(self._paiements().count(), 1)
+        niveaux = [m.level_tag for m in response.context["messages"]]
+        self.assertNotIn("error", niveaux)
+
+    def test_the_forms_ask_the_browser_to_send_only_once(self):
+        self._connecter()
+
+        page_abonnement = self.client.get(reverse("subscriptions:create_subscription"))
+        page_caisse = self.client.get(reverse("pos:cashier_dashboard"))
+
+        self.assertContains(page_abonnement, "data-envoi-unique")
+        self.assertContains(page_caisse, 'id="paymentForm" data-envoi-unique')

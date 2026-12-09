@@ -481,6 +481,61 @@
     </div>
     {% endif %}
 
+    {% if etudiants and context_view != "analytics" %}
+    {% comment %} Formule etudiant : memes regles que le rapport par universite,
+       sur la periode du tableau de bord. {% endcomment %}
+    <div class="row g-3 mb-3">
+        <div class="col-12">
+            <div class="card stretch stretch-full">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <h5 class="card-title mb-0 d-flex align-items-center gap-2">
+                        <span class="material-icons text-primary">school</span> Formule etudiant
+                    </h5>
+                    <a href="{% url 'etudiants:statistiques' %}" class="btn btn-sm btn-light">Detail par universite</a>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-xl-2 col-md-4 col-6">
+                            <span class="fs-12 fw-medium text-muted aide" title="Etudiants dont un abonnement etudiant couvre aujourd'hui, hors pause.">Etudiants actifs</span>
+                            <div class="chiffre-cle ton-normal">{{ etudiants.total.actifs }}</div>
+                        </div>
+                        <div class="col-xl-2 col-md-4 col-6">
+                            <span class="fs-12 fw-medium text-muted aide" title="Etudiants dont le premier abonnement etudiant a ete vendu pendant la periode.">Nouveaux etudiants</span>
+                            <div class="chiffre-cle">{{ etudiants.total.nouveaux }}</div>
+                        </div>
+                        <div class="col-xl-2 col-md-4 col-6">
+                            <span class="fs-12 fw-medium text-muted aide" title="Encaissements des formules etudiant pendant la periode, en francs.">Recettes etudiants</span>
+                            <div class="chiffre-cle">{{ etudiants.total.recettes_cdf|montant }}</div>
+                            <div class="fs-12 text-muted">CDF - {{ etudiants.total.ventes }} vente{{ etudiants.total.ventes|pluralize }}</div>
+                        </div>
+                        <div class="col-xl-2 col-md-4 col-6">
+                            <span class="fs-12 fw-medium text-muted aide" title="Part des abonnements etudiant termines pendant la periode suivis d'une reprise dans les 30 jours.">Renouvellement</span>
+                            <div class="chiffre-cle">{% if etudiants.total.taux_renouvellement is not None %}{{ etudiants.total.taux_renouvellement }} %{% else %}-{% endif %}</div>
+                            <div class="fs-12 text-muted">{{ etudiants.total.renouveles }} sur {{ etudiants.total.termines }}</div>
+                        </div>
+                        <div class="col-xl-4 col-md-8">
+                            <span class="fs-12 fw-medium text-muted">Universites les plus representees (etudiants actifs)</span>
+                            {% for ligne in etudiants.top %}
+                            <div class="d-flex justify-content-between border-bottom py-1 small">
+                                <span>{{ ligne.libelle }}</span><strong>{{ ligne.actifs }}</strong>
+                            </div>
+                            {% empty %}
+                            <div class="small text-muted">Aucun etudiant rattache pour l'instant.</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% if etudiants.a_rattacher or etudiants.total.cartes_expirees %}
+                    <div class="small mt-3">
+                        {% if etudiants.a_rattacher %}<a href="{% url 'etudiants:liste' %}" class="me-3 text-warning fw-semibold">{{ etudiants.a_rattacher }} etudiant{{ etudiants.a_rattacher|pluralize }} sans universite</a>{% endif %}
+                        {% if etudiants.total.cartes_expirees %}<a href="{% url 'etudiants:liste' %}?carte=expiree" class="text-danger fw-semibold">{{ etudiants.total.cartes_expirees }} carte{{ etudiants.total.cartes_expirees|pluralize }} expiree{{ etudiants.total.cartes_expirees|pluralize }}</a>{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
     {% if context_view != "analytics" %}
     {% comment %} Une alerte qui sonne tous les jours ne se lit plus : seules les
        48 heures arrivent ici, les echeances a sept jours restent dans le bloc
@@ -597,11 +652,17 @@
                     <div class="row g-3">
                         <div class="col-lg-3 col-6">
                             <div class="fs-12 text-muted aide"
-                                 title="Ce que la salle a gagné sur la période : abonnements, ventes, toutes méthodes. L'argent rendu après un décaissement et les apports n'y figurent pas.">Encaissements</div>
+                                 title="Ce que la salle a gagné sur la période : abonnements, ventes, toutes méthodes, moins les remboursements d'abonnement faits sur la période. L'argent rendu après un décaissement et les apports n'y figurent pas.">Encaissements</div>
                             <div class="chiffre-cle ton-normal">{{ bilan_periode.encaissements|montant }} CDF</div>
                             <div class="fs-11 text-muted mt-1">
                                 {{ bilan_periode.tendance.display }} - période précédente {{ bilan_periode.encaissements_precedents|montant }} CDF
                             </div>
+                            {% if bilan_periode.remboursements %}
+                            <div class="fs-11 text-muted aide"
+                                 title="Remboursements d'abonnement et corrections de vente faits sur la période. Ils sont déduits le jour où ils ont lieu ; la vente d'origine reste comptée dans sa journée.">
+                                {{ bilan_periode.encaissements_bruts|montant }} encaissés, dont {{ bilan_periode.remboursements|montant }} remboursés
+                            </div>
+                            {% endif %}
                         </div>
                         <div class="col-lg-3 col-6">
                             <div class="fs-12 text-muted aide"

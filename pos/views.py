@@ -3,14 +3,16 @@ from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.exceptions import ObjectDoesNotExist, PermissionDenied, ValidationError
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from django.utils import timezone
 
+from etudiants import services as etudiants_services
 from members.models import Member
 from products.models import Product
 from subscriptions.models import SubscriptionPlan
@@ -73,6 +75,13 @@ def _validation_message(exc):
     return exc.messages[0] if getattr(exc, "messages", None) else str(exc)
 
 
+def _universite_du_membre(member):
+    try:
+        return member.profil_etudiant.universite.libelle
+    except ObjectDoesNotExist:
+        return ""
+
+
 @login_required
 @role_required(POS_CASHIER_ROLES)
 @module_required("POS")
@@ -100,7 +109,10 @@ def search_members(request):
     total = resultats.count()
     # Un nom trop court ramenerait la moitie du fichier : on borne, et on
     # ordonne pour que deux recherches identiques donnent le meme ordre.
-    members = resultats.order_by("first_name", "last_name", "id")[:MEMBER_SEARCH_LIMIT]
+    members = (
+        resultats.select_related("profil_etudiant__universite")
+        .order_by("first_name", "last_name", "id")[:MEMBER_SEARCH_LIMIT]
+    )
 
     data = [
         {
@@ -109,6 +121,8 @@ def search_members(request):
             "phone": member.phone,
             "status": member.computed_status,
             "photo": _media_url(request, member.photo, "/static/avatar/1.png"),
+            # Pour la formule etudiant : la caisse dit si l'universite est deja connue.
+            "universite": _universite_du_membre(member),
         }
         for member in members
     ]
@@ -254,21 +268,36 @@ def cashier_dashboard(request):
                         start_date = datetime.strptime(start_date_raw, "%Y-%m-%d").date()
                     except ValueError as exc:
                         raise ValidationError("La date de debut est invalide.") from exc
-                subscription, payment = record_subscription_payment(
+                # Une formule etudiant ne se vend pas sans universite : on
+                # verifie avant d'encaisser, et on rattache dans la meme
+                # transaction que la vente.
+                vente_etudiant = etudiants_services.preparer_vente(
                     gym=gym,
                     member=member,
                     plan=plan,
-                    currency=currency,
-                    method=method,
-                    start_date=start_date,
-                    auto_renew=request.POST.get("auto_renew") == "on",
-                    confirm_closed_period=(
-                        request.POST.get("confirm_closed_period") == "on"
-                    ),
-                    created_by=request.user,
-                    offert=offert,
-                    motif=motif_offert,
+                    post=request.POST,
                 )
+                with transaction.atomic():
+                    subscription, payment = record_subscription_payment(
+                        gym=gym,
+                        member=member,
+                        plan=plan,
+                        currency=currency,
+                        method=method,
+                        start_date=start_date,
+                        auto_renew=request.POST.get("auto_renew") == "on",
+                        confirm_closed_period=(
+                            request.POST.get("confirm_closed_period") == "on"
+                        ),
+                        created_by=request.user,
+                        offert=offert,
+                        motif=motif_offert,
+                    )
+                    etudiants_services.appliquer_vente(
+                        member=member,
+                        preparation=vente_etudiant,
+                        par=request.user,
+                    )
                 log_sensitive_action(
                     request,
                     "pos.subscription_payment_recorded",
@@ -296,7 +325,11 @@ def cashier_dashboard(request):
                         f"Paiement abonnement enregistre: {payment.amount} {payment.currency}.",
                     )
         except ValidationError as exc:
-            messages.error(request, _validation_message(exc))
+            # Double-clic : la vente est deja passee, ce n'est pas une erreur.
+            if getattr(exc, "code", None) == "doublon_abonnement":
+                messages.info(request, _validation_message(exc))
+            else:
+                messages.error(request, _validation_message(exc))
             return redirect("pos:cashier_dashboard")
 
         return redirect("pos:cashier_dashboard")
@@ -305,6 +338,8 @@ def cashier_dashboard(request):
     # nouveau paiement interroge search_members a la frappe. Les charger ici
     # ferait grossir la caisse a chaque ouverture sans que rien ne s'en serve.
     plans = SubscriptionPlan.objects.filter(gym=gym, is_active=True)
+    formules_etudiant_ids = etudiants_services.ids_formules_etudiant(gym)
+    universites = etudiants_services.universites_proposees(gym) if formules_etudiant_ids else []
     products = Product.objects.filter(gym=gym, is_active=True, quantity__gt=0).order_by("name")
     latest_exchange_rate = ExchangeRate.objects.filter(gym=gym).order_by("-date", "-created_at").first()
 
@@ -347,6 +382,9 @@ def cashier_dashboard(request):
         {
             "gestes_offerts": gestes_offerts,
             "plans": plans,
+            "formules_etudiant_ids": formules_etudiant_ids,
+            "universites": universites,
+            "carte_obligatoire": etudiants_services.carte_obligatoire(gym),
             "products": products,
             "payments": payments,
             "register": register,

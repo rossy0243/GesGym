@@ -18,7 +18,7 @@
                 <h5 class="card-title">Attribuer une formule</h5>
             </div>
             <div class="card-body">
-                <form method="post">
+                <form method="post" data-envoi-unique>
                     {% csrf_token %}
                     {{ form.non_field_errors }}
 
@@ -33,6 +33,36 @@
                         {{ form.plan }}
                         {{ form.plan.errors }}
                     </div>
+
+                    {% if formules_etudiant %}
+                    <div class="mb-3 border rounded p-2 bg-light">
+                        <label class="form-label mb-1" for="id_universite">Universite (formule etudiant)</label>
+                        <select name="universite" id="id_universite" class="form-control">
+                            <option value="">-- Deja rattache(e) / sans objet --</option>
+                            {% for u in universites %}
+                            <option value="{{ u.id }}" {% if universite_choisie == u.id|stringformat:'s' %}selected{% endif %}>{{ u.libelle }}</option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted d-block mt-1">
+                            Obligatoire pour {% for f in formules_etudiant %}« {{ f.name }} »{% if not forloop.last %}, {% endif %}{% endfor %}
+                            si le membre n'est pas encore rattache a une universite. Ignore pour les autres formules.
+                        </small>
+                        <div class="row g-2 mt-1">
+                            <div class="col-6">
+                                <label class="form-label small mb-0" for="id_carteMatricule">Matricule ({% if carte_obligatoire %}obligatoire{% else %}facultatif{% endif %})</label>
+                                <input type="text" name="matricule" id="id_carteMatricule" class="form-control" maxlength="40">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small mb-0" for="id_carteValidite">Carte valide jusqu'au ({% if carte_obligatoire %}obligatoire{% else %}facultatif{% endif %})</label>
+                                <input type="date" name="carte_valide_jusquau" id="id_carteValidite" class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-check mt-1">
+                            <input type="checkbox" name="carte_etudiant_vue" id="id_carte_etudiant_vue" class="form-check-input">
+                            <label class="form-check-label small" for="id_carte_etudiant_vue">J'ai vu la carte d'etudiant</label>
+                        </div>
+                    </div>
+                    {% endif %}
 
                     <div class="mb-3">
                         <label class="form-label" for="{{ form.start_date.id_for_label }}">Date de debut</label>
@@ -82,4 +112,39 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Un seul envoi par formulaire marque data-envoi-unique : le second clic d'un
+// double-clic n'envoie rien. Le serveur refuse de toute facon le doublon ; ceci
+// evite seulement a l'agent de voir un message inattendu.
+document.querySelectorAll('form[data-envoi-unique]').forEach(function (form) {
+    form.addEventListener('submit', function (event) {
+        if (form.dataset.envoiEnCours === '1') {
+            event.preventDefault();
+            return;
+        }
+        if (event.defaultPrevented) {
+            return;
+        }
+        form.dataset.envoiEnCours = '1';
+        setTimeout(function () {
+            form.querySelectorAll('button[type="submit"]').forEach(function (bouton) {
+                bouton.disabled = true;
+            });
+        }, 0);
+    });
+});
+// Retour arriere du navigateur : la page revient de son cache avec les boutons
+// encore desactives.
+window.addEventListener('pageshow', function () {
+    document.querySelectorAll('form[data-envoi-unique]').forEach(function (form) {
+        form.dataset.envoiEnCours = '';
+        form.querySelectorAll('button[type="submit"]').forEach(function (bouton) {
+            bouton.disabled = false;
+        });
+    });
+});
+</script>
 {% endblock %}

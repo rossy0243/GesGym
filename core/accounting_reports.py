@@ -203,7 +203,8 @@ def accounts_for_payment(payment):
     # annule une vente trop haute. Sa contrepartie est donc le compte de vente
     # d'origine, qu'elle vient diminuer - la porter en charges ferait apparaitre
     # une depense que la salle n'a jamais engagee.
-    if payment.category == "sale_correction":
+    # Un remboursement d'abonnement suit la meme ecriture : il rend une vente.
+    if payment.category in Payment.CATEGORIES_CONTRE_RECETTE:
         return CATEGORY_INCOME_ACCOUNTS["subscription"], treasury_account
 
     counterpart = CATEGORY_EXPENSE_ACCOUNTS.get(payment.category, CATEGORY_EXPENSE_ACCOUNTS["other"])
@@ -536,7 +537,9 @@ def build_subscription_rows(gym, period_data):
                 created_at__date__range=(period_data["start_date"], period_data["end_date"]),
             ).aggregate(total=Sum("amount_cdf"))["total"]
         )
-        if subscription.is_paused:
+        if subscription.is_cancelled:
+            status = "Annule"
+        elif subscription.is_paused:
             status = "En pause"
         elif subscription.is_active:
             status = "Actif"

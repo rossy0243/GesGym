@@ -1,4 +1,5 @@
 from datetime import timedelta
+from itertools import zip_longest
 
 import logging
 
@@ -24,12 +25,20 @@ from smartclub.access_control import (
 )
 from smartclub.decorators import module_required
 
+from etudiants import services as etudiants_services
 from subscriptions import avantages
 from products.models import Product
 from members.models import Member
-from . import corrections
+from . import annulations, corrections
 from .forms import MemberSubscriptionForm, SubscriptionOfferForm, SubscriptionPlanForm
 from .models import BenefitMovement, MemberSubscription, SubscriptionCorrection, SubscriptionOffer, SubscriptionPlan
+from .services import (
+    bulk_pause_subscriptions,
+    bulk_resume_subscriptions,
+    pausable_subscriptions,
+    resumable_subscriptions,
+)
+from smartclub.navigation import rester_sur_la_page
 
 logger = logging.getLogger("subscriptions")
 
@@ -159,12 +168,12 @@ def create_plan(request):
                     "cette salle. Rechargez la page, elle a peut-etre ete creee "
                     "entre-temps.",
                 )
-                return redirect("subscriptions:subscription_plan_list")
+                return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
 
             messages.success(request, "Formule creee avec succes.")
             if _wants_json(request):
                 return JsonResponse({"success": True, "message": "Formule creee avec succes."})
-            return redirect("subscriptions:subscription_plan_list")
+            return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
 
         if _wants_json(request):
             return JsonResponse({"success": False, "errors": form.errors}, status=400)
@@ -248,7 +257,7 @@ def delete_plan(request, plan_id):
                 metadata={"plan_id": plan.id},
             )
             messages.success(request, "Formule desactivee pour conserver l'historique.")
-            return redirect("subscriptions:subscription_plan_list")
+            return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
 
         plan_name = plan.name
         plan_id_value = plan.id
@@ -261,9 +270,9 @@ def delete_plan(request, plan_id):
             metadata={"plan_id": plan_id_value},
         )
         messages.success(request, "Formule supprimee.")
-        return redirect("subscriptions:subscription_plan_list")
+        return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
 
-    return redirect("subscriptions:subscription_plan_list")
+    return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
 
 
 @login_required
@@ -272,7 +281,7 @@ def create_offer(request):
     _require_gym_role(request, PLAN_MANAGEMENT_ROLES)
 
     if request.method != "POST":
-        return redirect("subscriptions:subscription_plan_list")
+        return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
 
     form = SubscriptionOfferForm(request.POST, gym=request.gym, prefix="offer")
     if form.is_valid():
@@ -290,7 +299,7 @@ def create_offer(request):
             if _wants_json(request):
                 return JsonResponse({"success": False, "errors": {"kit": [message]}}, status=400)
             messages.error(request, message)
-            return redirect("subscriptions:subscription_plan_list")
+            return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
         log_sensitive_action(
             request,
             "subscription.offer_created",
@@ -301,7 +310,7 @@ def create_offer(request):
         if _wants_json(request):
             return JsonResponse({"success": True, "message": "Offre creee avec succes."})
         messages.success(request, "Offre creee avec succes.")
-        return redirect("subscriptions:subscription_plan_list")
+        return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
 
     if _wants_json(request):
         return JsonResponse({"success": False, "errors": form.errors}, status=400)
@@ -329,7 +338,7 @@ def edit_offer(request, offer_id):
                 if _wants_json(request):
                     return JsonResponse({"success": False, "errors": {"kit": [message]}}, status=400)
                 messages.error(request, message)
-                return redirect("subscriptions:subscription_plan_list")
+                return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
             log_sensitive_action(
                 request,
                 "subscription.offer_updated",
@@ -340,7 +349,7 @@ def edit_offer(request, offer_id):
             if _wants_json(request):
                 return JsonResponse({"success": True, "message": "Offre modifiee avec succes."})
             messages.success(request, "Offre modifiee avec succes.")
-            return redirect("subscriptions:subscription_plan_list")
+            return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
 
         if _wants_json(request):
             return JsonResponse({"success": False, "errors": form.errors}, status=400)
@@ -356,7 +365,11 @@ def edit_offer(request, offer_id):
             "grants_group_coaching": offer.grants_group_coaching,
             "is_active": offer.is_active,
             "items": [
-                {"product_id": article.product_id, "quantity": article.quantity}
+                {
+                    "product_id": article.product_id,
+                    "quantity": article.quantity,
+                    "frequency": article.frequency,
+                }
                 for article in offer.items.all()
             ],
         }
@@ -383,20 +396,41 @@ def create_subscription(request):
             currency = form.cleaned_data["currency"]
 
             try:
-                subscription, payment = record_subscription_payment(
+                # Formule etudiant : l'universite est exigee avant d'encaisser,
+                # et le rattachement se fait dans la meme transaction.
+                vente_etudiant = etudiants_services.preparer_vente(
                     gym=request.gym,
                     member=member,
                     plan=plan,
-                    currency=currency,
-                    method=payment_method,
-                    start_date=start_date,
-                    auto_renew=auto_renew,
-                    confirm_closed_period=form.cleaned_data.get(
-                        "confirm_closed_period", False
-                    ),
-                    created_by=request.user,
+                    post=request.POST,
                 )
+                with transaction.atomic():
+                    subscription, payment = record_subscription_payment(
+                        gym=request.gym,
+                        member=member,
+                        plan=plan,
+                        currency=currency,
+                        method=payment_method,
+                        start_date=start_date,
+                        auto_renew=auto_renew,
+                        confirm_closed_period=form.cleaned_data.get(
+                            "confirm_closed_period", False
+                        ),
+                        created_by=request.user,
+                    )
+                    etudiants_services.appliquer_vente(
+                        member=member,
+                        preparation=vente_etudiant,
+                        par=request.user,
+                    )
             except ValidationError as exc:
+                # Double-clic : la premiere requete a deja tout enregistre.
+                # Le navigateur affiche la reponse de la seconde ; on y montre
+                # le meme ecran qu'apres un succes, plutot qu'une erreur qui
+                # pousserait a ressaisir.
+                if getattr(exc, "code", None) == "doublon_abonnement":
+                    messages.info(request, exc.messages[0])
+                    return redirect("members:member_list")
                 periode_close = getattr(exc, "code", None) == "periode_close"
                 form.add_error(None, exc.messages[0] if getattr(exc, "messages", None) else str(exc))
             else:
@@ -422,9 +456,10 @@ def create_subscription(request):
                 # Les jours restants de l'abonnement precedent ont ete reportes :
                 # l'agent doit pouvoir l'expliquer au membre qui voit une
                 # echeance plus lointaine que la duree de la formule.
+                # Fin incluse : la periode couvre (fin - debut) + 1 jours.
                 carried_over = (
                     subscription.end_date - subscription.start_date
-                ).days - plan.duration_days
+                ).days + 1 - plan.duration_days
                 if carried_over > 0:
                     messages.info(
                         request,
@@ -443,14 +478,23 @@ def create_subscription(request):
                         "compte depuis sa fiche membre.",
                     )
 
-                return redirect("members:member_list")
+                return rester_sur_la_page(request, "members:member_list")
     else:
         form = MemberSubscriptionForm(gym=request.gym)
 
+    formules_etudiant_ids = etudiants_services.ids_formules_etudiant(request.gym)
     return render(
         request,
         "subscriptions/create_subscription.html",
-        {"form": form, "periode_close": periode_close},
+        {
+            "form": form,
+            "periode_close": periode_close,
+            "formules_etudiant": SubscriptionPlan.objects.filter(pk__in=formules_etudiant_ids),
+            "universites": etudiants_services.universites_proposees(request.gym)
+            if formules_etudiant_ids else [],
+            "universite_choisie": request.POST.get("universite", ""),
+            "carte_obligatoire": etudiants_services.carte_obligatoire(request.gym),
+        },
     )
 
 
@@ -595,6 +639,73 @@ def correct_subscription_plan(request, subscription_id):
 @login_required
 @module_required("SUBSCRIPTIONS")
 @require_POST
+def cancel_subscription(request, subscription_id):
+    """
+    Annule l'abonnement d'un membre, avec ou sans remboursement.
+
+    Reserve au proprietaire, comme les corrections : rendre de l'argent est un
+    geste qui touche la caisse. La vente d'origine reste dans sa journee ; le
+    remboursement est une sortie datee d'aujourd'hui.
+    """
+    _require_gym_role(request, SETTINGS_ORGANIZATION_ROLES)
+
+    abonnement = get_object_or_404(
+        MemberSubscription, id=subscription_id, gym=request.gym
+    )
+
+    try:
+        resultat = annulations.annuler(
+            abonnement,
+            request.POST.get("reason"),
+            request.user,
+            montant_rembourse=request.POST.get("refund_amount"),
+            methode=(request.POST.get("refund_method") or "").strip() or None,
+        )
+    except ValidationError as exc:
+        message = exc.messages[0]
+        if _wants_json(request):
+            return JsonResponse({"success": False, "error": message}, status=400)
+        messages.error(request, message)
+        return redirect(request.META.get("HTTP_REFERER", "members:member_list"))
+
+    remboursement = resultat.remboursement
+    log_sensitive_action(
+        request,
+        "subscription.cancelled",
+        "MemberSubscription",
+        f"{abonnement.member.first_name} {abonnement.member.last_name}",
+        metadata={
+            "subscription_id": abonnement.id,
+            "formule": abonnement.plan.name if abonnement.plan else "",
+            "rembourse_cdf": str(resultat.montant_rembourse),
+            "methode": remboursement.method if remboursement else "",
+            "caisse": str(remboursement.cash_register) if remboursement else "",
+            "motif": abonnement.cancellation_reason,
+        },
+    )
+
+    reussite = "Abonnement annule : le membre n'a plus acces a la salle."
+    if remboursement is not None:
+        reussite += (
+            f" {remboursement.amount_cdf:.0f} CDF rembourses "
+            f"({remboursement.get_method_display()}), enregistres dans la caisse "
+            f"{remboursement.cash_register}."
+        )
+    else:
+        reussite += " Aucun remboursement."
+    if resultat.kit_conserve:
+        reussite += " Des articles du kit avaient deja ete remis : le kit reste au solde du membre."
+
+    if _wants_json(request):
+        return JsonResponse({"success": True, "message": reussite})
+
+    messages.success(request, reussite)
+    return redirect(request.META.get("HTTP_REFERER", "members:member_list"))
+
+
+@login_required
+@module_required("SUBSCRIPTIONS")
+@require_POST
 def acknowledge_correction(request, correction_id):
     """
     Le proprietaire declare avoir vu une correction.
@@ -626,7 +737,14 @@ def acknowledge_correction(request, correction_id):
 def _articles_du_formulaire(request):
     """Les lignes du kit saisies dans le formulaire d'offre : article et quantite."""
     return list(
-        zip(request.POST.getlist("kit_product"), request.POST.getlist("kit_quantity"))
+        zip_longest(
+            request.POST.getlist("kit_product"),
+            request.POST.getlist("kit_quantity"),
+            # Un envoi sans rythme (ancien formulaire) garde le credit a chaque
+            # paiement.
+            request.POST.getlist("kit_frequency"),
+            fillvalue="",
+        )
     )
 
 
@@ -649,8 +767,12 @@ def remettre_avantage(request, member_id):
         return JsonResponse({"success": False, "error": "Acces refuse."}, status=403)
 
     membre = get_object_or_404(Member, id=member_id, gym=request.gym)
+    # Le droit quotidien (une bouteille par jour) et le solde du kit sont deux
+    # gestes distincts : le premier ne touche jamais au solde.
+    quotidien = request.POST.get("quotidien") == "1"
+    remettre = avantages.remettre_du_jour if quotidien else avantages.remettre
     try:
-        remise = avantages.remettre(
+        remise = remettre(
             membre,
             request.POST.get("product_id"),
             request.POST.get("quantite", 1),
@@ -671,6 +793,7 @@ def remettre_avantage(request, member_id):
             "movement_id": remise.id,
             "product": remise.product.name,
             "quantity": -remise.quantity,
+            "quotidien": quotidien,
         },
     )
     return JsonResponse({
@@ -722,3 +845,146 @@ def annuler_avantage(request, movement_id):
         "message": "Remise annulee : l'article revient en stock et au solde.",
         "avantages": avantages.etat(remise.member),
     })
+
+
+def _propager_aux_lecteurs(subscriptions):
+    """
+    Les lecteurs faciaux gardent localement la periode de validite de chaque
+    membre : on leur pousse le nouvel etat (pause = fiche fermee, reprise =
+    nouvelle echeance). propager() ne leve jamais.
+    """
+    from access import enrollment
+
+    if not subscriptions or not enrollment.lecteurs_de(subscriptions[0].gym):
+        return 0
+    echecs = 0
+    for subscription in subscriptions:
+        resultats = enrollment.propager(subscription.member)
+        if any(not resultat["ok"] for resultat in resultats):
+            echecs += 1
+    return echecs
+
+
+def _selected_subscription_ids(request):
+    ids = []
+    for raw_id in request.POST.getlist("subscription_ids"):
+        try:
+            ids.append(int(raw_id))
+        except (TypeError, ValueError):
+            continue
+    return ids
+
+
+@login_required
+@module_required("SUBSCRIPTIONS")
+def bulk_pause_page(request):
+    _require_gym_role(request, SUBSCRIPTION_MANAGEMENT_ROLES)
+    today = timezone.localdate()
+    pausable = (
+        pausable_subscriptions(request.gym, today=today)
+        .select_related("member", "plan")
+        .order_by("member__last_name", "member__first_name")
+    )
+    resumable = list(
+        resumable_subscriptions(request.gym)
+        .select_related("member", "plan")
+        .order_by("member__last_name", "member__first_name")
+    )
+    for subscription in resumable:
+        subscription.pending_extension_days = subscription.paused_days(today)
+        subscription.projected_end_date = subscription.end_date + timedelta(days=subscription.pending_extension_days)
+    return render(
+        request,
+        "subscriptions/bulk_pause.html",
+        {
+            "pausable_subscriptions": pausable,
+            "resumable_subscriptions": resumable,
+            "today": today,
+        },
+    )
+
+
+@login_required
+@module_required("SUBSCRIPTIONS")
+@require_POST
+def bulk_pause(request):
+    _require_gym_role(request, SUBSCRIPTION_MANAGEMENT_ROLES)
+    ids = _selected_subscription_ids(request)
+    if not ids:
+        messages.warning(request, "Selectionnez au moins un abonnement a suspendre.")
+        return redirect("subscriptions:bulk_pause_page")
+
+    paused = bulk_pause_subscriptions(request.gym, ids)
+    sync_failures = _propager_aux_lecteurs(paused)
+    if sync_failures:
+        messages.warning(
+            request,
+            f"{sync_failures} membre(s) n'ont pas pu etre mis a jour sur les lecteurs d'acces. "
+            "Verifiez que les lecteurs sont joignables.",
+        )
+    if paused:
+        log_sensitive_action(
+            request,
+            "subscription.bulk_paused",
+            "MemberSubscription",
+            f"{len(paused)} abonnement(s)",
+            metadata={
+                "subscription_ids": [subscription.pk for subscription in paused],
+                "reason": (request.POST.get("reason") or "").strip()[:255],
+            },
+        )
+        messages.success(
+            request,
+            f"{len(paused)} abonnement{'s' if len(paused) > 1 else ''} suspendu{'s' if len(paused) > 1 else ''}. "
+            "Les jours de pause seront ajoutes a la date de fin lors de la reprise.",
+        )
+    skipped = len(set(ids)) - len(paused)
+    if skipped:
+        messages.info(request, f"{skipped} abonnement(s) ignore(s) : deja en pause, expire(s) ou introuvable(s).")
+    return redirect("subscriptions:bulk_pause_page")
+
+
+@login_required
+@module_required("SUBSCRIPTIONS")
+@require_POST
+def bulk_resume(request):
+    _require_gym_role(request, SUBSCRIPTION_MANAGEMENT_ROLES)
+    ids = _selected_subscription_ids(request)
+    if not ids:
+        messages.warning(request, "Selectionnez au moins un abonnement a reprendre.")
+        return redirect("subscriptions:bulk_pause_page")
+
+    today = timezone.localdate()
+    # Calcule les prolongations avant la reprise pour l'audit.
+    extensions = {
+        subscription.pk: subscription.paused_days(today)
+        for subscription in resumable_subscriptions(request.gym).filter(pk__in=ids)
+    }
+    resumed = bulk_resume_subscriptions(request.gym, ids, today=today)
+    sync_failures = _propager_aux_lecteurs(resumed)
+    if sync_failures:
+        messages.warning(
+            request,
+            f"{sync_failures} membre(s) n'ont pas pu etre mis a jour sur les lecteurs d'acces. "
+            "Verifiez que les lecteurs sont joignables, puis resynchronisez ces membres.",
+        )
+    if resumed:
+        log_sensitive_action(
+            request,
+            "subscription.bulk_resumed",
+            "MemberSubscription",
+            f"{len(resumed)} abonnement(s)",
+            metadata={
+                "subscription_ids": [subscription.pk for subscription in resumed],
+                "extension_days": {str(pk): extensions.get(pk, 0) for pk in (s.pk for s in resumed)},
+            },
+        )
+        messages.success(
+            request,
+            f"{len(resumed)} abonnement{'s' if len(resumed) > 1 else ''} repris. "
+            "Les dates de fin ont ete prolongees de la duree de la pause.",
+        )
+    skipped = len(set(ids)) - len(resumed)
+    if skipped:
+        messages.info(request, f"{skipped} abonnement(s) ignore(s) : deja repris, membre suspendu ou introuvable(s).")
+    return redirect("subscriptions:bulk_pause_page")

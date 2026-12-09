@@ -208,7 +208,7 @@ class PosAccountingTests(TestCase):
         )
 
         self.assertEqual(subscription.start_date, start_date)
-        self.assertEqual(subscription.end_date, start_date + timedelta(days=30))
+        self.assertEqual(subscription.end_date, start_date + timedelta(days=29))
         self.assertTrue(subscription.auto_renew)
         self.assertEqual(payment.subscription_id, subscription.id)
         self.assertEqual(payment.category, "subscription")
@@ -1172,7 +1172,7 @@ class FutureStartDateTests(TestCase):
         )
 
     def _abonnement(self, debut, fin):
-        return MemberSubscription.objects.create(
+        abonnement = MemberSubscription.objects.create(
             gym=self.gym,
             member=self.member,
             plan=self.plan,
@@ -1180,6 +1180,13 @@ class FutureStartDateTests(TestCase):
             end_date=fin,
             is_active=True,
         )
+        # Un abonnement deja en place, pas une vente faite a l'instant : sinon
+        # la garde contre le double-clic le prendrait pour un doublon.
+        MemberSubscription.objects.filter(pk=abonnement.pk).update(
+            created_at=timezone.now() - timedelta(hours=1)
+        )
+        abonnement.refresh_from_db()
+        return abonnement
 
     # --- Payer d'avance --------------------------------------------------------
 
@@ -1189,7 +1196,7 @@ class FutureStartDateTests(TestCase):
         abonnement, _ = self._encaisser(start_date=debut)
 
         self.assertEqual(abonnement.start_date, debut)
-        self.assertEqual(abonnement.end_date, debut + timedelta(days=30))
+        self.assertEqual(abonnement.end_date, debut + timedelta(days=29))
 
     def test_a_subscription_starting_later_is_not_active_yet(self):
         # La porte doit rester fermee jusqu'a la date de debut.
@@ -1312,7 +1319,7 @@ class FutureStartDateTests(TestCase):
         abonnement, _ = self._encaisser()
 
         self.assertEqual(abonnement.start_date, self.today)
-        self.assertEqual(abonnement.end_date, self.today + timedelta(days=30))
+        self.assertEqual(abonnement.end_date, self.today + timedelta(days=29))
 
 
 class DisbursementReasonTests(TestCase):
@@ -1689,7 +1696,7 @@ class ClosedPeriodSaleTests(TestCase):
         with self.assertRaises(ValidationError) as capture:
             self._vendre(debut)
 
-        fin = debut + timedelta(days=30)
+        fin = debut + timedelta(days=29)
         self.assertIn(fin.strftime("%d/%m/%Y"), str(capture.exception))
 
     def test_nothing_is_recorded_when_refused(self):
@@ -1978,7 +1985,7 @@ class GestesOffertsTests(TestCase):
         self.assertEqual(paiement.valeur_offerte_cdf, self.valeur_abonnement)
         self.assertEqual(paiement.motif_offert, "Champion du club")
         self.assertTrue(abonnement.is_active)
-        self.assertEqual((abonnement.end_date - abonnement.start_date).days, 30)
+        self.assertEqual((abonnement.end_date - abonnement.start_date).days + 1, 30)
 
     def test_the_member_really_gets_the_access(self):
         self._offrir_abonnement()
@@ -3228,3 +3235,71 @@ class MontantsLisiblesTests(TestCase):
         for ligne in gabarit.splitlines():
             if 'value="' in ligne and "|montant" in ligne:
                 self.fail(f"Un champ de saisie a ete mis en forme : {ligne.strip()}")
+
+
+class ConfirmationDesEcartsTests(TestCase):
+    """
+    Clore une caisse avec un ecart, positif comme negatif, se confirme.
+
+    La confirmation s'affiche dans le navigateur : ces tests verrouillent ce
+    que le gabarit lui donne pour la construire. Le comportement lui-meme a
+    ete verifie dans un vrai navigateur.
+    """
+
+    def setUp(self):
+        self.organisation = Organization.objects.create(
+            name="Org Ecarts", slug="org-ecarts"
+        )
+        self.gym = Gym.objects.create(
+            organization=self.organisation, name="Gym Ecarts",
+            slug="gym-ecarts", subdomain="gym-ecarts",
+        )
+        module, _ = Module.objects.get_or_create(code="POS", defaults={"name": "POS"})
+        GymModule.objects.get_or_create(
+            gym=self.gym, module=module, defaults={"is_active": True}
+        )
+        self.caissiere = User.objects.create_user(
+            username="caisse-ecarts", password="pass12345"
+        )
+        UserGymRole.objects.create(
+            user=self.caissiere, gym=self.gym, role="cashier", is_active=True
+        )
+        self.caisse = CashRegister.objects.create(
+            gym=self.gym, opened_by=self.caissiere,
+            opening_amount=Decimal("192000.50"), exchange_rate=Decimal("2800.00"),
+        )
+        self.client.force_login(self.caissiere)
+        session = self.client.session
+        session["current_gym_id"] = self.gym.id
+        session.save()
+
+    def _page(self):
+        return self.client.get(reverse("pos:close_register", args=[self.caisse.id]))
+
+    def test_the_expected_total_reaches_the_browser_as_a_number(self):
+        # En francais, "192000,50" serait lu 192000 par parseFloat : chaque
+        # cloture afficherait un faux ecart de 50 centimes.
+        self.assertContains(self._page(), 'data-attendu="192000.50"')
+
+    def test_a_positive_gap_asks_for_confirmation_like_a_negative_one(self):
+        reponse = self._page()
+
+        self.assertContains(reponse, "Écart négatif : il manque")
+        self.assertContains(reponse, "Écart positif : il y a")
+        self.assertContains(reponse, "window.confirm(message)")
+
+    def test_the_old_broken_confirmation_is_gone(self):
+        # L'apostrophe de "L'ecart" fermait la chaine JavaScript : le
+        # navigateur ignorait la confirmation et la caisse se fermait sans rien
+        # demander.
+        self.assertNotContains(self._page(), "confirm('Cloturer definitivement")
+
+    def test_closing_still_records_the_positive_gap(self):
+        self.client.post(
+            reverse("pos:close_register", args=[self.caisse.id]),
+            {"real_amount": "193000.50"},
+        )
+
+        self.caisse.refresh_from_db()
+        self.assertTrue(self.caisse.is_closed)
+        self.assertEqual(self.caisse.difference, Decimal("1000.00"))

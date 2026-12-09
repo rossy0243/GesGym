@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 {% load formats %}
+{% load l10n %}
 
 {% block page_titre %}Clôture de caisse{% endblock %}
 
@@ -206,8 +207,16 @@
             </div>
         </div>
 
-        <form method="POST"
-              onsubmit="return confirm('Cloturer definitivement cette caisse ? L'ecart sera enregistre et la session ne pourra plus recevoir de mouvement.');">
+        {% comment %}
+        La confirmation part du montant saisi : elle dit si la caisse est juste,
+        s'il manque de l'argent (ecart negatif) ou s'il y en a trop (ecart
+        positif). Un excedent se confirme comme un manque : il signale lui aussi
+        une erreur de comptage, de rendu de monnaie ou un encaissement non saisi.
+        Sans unlocalize, l'attendu arriverait en francais ("192000,00") et
+        parseFloat le tronquerait.
+        {% endcomment %}
+        <form method="POST" id="form-cloture-caisse"
+              data-attendu="{{ expected_total|unlocalize }}">
             {% csrf_token %}
 
             <div class="mb-3">
@@ -240,5 +249,44 @@
         </form>
     </div>
 </div>
+
+<script>
+(function () {
+    var formulaire = document.getElementById("form-cloture-caisse");
+    if (!formulaire) return;
+
+    function enFrancs(valeur) {
+        return valeur.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " CDF";
+    }
+
+    formulaire.addEventListener("submit", function (evenement) {
+        var attendu = parseFloat(formulaire.dataset.attendu);
+        var reel = parseFloat(formulaire.elements["real_amount"].value);
+        if (isNaN(attendu) || isNaN(reel)) return;
+
+        // Au centime pres : 0.1 + 0.2 ne doit pas fabriquer un ecart fantome.
+        var ecart = Math.round((reel - attendu) * 100) / 100;
+        var message;
+
+        if (ecart < 0) {
+            message = "Écart négatif : il manque " + enFrancs(Math.abs(ecart)) + " dans la caisse.\n\n"
+                + "Attendu : " + enFrancs(attendu) + "\nCompté : " + enFrancs(reel) + "\n\n"
+                + "Confirmez-vous ce montant et la clôture définitive de la caisse ?";
+        } else if (ecart > 0) {
+            message = "Écart positif : il y a " + enFrancs(Math.abs(ecart)) + " de plus que prévu dans la caisse.\n\n"
+                + "Attendu : " + enFrancs(attendu) + "\nCompté : " + enFrancs(reel) + "\n\n"
+                + "Vérifiez qu'aucun encaissement n'a été oublié. "
+                + "Confirmez-vous ce montant et la clôture définitive de la caisse ?";
+        } else {
+            message = "Aucun écart : la caisse est juste.\n\n"
+                + "Clôturer définitivement cette caisse ? La session ne pourra plus recevoir de mouvement.";
+        }
+
+        if (!window.confirm(message)) {
+            evenement.preventDefault();
+        }
+    });
+})();
+</script>
 
 {% endblock %}

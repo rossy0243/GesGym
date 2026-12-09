@@ -736,7 +736,7 @@
 <div class="modal fade" id="paymentModal" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <form method="POST" id="paymentForm">
+            <form method="POST" id="paymentForm" data-envoi-unique>
                 {% csrf_token %}
 
                 <div class="modal-header">
@@ -807,11 +807,53 @@
                                 <option value="{{ p.id }}"
                                         data-price="{{ p.price|unlocalize }}"
                                         data-duration="{{ p.duration_days }}"
+                                        data-etudiant="{% if p.id in formules_etudiant_ids %}1{% endif %}"
                                         data-currency="USD">
                                     {{ p.name }} - {{ p.price|montant:2 }} USD ({{ p.duration_days }} jours){% if p.guest_invitation_label %} - invitation incluse{% endif %}
                                 </option>
                             {% endfor %}
                         </select>
+                    </div>
+
+                    {% comment %}
+                    Formule etudiant : l'universite est demandee a la vente. Le
+                    bloc n'apparait que pour une formule marquee etudiant. Si le
+                    membre est deja rattache, on peut laisser vide : son
+                    universite ne change pas.
+                    {% endcomment %}
+                    <div class="mb-3 d-none" id="blocUniversite" data-sale-section="subscription">
+                        <div class="border rounded p-2 bg-light">
+                            <label class="form-label mb-1" for="universiteSelect">
+                                <span class="material-icons" style="font-size:16px;vertical-align:-3px;">school</span>
+                                Universite de l'etudiant
+                            </label>
+                            <select name="universite" id="universiteSelect" class="form-select">
+                                <option value="">-- Deja rattache(e) / choisir --</option>
+                                {% for u in universites %}
+                                <option value="{{ u.id }}">{{ u.libelle }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="d-block mt-1 fw-semibold" id="universiteActuelle"></small>
+                            <small class="text-muted d-block mt-1">
+                                Universite obligatoire si l'etudiant n'est pas encore rattache.
+                                S'il l'est deja, laissez vide ; choisir une autre universite la remplace.
+                                Matricule et date de validite : remplissez-les si vous les avez, un champ vide ne change rien.
+                            </small>
+                            <div class="row g-2 mt-1">
+                                <div class="col-6">
+                                    <label class="form-label small mb-0" for="carteMatricule">Matricule ({% if carte_obligatoire %}obligatoire{% else %}facultatif{% endif %})</label>
+                                    <input type="text" name="matricule" id="carteMatricule" class="form-control form-control-sm" maxlength="40">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small mb-0" for="carteValidite">Carte valide jusqu'au ({% if carte_obligatoire %}obligatoire{% else %}facultatif{% endif %})</label>
+                                    <input type="date" name="carte_valide_jusquau" id="carteValidite" class="form-control form-control-sm">
+                                </div>
+                            </div>
+                            <div class="form-check mt-1">
+                                <input type="checkbox" name="carte_etudiant_vue" id="carteEtudiantVue" class="form-check-input">
+                                <label class="form-check-label small" for="carteEtudiantVue">J'ai vu la carte d'etudiant</label>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="row" data-sale-section="subscription">
@@ -1311,7 +1353,8 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         const fin = new Date(debut + 'T00:00:00');
-        fin.setDate(fin.getDate() + duree);
+        // Fin incluse : N jours d'acces, debut compris.
+        fin.setDate(fin.getDate() + duree - 1);
         const aujourdhui = new Date();
         aujourdhui.setHours(0, 0, 0, 0);
 
@@ -1324,6 +1367,27 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('confirmClosedPeriod').checked = false;
         }
     }
+
+    // Formule etudiant : on montre le choix de l'universite.
+    function refreshUniversite() {
+        const bloc = document.getElementById('blocUniversite');
+        if (!bloc || !planSelect) { return; }
+        const option = planSelect.options[planSelect.selectedIndex];
+        const etudiant = option?.dataset.etudiant === '1';
+        bloc.classList.toggle('d-none', !etudiant);
+        if (!etudiant) {
+            const select = document.getElementById('universiteSelect');
+            if (select) { select.value = ''; }
+            const carte = document.getElementById('carteEtudiantVue');
+            if (carte) { carte.checked = false; }
+            ['carteMatricule', 'carteValidite'].forEach(function (id) {
+                const champ = document.getElementById(id);
+                if (champ) { champ.value = ''; }
+            });
+        }
+    }
+    planSelect?.addEventListener('change', refreshUniversite);
+    refreshUniversite();
 
     planSelect?.addEventListener('change', refreshClosedPeriodWarning);
     subscriptionStartDate?.addEventListener('change', refreshClosedPeriodWarning);
@@ -1442,6 +1506,12 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById('memberChosenName').textContent = membre.name;
         document.getElementById('memberChosenPhone').textContent = membre.phone || '';
         document.getElementById('memberChosenStatus').innerHTML = badge(membre.status);
+        const universiteActuelle = document.getElementById('universiteActuelle');
+        if (universiteActuelle) {
+            universiteActuelle.textContent = membre.universite
+                ? 'Deja rattache(e) a : ' + membre.universite
+                : 'Pas encore rattache(e) : choisissez son universite.';
+        }
         choisi.classList.remove('d-none');
         champ.value = '';
         champ.placeholder = 'Changer de client';
@@ -1593,6 +1663,39 @@ document.addEventListener("DOMContentLoaded", function () {
     if (modal && window.bootstrap) {
         new bootstrap.Modal(modal).show();
     }
+});
+</script>
+
+<script>
+// Un seul envoi par formulaire marque data-envoi-unique : le second clic d'un
+// double-clic n'envoie rien. Le serveur refuse de toute facon le doublon ; ceci
+// evite seulement a l'agent de voir un message inattendu.
+document.querySelectorAll('form[data-envoi-unique]').forEach(function (form) {
+    form.addEventListener('submit', function (event) {
+        if (form.dataset.envoiEnCours === '1') {
+            event.preventDefault();
+            return;
+        }
+        if (event.defaultPrevented) {
+            return;
+        }
+        form.dataset.envoiEnCours = '1';
+        setTimeout(function () {
+            form.querySelectorAll('button[type="submit"]').forEach(function (bouton) {
+                bouton.disabled = true;
+            });
+        }, 0);
+    });
+});
+// Retour arriere du navigateur : la page revient de son cache avec les boutons
+// encore desactives.
+window.addEventListener('pageshow', function () {
+    document.querySelectorAll('form[data-envoi-unique]').forEach(function (form) {
+        form.dataset.envoiEnCours = '';
+        form.querySelectorAll('button[type="submit"]').forEach(function (bouton) {
+            bouton.disabled = false;
+        });
+    });
 });
 </script>
 
