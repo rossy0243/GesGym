@@ -46,6 +46,7 @@ class LigneUniversite:
     renouveles: int = 0
     passages: int = 0
     non_verifies: int = 0
+    cartes_expirees: int = 0
     _membres_abonnes: set = field(default_factory=set, repr=False)
 
     @property
@@ -121,6 +122,8 @@ def calculer(gym, debut, fin, aujourdhui=None):
         profil = profils.get(member_id)
         if profil and not profil.carte_verifiee:
             ligne.non_verifies += 1
+        if profil and profil.carte_valide_jusquau and profil.carte_valide_jusquau < aujourdhui:
+            ligne.cartes_expirees += 1
 
     # --- Abonnements ---------------------------------------------------------
     premier_achat = {}
@@ -201,7 +204,8 @@ def calculer(gym, debut, fin, aujourdhui=None):
     total = LigneUniversite(universite=None)
     for ligne in lignes.values():
         for champ in ("etudiants", "actifs", "abonnes_periode", "nouveaux", "ventes",
-                      "recettes_cdf", "termines", "renouveles", "passages", "non_verifies"):
+                      "recettes_cdf", "termines", "renouveles", "passages", "non_verifies",
+                      "cartes_expirees"):
             setattr(total, champ, getattr(total, champ) + getattr(ligne, champ))
 
     resultat = sorted(

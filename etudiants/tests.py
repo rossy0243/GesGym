@@ -142,6 +142,54 @@ class RegleDeVenteTests(Base):
         self.assertEqual(ProfilEtudiant.objects.filter(member=member).count(), 1)
 
 
+class MatriculeEtValiditeTests(Base):
+    def test_le_matricule_est_unique_dans_une_universite(self):
+        services.rattacher(member=self.membre(), universite=self.unikin, matricule="ab123")
+        with self.assertRaises(ValidationError):
+            services.rattacher(member=self.membre(), universite=self.unikin, matricule="AB123")
+        # Le meme numero dans une autre universite est permis.
+        services.rattacher(member=self.membre(), universite=self.upc, matricule="AB123")
+
+    def test_le_matricule_est_mis_en_majuscules(self):
+        profil = services.rattacher(member=self.membre(), universite=self.unikin, matricule=" ab-9 ")
+        self.assertEqual(profil.matricule, "AB-9")
+
+    def test_une_vente_sans_matricule_n_efface_pas_celui_connu(self):
+        member = self.membre()
+        services.rattacher(member=member, universite=self.unikin, matricule="M1",
+                           carte_valide_jusquau=self.today + timedelta(days=100))
+        profil = services.rattacher(member=member, universite=self.upc)
+        self.assertEqual(profil.matricule, "M1")
+        self.assertIsNotNone(profil.carte_valide_jusquau)
+
+    def test_carte_expiree(self):
+        profil = services.rattacher(member=self.membre(), universite=self.unikin,
+                                    carte_valide_jusquau=self.today - timedelta(days=1))
+        self.assertTrue(profil.carte_expiree)
+        profil = services.rattacher(member=profil.member, universite=self.unikin, carte_valide_jusquau=self.today)
+        self.assertFalse(profil.carte_expiree)
+        profil = services.rattacher(member=profil.member, universite=self.unikin, carte_valide_jusquau=None)
+        self.assertFalse(profil.carte_expiree)
+
+    def test_une_date_illisible_est_refusee(self):
+        with self.assertRaises(ValidationError):
+            services.champs_carte({"carte_valide_jusquau": "31/02/2027"})
+
+    def test_champs_carte_vides(self):
+        self.assertEqual(services.champs_carte({"matricule": "", "carte_valide_jusquau": ""}), {})
+        self.assertEqual(
+            services.champs_carte({"modifier_carte": "1", "matricule": "", "carte_valide_jusquau": ""}),
+            {"matricule": "", "carte_valide_jusquau": None},
+        )
+
+    def test_les_cartes_expirees_sont_comptees(self):
+        member = self.membre()
+        services.rattacher(member=member, universite=self.unikin,
+                           carte_valide_jusquau=self.today - timedelta(days=3))
+        lignes, total = statistiques.calculer(self.gym, self.today - timedelta(days=30), self.today, aujourdhui=self.today)
+        self.assertEqual(total.cartes_expirees, 1)
+
+
 class VenteEnCaisseTests(Base):
     def setUp(self):
         super().setUp()
@@ -179,6 +227,28 @@ class VenteEnCaisseTests(Base):
         self.assertEqual(profil.universite, self.unikin)
         self.assertEqual(profil.carte_verifiee_par, self.caissier)
         self.assertEqual(profil.rattache_par, self.caissier)
+
+    def test_la_caisse_enregistre_matricule_et_validite(self):
+        self._vendre(self.plan_etudiant, universite=self.unikin.pk, matricule="21-UNK-42",
+                     carte_valide_jusquau=(self.today + timedelta(days=200)).isoformat())
+        profil = ProfilEtudiant.objects.get(member=self.member)
+        self.assertEqual(profil.matricule, "21-UNK-42")
+        self.assertEqual(profil.carte_valide_jusquau, self.today + timedelta(days=200))
+
+    def test_un_etudiant_rattache_peut_completer_son_matricule_a_la_vente(self):
+        services.rattacher(member=self.member, universite=self.upc)
+        self._vendre(self.plan_etudiant, matricule="X9")
+        profil = ProfilEtudiant.objects.get(member=self.member)
+        self.assertEqual(profil.universite, self.upc)
+        self.assertEqual(profil.matricule, "X9")
+
+    def test_un_matricule_en_double_annule_la_vente(self):
+        autre = self.membre("Zoe")
+        services.rattacher(member=autre, universite=self.unikin, matricule="DUP")
+        reponse = self._vendre(self.plan_etudiant, universite=self.unikin.pk, matricule="dup")
+        self.assertEqual(MemberSubscription.objects.filter(member=self.member).count(), 0)
+        self.assertEqual(Payment.objects.filter(member=self.member).count(), 0)
+        self.assertContains(reponse, "deja celui de")
 
     def test_une_formule_ordinaire_se_vend_comme_avant(self):
         self._vendre(self.plan_normal)
@@ -419,6 +489,24 @@ class EcransEtDroitsTests(Base):
             {"universite": self.upc.pk, "next": "https://exemple.com/"},
         )
         self.assertRedirects(reponse, reverse("etudiants:liste"), fetch_redirect_response=False)
+
+    def test_l_ecran_peut_vider_le_matricule(self):
+        self.connecter(self.owner)
+        member = self.membre()
+        services.rattacher(member=member, universite=self.upc, matricule="A1")
+        self.client.post(reverse("etudiants:rattacher", args=[member.pk]),
+                         {"universite": self.upc.pk, "modifier_carte": "1", "matricule": "", "carte_valide_jusquau": ""})
+        self.assertEqual(ProfilEtudiant.objects.get(member=member).matricule, "")
+
+    def test_filtre_cartes_expirees(self):
+        self.connecter(self.owner)
+        a = self.membre("Expire")
+        b = self.membre("Valide")
+        services.rattacher(member=a, universite=self.upc, carte_valide_jusquau=self.today - timedelta(days=1))
+        services.rattacher(member=b, universite=self.upc, carte_valide_jusquau=self.today + timedelta(days=1))
+        reponse = self.client.get(reverse("etudiants:liste"), {"carte": "expiree"})
+        self.assertContains(reponse, "Expire Test")
+        self.assertNotContains(reponse, "Valide Test")
 
     def test_verifier_la_carte(self):
         self.connecter(self.owner)

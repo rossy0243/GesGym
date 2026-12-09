@@ -271,11 +271,11 @@ def cashier_dashboard(request):
                 # Une formule etudiant ne se vend pas sans universite : on
                 # verifie avant d'encaisser, et on rattache dans la meme
                 # transaction que la vente.
-                universite = etudiants_services.universite_pour_vente(
+                vente_etudiant = etudiants_services.preparer_vente(
                     gym=gym,
                     member=member,
                     plan=plan,
-                    universite_id=request.POST.get("universite"),
+                    post=request.POST,
                 )
                 with transaction.atomic():
                     subscription, payment = record_subscription_payment(
@@ -293,13 +293,11 @@ def cashier_dashboard(request):
                         offert=offert,
                         motif=motif_offert,
                     )
-                    if universite:
-                        etudiants_services.rattacher(
-                            member=member,
-                            universite=universite,
-                            par=request.user,
-                            carte_verifiee=request.POST.get("carte_etudiant_vue") == "on",
-                        )
+                    etudiants_services.appliquer_vente(
+                        member=member,
+                        preparation=vente_etudiant,
+                        par=request.user,
+                    )
                 log_sensitive_action(
                     request,
                     "pos.subscription_payment_recorded",

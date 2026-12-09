@@ -143,6 +143,7 @@ def liste_view(request):
             Q(member__first_name__icontains=recherche)
             | Q(member__last_name__icontains=recherche)
             | Q(member__phone__icontains=recherche)
+            | Q(matricule__icontains=recherche)
         )
     if filtre_universite.isdigit():
         profils = profils.filter(universite_id=int(filtre_universite))
@@ -150,6 +151,8 @@ def liste_view(request):
         profils = profils.filter(carte_verifiee_le__isnull=True)
     elif filtre_carte == "oui":
         profils = profils.filter(carte_verifiee_le__isnull=False)
+    elif filtre_carte == "expiree":
+        profils = profils.filter(carte_valide_jusquau__lt=timezone.localdate())
 
     profils = profils.order_by("member__first_name", "member__last_name")
 
@@ -195,6 +198,7 @@ def rattacher_view(request, member_id):
             universite=universite,
             par=request.user,
             carte_verifiee=request.POST.get("carte_verifiee") == "on",
+            **services.champs_carte(request.POST),
         )
     except ValidationError as exc:
         messages.error(request, exc.messages[0])
@@ -210,6 +214,8 @@ def rattacher_view(request, member_id):
             "universite_id": universite.id,
             "ancienne_universite_id": ancienne_universite.id if ancienne_universite else None,
             "carte_verifiee": profil.carte_verifiee,
+            "matricule": profil.matricule,
+            "carte_valide_jusquau": profil.carte_valide_jusquau.isoformat() if profil.carte_valide_jusquau else None,
         },
     )
     if ancienne_universite and ancienne_universite != universite:

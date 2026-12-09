@@ -835,9 +835,20 @@
                             </select>
                             <small class="d-block mt-1 fw-semibold" id="universiteActuelle"></small>
                             <small class="text-muted d-block mt-1">
-                                Obligatoire si l'etudiant n'est pas encore rattache a une universite.
+                                Universite obligatoire si l'etudiant n'est pas encore rattache.
                                 S'il l'est deja, laissez vide ; choisir une autre universite la remplace.
+                                Matricule et date de validite : remplissez-les si vous les avez, un champ vide ne change rien.
                             </small>
+                            <div class="row g-2 mt-1">
+                                <div class="col-6">
+                                    <label class="form-label small mb-0" for="carteMatricule">Matricule (facultatif)</label>
+                                    <input type="text" name="matricule" id="carteMatricule" class="form-control form-control-sm" maxlength="40">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small mb-0" for="carteValidite">Carte valide jusqu'au (facultatif)</label>
+                                    <input type="date" name="carte_valide_jusquau" id="carteValidite" class="form-control form-control-sm">
+                                </div>
+                            </div>
                             <div class="form-check mt-1">
                                 <input type="checkbox" name="carte_etudiant_vue" id="carteEtudiantVue" class="form-check-input">
                                 <label class="form-check-label small" for="carteEtudiantVue">J'ai vu la carte d'etudiant</label>
@@ -1368,6 +1379,10 @@ document.addEventListener('DOMContentLoaded', function () {
             if (select) { select.value = ''; }
             const carte = document.getElementById('carteEtudiantVue');
             if (carte) { carte.checked = false; }
+            ['carteMatricule', 'carteValidite'].forEach(function (id) {
+                const champ = document.getElementById(id);
+                if (champ) { champ.value = ''; }
+            });
         }
     }
     planSelect?.addEventListener('change', refreshUniversite);

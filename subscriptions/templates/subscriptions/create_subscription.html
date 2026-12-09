@@ -47,6 +47,16 @@
                             Obligatoire pour {% for f in formules_etudiant %}« {{ f.name }} »{% if not forloop.last %}, {% endif %}{% endfor %}
                             si le membre n'est pas encore rattache a une universite. Ignore pour les autres formules.
                         </small>
+                        <div class="row g-2 mt-1">
+                            <div class="col-6">
+                                <label class="form-label small mb-0" for="id_carteMatricule">Matricule (facultatif)</label>
+                                <input type="text" name="matricule" id="id_carteMatricule" class="form-control" maxlength="40">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small mb-0" for="id_carteValidite">Carte valide jusqu'au (facultatif)</label>
+                                <input type="date" name="carte_valide_jusquau" id="id_carteValidite" class="form-control">
+                            </div>
+                        </div>
                         <div class="form-check mt-1">
                             <input type="checkbox" name="carte_etudiant_vue" id="id_carte_etudiant_vue" class="form-check-input">
                             <label class="form-check-label small" for="id_carte_etudiant_vue">J'ai vu la carte d'etudiant</label>

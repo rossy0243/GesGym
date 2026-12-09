@@ -114,6 +114,7 @@
                     <th class="text-end">Passages</th>
                     <th class="text-end">Passages / etudiant</th>
                     <th class="text-end">Carte non verifiee</th>
+                    <th class="text-end">Carte expiree</th>
                 </tr>
             </thead>
             <tbody>
@@ -130,9 +131,10 @@
                     <td class="text-end">{{ ligne.passages }}</td>
                     <td class="text-end">{% if ligne.passages_par_etudiant is not None %}{{ ligne.passages_par_etudiant }}{% else %}-{% endif %}</td>
                     <td class="text-end">{% if ligne.universite %}{{ ligne.non_verifies }}{% else %}-{% endif %}</td>
+                    <td class="text-end">{% if ligne.universite %}{{ ligne.cartes_expirees }}{% else %}-{% endif %}</td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="11" class="text-center text-muted py-4">Aucun etudiant pour l'instant.</td></tr>
+                <tr><td colspan="12" class="text-center text-muted py-4">Aucun etudiant pour l'instant.</td></tr>
                 {% endfor %}
             </tbody>
             {% if lignes %}
@@ -149,6 +151,7 @@
                     <td class="text-end">{{ total.passages }}</td>
                     <td class="text-end">{% if total.passages_par_etudiant is not None %}{{ total.passages_par_etudiant }}{% else %}-{% endif %}</td>
                     <td class="text-end">{{ total.non_verifies }}</td>
+                    <td class="text-end">{{ total.cartes_expirees }}</td>
                 </tr>
             </tfoot>
             {% endif %}
@@ -186,6 +189,8 @@
             <dd class="col-md-9">Passages divises par les etudiants abonnes sur la periode.</dd>
             <dt class="col-md-3">Carte non verifiee</dt>
             <dd class="col-md-9">Etudiants rattaches dont personne n'a encore note avoir vu la carte d'etudiant. La carte n'est pas obligatoire : ce chiffre sert a savoir ou en est la verification.</dd>
+            <dt class="col-md-3">Carte expiree</dt>
+            <dd class="col-md-9">Etudiants rattaches dont la date de validite de la carte, si elle a ete saisie, est depassee. Cela ne bloque ni la vente ni l'entree : c'est un rappel pour demander la nouvelle carte. Une carte sans date saisie n'est jamais comptee comme expiree.</dd>
         </dl>
     </div>
 </div>

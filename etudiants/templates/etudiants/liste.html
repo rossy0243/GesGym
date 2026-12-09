@@ -19,6 +19,7 @@
     La caisse le demande au moment de la vente. Les etudiants inscrits avant cette regle apparaissent ci-dessous
     dans « A rattacher » : completez-les quand ils passent a l'accueil.
     La carte d'etudiant n'est pas obligatoire ; si vous l'avez vue, cochez « Carte vue » : votre nom et la date sont notes.
+    Le matricule et la date de validite de la carte sont facultatifs. Une carte expiree ne bloque ni la vente ni l'entree : elle est signalee en rouge pour qu'on demande la nouvelle.
 </div>
 
 {% if not a_des_formules %}
@@ -35,7 +36,7 @@
 {% endif %}
 
 <form method="get" class="d-flex flex-wrap gap-2 mb-3">
-    <input type="search" name="q" value="{{ recherche }}" class="form-control" style="max-width:260px" placeholder="Nom ou telephone">
+    <input type="search" name="q" value="{{ recherche }}" class="form-control" style="max-width:260px" placeholder="Nom, telephone ou matricule">
     <select name="universite" class="form-select" style="max-width:240px">
         <option value="">Toutes les universites</option>
         {% for u in toutes_universites %}
@@ -46,6 +47,7 @@
         <option value="">Carte : tous</option>
         <option value="non" {% if filtre_carte == 'non' %}selected{% endif %}>Carte non verifiee</option>
         <option value="oui" {% if filtre_carte == 'oui' %}selected{% endif %}>Carte verifiee</option>
+        <option value="expiree" {% if filtre_carte == 'expiree' %}selected{% endif %}>Carte expiree</option>
     </select>
     <button class="btn btn-light" type="submit">Filtrer</button>
 </form>
@@ -71,6 +73,8 @@
                                 <option value="">-- Universite --</option>
                                 {% for u in universites %}<option value="{{ u.pk }}">{{ u.libelle }}</option>{% endfor %}
                             </select>
+                            <input type="text" name="matricule" class="form-control form-control-sm" style="max-width:140px" placeholder="Matricule" maxlength="40">
+                            <input type="date" name="carte_valide_jusquau" class="form-control form-control-sm" style="max-width:160px" title="Carte valide jusqu'au">
                             <div class="form-check mb-0">
                                 <input type="checkbox" class="form-check-input" name="carte_verifiee" id="carte-{{ member.pk }}">
                                 <label class="form-check-label small" for="carte-{{ member.pk }}">Carte vue</label>
@@ -97,14 +101,19 @@
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
-                <tr><th>Membre</th><th>Universite</th><th>Carte d'etudiant</th><th>Changer d'universite</th></tr>
+                <tr><th>Membre</th><th>Universite</th><th>Carte d'etudiant</th><th>Modifier (universite, matricule, validite de la carte)</th></tr>
             </thead>
             <tbody>
                 {% for profil in profils %}
                 <tr>
                     <td><strong>{{ profil.member.first_name }} {{ profil.member.last_name }}</strong><br><small class="text-muted">{{ profil.member.phone }}</small></td>
-                    <td>{{ profil.universite.libelle }}</td>
+                    <td>{{ profil.universite.libelle }}{% if profil.matricule %}<br><small class="text-muted">Matricule {{ profil.matricule }}</small>{% endif %}</td>
                     <td>
+                        {% if profil.carte_valide_jusquau %}
+                        <small class="d-block {% if profil.carte_expiree %}text-danger fw-semibold{% else %}text-muted{% endif %}">
+                            {% if profil.carte_expiree %}Expiree depuis le{% else %}Valide jusqu'au{% endif %} {{ profil.carte_valide_jusquau|date:"d/m/Y" }}
+                        </small>
+                        {% endif %}
                         {% if profil.carte_verifiee %}
                         <span class="badge bg-success">Vue le {{ profil.carte_verifiee_le|date:"d/m/Y" }}</span>
                         {% if profil.carte_verifiee_par %}<small class="text-muted d-block">par {{ profil.carte_verifiee_par.get_full_name|default:profil.carte_verifiee_par.username }}</small>{% endif %}
@@ -117,12 +126,15 @@
                         {% endif %}
                     </td>
                     <td>
-                        <form method="post" action="{% url 'etudiants:rattacher' profil.member.pk %}" class="d-flex gap-2">
+                        <form method="post" action="{% url 'etudiants:rattacher' profil.member.pk %}" class="d-flex flex-wrap gap-2">
                             {% csrf_token %}
                             <input type="hidden" name="next" value="{{ url_courante }}">
+                            <input type="hidden" name="modifier_carte" value="1">
                             <select name="universite" class="form-select form-select-sm" style="max-width:220px" required>
                                 {% for u in universites %}<option value="{{ u.pk }}" {% if u.pk == profil.universite_id %}selected{% endif %}>{{ u.libelle }}</option>{% endfor %}
                             </select>
+                            <input type="text" name="matricule" value="{{ profil.matricule }}" class="form-control form-control-sm" style="max-width:130px" placeholder="Matricule" maxlength="40">
+                            <input type="date" name="carte_valide_jusquau" value="{{ profil.carte_valide_jusquau|date:'Y-m-d' }}" class="form-control form-control-sm" style="max-width:150px" title="Carte valide jusqu'au">
                             <button type="submit" class="btn btn-sm btn-light">Enregistrer</button>
                         </form>
                     </td>

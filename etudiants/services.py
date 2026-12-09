@@ -61,13 +61,36 @@ def universite_pour_vente(*, gym, member, plan, universite_id):
     return universite
 
 
+INCHANGE = object()
+
+
+def lire_date_carte(valeur):
+    """La date de validite saisie, ou None si vide. Refuse une date illisible."""
+    valeur = (valeur or "").strip()
+    if not valeur:
+        return None
+    from django.utils.dateparse import parse_date
+
+    try:
+        jour = parse_date(valeur)
+    except ValueError:
+        jour = None
+    if jour is None:
+        raise ValidationError("La date de validite de la carte est illisible.")
+    return jour
+
+
 @transaction.atomic
-def rattacher(*, member, universite, par=None, carte_verifiee=False):
+def rattacher(*, member, universite, par=None, carte_verifiee=False,
+              matricule=INCHANGE, carte_valide_jusquau=INCHANGE):
     """
     Rattache un membre a une universite, ou change son universite.
 
     Cocher la carte la marque verifiee maintenant, par ``par``. Ne pas la cocher
     ne retire pas une verification deja faite : on ne perd pas une trace.
+
+    Le matricule et la date de validite ne sont modifies que s'ils sont
+    transmis : une vente qui ne les demande pas n'efface pas ce qui est connu.
     """
     if universite.gym_id != member.gym_id:
         raise ValidationError("L'universite n'appartient pas a la salle du membre.")
@@ -76,6 +99,10 @@ def rattacher(*, member, universite, par=None, carte_verifiee=False):
     if profil is None:
         profil = ProfilEtudiant(gym=member.gym, member=member, rattache_par=par)
     profil.universite = universite
+    if matricule is not INCHANGE:
+        profil.matricule = matricule or ""
+    if carte_valide_jusquau is not INCHANGE:
+        profil.carte_valide_jusquau = carte_valide_jusquau
     if carte_verifiee and not profil.carte_verifiee_le:
         profil.carte_verifiee_le = timezone.now()
         profil.carte_verifiee_par = par
@@ -90,3 +117,63 @@ def marquer_carte_verifiee(profil, par=None):
     profil.carte_verifiee_par = par
     profil.save(update_fields=["carte_verifiee_le", "carte_verifiee_par", "updated_at"])
     return profil
+
+
+def champs_carte(post):
+    """
+    Matricule et date de validite tels que saisis dans un formulaire.
+
+    Un champ vide a la vente ne veut pas dire « effacer » : on ne transmet que
+    ce qui a ete rempli. L'ecran Etudiants, lui, envoie ``modifier_carte`` pour
+    pouvoir aussi vider un champ.
+    """
+    champs = {}
+    complet = post.get("modifier_carte") == "1"
+    matricule = (post.get("matricule") or "").strip()
+    if matricule or complet:
+        champs["matricule"] = matricule
+    date_brute = (post.get("carte_valide_jusquau") or "").strip()
+    if date_brute or complet:
+        champs["carte_valide_jusquau"] = lire_date_carte(date_brute)
+    return champs
+
+
+def preparer_vente(*, gym, member, plan, post):
+    """
+    Tout ce que la vente d'une formule etudiant doit verifier avant d'encaisser.
+
+    Renvoie ``None`` pour une formule ordinaire, sinon ce qu'il faudra
+    enregistrer apres l'encaissement. Leve une ``ValidationError`` si
+    l'universite manque ou si la date de la carte est illisible.
+    """
+    if not est_formule_etudiant(plan):
+        return None
+    universite = universite_pour_vente(
+        gym=gym, member=member, plan=plan, universite_id=post.get("universite")
+    )
+    return {
+        "universite": universite,
+        "champs": champs_carte(post),
+        "carte_verifiee": post.get("carte_etudiant_vue") == "on",
+    }
+
+
+def appliquer_vente(*, member, preparation, par=None):
+    """A appeler dans la transaction de la vente, apres l'encaissement."""
+    if not preparation:
+        return None
+    universite = preparation["universite"]
+    if universite is None:
+        profil = profil_de(member)
+        if profil is None:
+            return None
+        universite = profil.universite
+        if not (preparation["champs"] or preparation["carte_verifiee"]):
+            return profil
+    return rattacher(
+        member=member,
+        universite=universite,
+        par=par,
+        carte_verifiee=preparation["carte_verifiee"],
+        **preparation["champs"],
+    )

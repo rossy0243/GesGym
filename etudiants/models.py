@@ -174,6 +174,16 @@ class ProfilEtudiant(models.Model):
         related_name="etudiants",
     )
 
+    # Facultatifs. Le matricule aide a retrouver un etudiant et a reperer un
+    # doublon ; la date de validite dit jusqu'a quand la carte prouve qu'il est
+    # encore etudiant. Une carte expiree ne bloque rien : elle se signale.
+    matricule = models.CharField(
+        max_length=40, blank=True, default="", verbose_name="Matricule etudiant"
+    )
+    carte_valide_jusquau = models.DateField(
+        null=True, blank=True, verbose_name="Carte valide jusqu'au"
+    )
+
     carte_verifiee_le = models.DateTimeField(null=True, blank=True)
     carte_verifiee_par = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -206,6 +216,21 @@ class ProfilEtudiant(models.Model):
             raise ValidationError("Le membre n'appartient pas a cette salle.")
         if self.universite_id and self.gym_id and self.universite.gym_id != self.gym_id:
             raise ValidationError("L'universite n'appartient pas a cette salle.")
+        self.matricule = (self.matricule or "").strip().upper()
+        if self.matricule and self.universite_id:
+            doublon = (
+                ProfilEtudiant.objects.filter(
+                    universite_id=self.universite_id, matricule__iexact=self.matricule
+                )
+                .exclude(pk=self.pk)
+                .select_related("member")
+                .first()
+            )
+            if doublon:
+                raise ValidationError(
+                    {"matricule": f"Le matricule {self.matricule} est deja celui de "
+                     f"{doublon.member.first_name} {doublon.member.last_name} dans cette universite."}
+                )
 
     def save(self, *args, **kwargs):
         if self.member_id and not self.gym_id:
@@ -216,6 +241,12 @@ class ProfilEtudiant(models.Model):
     @property
     def carte_verifiee(self):
         return self.carte_verifiee_le is not None
+
+    @property
+    def carte_expiree(self):
+        from django.utils import timezone
+
+        return bool(self.carte_valide_jusquau and self.carte_valide_jusquau < timezone.localdate())
 
     def __str__(self):
         return f"{self.member} - {self.universite}"

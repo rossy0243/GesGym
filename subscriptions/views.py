@@ -386,11 +386,11 @@ def create_subscription(request):
             try:
                 # Formule etudiant : l'universite est exigee avant d'encaisser,
                 # et le rattachement se fait dans la meme transaction.
-                universite = etudiants_services.universite_pour_vente(
+                vente_etudiant = etudiants_services.preparer_vente(
                     gym=request.gym,
                     member=member,
                     plan=plan,
-                    universite_id=request.POST.get("universite"),
+                    post=request.POST,
                 )
                 with transaction.atomic():
                     subscription, payment = record_subscription_payment(
@@ -406,13 +406,11 @@ def create_subscription(request):
                         ),
                         created_by=request.user,
                     )
-                    if universite:
-                        etudiants_services.rattacher(
-                            member=member,
-                            universite=universite,
-                            par=request.user,
-                            carte_verifiee=request.POST.get("carte_etudiant_vue") == "on",
-                        )
+                    etudiants_services.appliquer_vente(
+                        member=member,
+                        preparation=vente_etudiant,
+                        par=request.user,
+                    )
             except ValidationError as exc:
                 periode_close = getattr(exc, "code", None) == "periode_close"
                 form.add_error(None, exc.messages[0] if getattr(exc, "messages", None) else str(exc))
