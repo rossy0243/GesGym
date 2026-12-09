@@ -2940,7 +2940,7 @@ class DoubleActivationTests(TestCase):
 
         abonnement.refresh_from_db()
         self.assertTrue(abonnement.is_active)
-        self.assertEqual(abonnement.end_date, self.today + timedelta(days=30))
+        self.assertEqual(abonnement.end_date, self.today + timedelta(days=29))  # N jours exacts (PR #14)
 
     def test_the_refusal_says_nothing_was_charged_twice(self):
         self._vendre()
@@ -2956,7 +2956,7 @@ class DoubleActivationTests(TestCase):
 
         abonnement, _ = self._vendre()
 
-        self.assertEqual(abonnement.end_date, self.today + timedelta(days=60))
+        self.assertEqual(abonnement.end_date, self.today + timedelta(days=59))  # N jours exacts (PR #14)
         self.assertEqual(self._paiements().count(), 2)
 
     def test_another_plan_right_after_is_not_a_duplicate(self):
