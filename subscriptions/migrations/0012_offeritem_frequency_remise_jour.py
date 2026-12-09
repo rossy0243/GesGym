@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("subscriptions", "0010_subscriptioncorrection_new_plan_and_more"),
+        ("subscriptions", "0011_membersubscription_cancellation"),
     ]
 
     operations = [
