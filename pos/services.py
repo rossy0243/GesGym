@@ -7,7 +7,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from products.models import Product
-from subscriptions.models import MemberSubscription
+from subscriptions.models import MemberSubscription, fin_de_periode
 
 from .models import CashRegister, Payment, _money
 
@@ -218,9 +218,16 @@ def record_subscription_payment(
     # Renouvellement anticipe sans date imposee : le nouvel abonnement
     # prolonge le temps qui restait au lieu de l'effacer. Le membre ne perd
     # aucun jour deja paye.
+    #
+    # La date de fin est incluse : le membre entre encore ce jour-la. Une
+    # formule de N jours donne donc N jours d'acces, debut et fin compris
+    # (30 jours achetes le 1er decembre : valable jusqu'au 30 decembre).
+    # Avec un report, les N jours commencent le lendemain de l'ancienne fin.
     absorbe = en_cours if (en_cours and start <= en_cours.end_date) else None
-    carried_over_days = (absorbe.end_date - start).days if absorbe else 0
-    end = start + timedelta(days=plan.duration_days + carried_over_days)
+    if absorbe:
+        end = absorbe.end_date + timedelta(days=plan.duration_days)
+    else:
+        end = fin_de_periode(start, plan.duration_days)
 
     # Une periode deja terminee au moment de la vente est presque toujours une
     # faute de saisie : le membre paie et n'a aucun acces, sans que rien ne le

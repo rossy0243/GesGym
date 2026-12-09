@@ -1311,7 +1311,8 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         const fin = new Date(debut + 'T00:00:00');
-        fin.setDate(fin.getDate() + duree);
+        // Fin incluse : N jours d'acces, debut compris.
+        fin.setDate(fin.getDate() + duree - 1);
         const aujourdhui = new Date();
         aujourdhui.setHours(0, 0, 0, 0);
 
