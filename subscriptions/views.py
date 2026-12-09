@@ -36,6 +36,7 @@ from .services import (
     pausable_subscriptions,
     resumable_subscriptions,
 )
+from smartclub.navigation import rester_sur_la_page
 
 logger = logging.getLogger("subscriptions")
 
@@ -165,12 +166,12 @@ def create_plan(request):
                     "cette salle. Rechargez la page, elle a peut-etre ete creee "
                     "entre-temps.",
                 )
-                return redirect("subscriptions:subscription_plan_list")
+                return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
 
             messages.success(request, "Formule creee avec succes.")
             if _wants_json(request):
                 return JsonResponse({"success": True, "message": "Formule creee avec succes."})
-            return redirect("subscriptions:subscription_plan_list")
+            return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
 
         if _wants_json(request):
             return JsonResponse({"success": False, "errors": form.errors}, status=400)
@@ -254,7 +255,7 @@ def delete_plan(request, plan_id):
                 metadata={"plan_id": plan.id},
             )
             messages.success(request, "Formule desactivee pour conserver l'historique.")
-            return redirect("subscriptions:subscription_plan_list")
+            return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
 
         plan_name = plan.name
         plan_id_value = plan.id
@@ -267,9 +268,9 @@ def delete_plan(request, plan_id):
             metadata={"plan_id": plan_id_value},
         )
         messages.success(request, "Formule supprimee.")
-        return redirect("subscriptions:subscription_plan_list")
+        return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
 
-    return redirect("subscriptions:subscription_plan_list")
+    return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
 
 
 @login_required
@@ -278,7 +279,7 @@ def create_offer(request):
     _require_gym_role(request, PLAN_MANAGEMENT_ROLES)
 
     if request.method != "POST":
-        return redirect("subscriptions:subscription_plan_list")
+        return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
 
     form = SubscriptionOfferForm(request.POST, gym=request.gym, prefix="offer")
     if form.is_valid():
@@ -296,7 +297,7 @@ def create_offer(request):
             if _wants_json(request):
                 return JsonResponse({"success": False, "errors": {"kit": [message]}}, status=400)
             messages.error(request, message)
-            return redirect("subscriptions:subscription_plan_list")
+            return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
         log_sensitive_action(
             request,
             "subscription.offer_created",
@@ -307,7 +308,7 @@ def create_offer(request):
         if _wants_json(request):
             return JsonResponse({"success": True, "message": "Offre creee avec succes."})
         messages.success(request, "Offre creee avec succes.")
-        return redirect("subscriptions:subscription_plan_list")
+        return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
 
     if _wants_json(request):
         return JsonResponse({"success": False, "errors": form.errors}, status=400)
@@ -335,7 +336,7 @@ def edit_offer(request, offer_id):
                 if _wants_json(request):
                     return JsonResponse({"success": False, "errors": {"kit": [message]}}, status=400)
                 messages.error(request, message)
-                return redirect("subscriptions:subscription_plan_list")
+                return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
             log_sensitive_action(
                 request,
                 "subscription.offer_updated",
@@ -346,7 +347,7 @@ def edit_offer(request, offer_id):
             if _wants_json(request):
                 return JsonResponse({"success": True, "message": "Offre modifiee avec succes."})
             messages.success(request, "Offre modifiee avec succes.")
-            return redirect("subscriptions:subscription_plan_list")
+            return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
 
         if _wants_json(request):
             return JsonResponse({"success": False, "errors": form.errors}, status=400)
@@ -456,7 +457,7 @@ def create_subscription(request):
                         "compte depuis sa fiche membre.",
                     )
 
-                return redirect("members:member_list")
+                return rester_sur_la_page(request, "members:member_list")
     else:
         form = MemberSubscriptionForm(gym=request.gym)
 
