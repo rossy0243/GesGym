@@ -17,6 +17,17 @@ from .models import CashRegister, Payment, _money
 DELAI_DEBUT_FUTUR_MAX = 90
 
 
+# Un double-clic sur « Encaisser » envoie deux fois le meme formulaire, a
+# quelques secondes d'intervalle. Sans garde, la seconde requete voyait
+# l'abonnement tout juste cree comme « en cours », reportait ses jours et
+# encaissait une seconde fois : duree doublee, caisse gonflee. Dans cette
+# fenetre, une seconde vente de la meme formule au meme membre, pour la meme
+# date de debut, est traitee comme un doublon. Deux minutes couvrent un
+# double-clic ou un envoi repete sur un reseau lent, sans gener une vraie
+# seconde vente.
+FENETRE_DOUBLON_ABONNEMENT = timedelta(minutes=2)
+
+
 # Ce que l'annulation ecrit dans le journal du stock.
 MOTIF_STOCK_ANNULATION_OFFERT = "Annulation d'un geste offert"
 
@@ -189,6 +200,79 @@ def record_subscription_payment(
             f"{DELAI_DEBUT_FUTUR_MAX // 30} mois. Verifiez l'annee saisie."
         )
 
+    # Tout ce qui suit lit l'etat des abonnements du membre puis le modifie :
+    # deux requetes simultanees (double-clic) ne doivent pas lire le meme etat.
+    # Le verrou sur la ligne du membre les fait passer l'une apres l'autre ; la
+    # seconde voit alors l'abonnement cree par la premiere.
+    with transaction.atomic():
+        subscription, payment = _enregistrer_abonnement(
+            gym=gym,
+            member=member,
+            plan=plan,
+            currency=currency,
+            method=method,
+            register=register,
+            today=today,
+            start=start,
+            auto_renew=auto_renew,
+            confirm_closed_period=confirm_closed_period,
+            created_by=created_by,
+            offert=offert,
+            motif=motif,
+        )
+
+    # Le lecteur porte ses propres dates de validite : il doit apprendre la
+    # nouvelle echeance tout de suite. propager() ne leve jamais, un lecteur
+    # debranche ne doit pas empecher d'encaisser. Hors de la transaction : on
+    # ne garde pas le membre verrouille le temps de joindre un lecteur.
+    from access import enrollment
+
+    enrollment.propager(member)
+
+    return subscription, payment
+
+
+def _enregistrer_abonnement(
+    *,
+    gym,
+    member,
+    plan,
+    currency,
+    method,
+    register,
+    today,
+    start,
+    auto_renew,
+    confirm_closed_period,
+    created_by,
+    offert,
+    motif,
+):
+    from members.models import Member
+
+    Member.objects.select_for_update().filter(pk=member.pk).first()
+
+    doublon = (
+        MemberSubscription.objects.filter(
+            gym=gym,
+            member=member,
+            plan=plan,
+            start_date=start,
+            is_active=True,
+            created_at__gte=timezone.now() - FENETRE_DOUBLON_ABONNEMENT,
+        )
+        .order_by("-created_at")
+        .first()
+    )
+    if doublon:
+        raise ValidationError(
+            f"L'abonnement {plan.name} de {member.first_name} {member.last_name} "
+            f"vient deja d'etre enregistre (echeance au "
+            f"{doublon.end_date:%d/%m/%Y}). Aucun second encaissement n'a ete "
+            "fait.",
+            code="doublon_abonnement",
+        )
+
     en_cours = (
         MemberSubscription.objects.filter(
             gym=gym,
@@ -308,13 +392,6 @@ def record_subscription_payment(
                 SubscriptionRequest.STATUS_AWAITING_PAYMENT,
             ],
         ).update(status=SubscriptionRequest.STATUS_PAID, updated_at=timezone.now())
-
-    # Le lecteur porte ses propres dates de validite : il doit apprendre la
-    # nouvelle echeance tout de suite. propager() ne leve jamais, un lecteur
-    # debranche ne doit pas empecher d'encaisser.
-    from access import enrollment
-
-    enrollment.propager(member)
 
     return subscription, payment
 

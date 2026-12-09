@@ -296,7 +296,11 @@ def cashier_dashboard(request):
                         f"Paiement abonnement enregistre: {payment.amount} {payment.currency}.",
                     )
         except ValidationError as exc:
-            messages.error(request, _validation_message(exc))
+            # Double-clic : la vente est deja passee, ce n'est pas une erreur.
+            if getattr(exc, "code", None) == "doublon_abonnement":
+                messages.info(request, _validation_message(exc))
+            else:
+                messages.error(request, _validation_message(exc))
             return redirect("pos:cashier_dashboard")
 
         return redirect("pos:cashier_dashboard")

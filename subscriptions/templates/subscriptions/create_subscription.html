@@ -18,7 +18,7 @@
                 <h5 class="card-title">Attribuer une formule</h5>
             </div>
             <div class="card-body">
-                <form method="post">
+                <form method="post" data-envoi-unique>
                     {% csrf_token %}
                     {{ form.non_field_errors }}
 
@@ -82,4 +82,39 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Un seul envoi par formulaire marque data-envoi-unique : le second clic d'un
+// double-clic n'envoie rien. Le serveur refuse de toute facon le doublon ; ceci
+// evite seulement a l'agent de voir un message inattendu.
+document.querySelectorAll('form[data-envoi-unique]').forEach(function (form) {
+    form.addEventListener('submit', function (event) {
+        if (form.dataset.envoiEnCours === '1') {
+            event.preventDefault();
+            return;
+        }
+        if (event.defaultPrevented) {
+            return;
+        }
+        form.dataset.envoiEnCours = '1';
+        setTimeout(function () {
+            form.querySelectorAll('button[type="submit"]').forEach(function (bouton) {
+                bouton.disabled = true;
+            });
+        }, 0);
+    });
+});
+// Retour arriere du navigateur : la page revient de son cache avec les boutons
+// encore desactives.
+window.addEventListener('pageshow', function () {
+    document.querySelectorAll('form[data-envoi-unique]').forEach(function (form) {
+        form.dataset.envoiEnCours = '';
+        form.querySelectorAll('button[type="submit"]').forEach(function (bouton) {
+            bouton.disabled = false;
+        });
+    });
+});
+</script>
 {% endblock %}

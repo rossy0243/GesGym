@@ -403,6 +403,13 @@ def create_subscription(request):
                     created_by=request.user,
                 )
             except ValidationError as exc:
+                # Double-clic : la premiere requete a deja tout enregistre.
+                # Le navigateur affiche la reponse de la seconde ; on y montre
+                # le meme ecran qu'apres un succes, plutot qu'une erreur qui
+                # pousserait a ressaisir.
+                if getattr(exc, "code", None) == "doublon_abonnement":
+                    messages.info(request, exc.messages[0])
+                    return redirect("members:member_list")
                 periode_close = getattr(exc, "code", None) == "periode_close"
                 form.add_error(None, exc.messages[0] if getattr(exc, "messages", None) else str(exc))
             else:
