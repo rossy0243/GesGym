@@ -2506,15 +2506,14 @@ def suspend_member(request, member_id):
     member.status = "suspended"
     member.save()
 
-    # Le lecteur decide seul a la porte : sans cette mise a jour, il
-    # appliquerait encore l'etat precedent jusqu'a la prochaine
-    # resynchronisation.
-    from access import enrollment
-
-    enrollment.propager(member)
-
-    # Mettre en pause l'abonnement actif
-    active_sub = member.latest_active_subscription
+    # Mettre en pause l'abonnement en cours. Le plus recent peut etre un
+    # abonnement paye d'avance, pas encore commence : c'est celui d'aujourd'hui
+    # qu'il faut arreter, le suivant attendra.
+    active_sub = (
+        member.paused_subscription
+        or member.active_subscription
+        or member.latest_active_subscription
+    )
     if active_sub is None:
         detail = "Il n'avait aucun abonnement actif a mettre en pause."
     elif active_sub.is_paused:
@@ -2524,6 +2523,13 @@ def suspend_member(request, member_id):
         active_sub.paused_at = timezone.now()
         active_sub.save()
         detail = "Son abonnement est en pause."
+
+    # Le lecteur decide seul a la porte : on lui pousse l'etat une fois
+    # l'abonnement mis a jour (pause, ou nouvelle echeance a la reprise),
+    # sinon il garderait l'ancienne periode jusqu'a la resynchronisation.
+    from access import enrollment
+
+    enrollment.propager(member)
 
     log_sensitive_action(
         request,
@@ -2551,15 +2557,9 @@ def reactivate_member(request, member_id):
     member.status = "active"
     member.save()
 
-    # Le lecteur decide seul a la porte : sans cette mise a jour, il
-    # appliquerait encore l'etat precedent jusqu'a la prochaine
-    # resynchronisation.
-    from access import enrollment
-
-    enrollment.propager(member)
-
-    # Reprendre l'abonnement en pause
-    active_sub = member.latest_active_subscription
+    # Reprendre l'abonnement en pause, meme si un abonnement paye d'avance
+    # est plus recent.
+    active_sub = member.paused_subscription or member.latest_active_subscription
     if active_sub is None:
         detail = "Il n'a aucun abonnement a reprendre."
     elif not active_sub.is_paused:
@@ -2577,6 +2577,13 @@ def reactivate_member(request, member_id):
                 "Son abonnement reprend. La pause a dure moins d'une journee, "
                 "l'echeance est inchangee."
             )
+
+    # Le lecteur decide seul a la porte : on lui pousse l'etat une fois
+    # l'abonnement mis a jour (pause, ou nouvelle echeance a la reprise),
+    # sinon il garderait l'ancienne periode jusqu'a la resynchronisation.
+    from access import enrollment
+
+    enrollment.propager(member)
 
     log_sensitive_action(
         request,
