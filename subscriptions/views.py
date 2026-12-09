@@ -25,6 +25,7 @@ from smartclub.access_control import (
 )
 from smartclub.decorators import module_required
 
+from etudiants import services as etudiants_services
 from subscriptions import avantages
 from products.models import Product
 from members.models import Member
@@ -395,19 +396,33 @@ def create_subscription(request):
             currency = form.cleaned_data["currency"]
 
             try:
-                subscription, payment = record_subscription_payment(
+                # Formule etudiant : l'universite est exigee avant d'encaisser,
+                # et le rattachement se fait dans la meme transaction.
+                vente_etudiant = etudiants_services.preparer_vente(
                     gym=request.gym,
                     member=member,
                     plan=plan,
-                    currency=currency,
-                    method=payment_method,
-                    start_date=start_date,
-                    auto_renew=auto_renew,
-                    confirm_closed_period=form.cleaned_data.get(
-                        "confirm_closed_period", False
-                    ),
-                    created_by=request.user,
+                    post=request.POST,
                 )
+                with transaction.atomic():
+                    subscription, payment = record_subscription_payment(
+                        gym=request.gym,
+                        member=member,
+                        plan=plan,
+                        currency=currency,
+                        method=payment_method,
+                        start_date=start_date,
+                        auto_renew=auto_renew,
+                        confirm_closed_period=form.cleaned_data.get(
+                            "confirm_closed_period", False
+                        ),
+                        created_by=request.user,
+                    )
+                    etudiants_services.appliquer_vente(
+                        member=member,
+                        preparation=vente_etudiant,
+                        par=request.user,
+                    )
             except ValidationError as exc:
                 # Double-clic : la premiere requete a deja tout enregistre.
                 # Le navigateur affiche la reponse de la seconde ; on y montre
@@ -466,10 +481,19 @@ def create_subscription(request):
     else:
         form = MemberSubscriptionForm(gym=request.gym)
 
+    formules_etudiant_ids = etudiants_services.ids_formules_etudiant(request.gym)
     return render(
         request,
         "subscriptions/create_subscription.html",
-        {"form": form, "periode_close": periode_close},
+        {
+            "form": form,
+            "periode_close": periode_close,
+            "formules_etudiant": SubscriptionPlan.objects.filter(pk__in=formules_etudiant_ids),
+            "universites": etudiants_services.universites_proposees(request.gym)
+            if formules_etudiant_ids else [],
+            "universite_choisie": request.POST.get("universite", ""),
+            "carte_obligatoire": etudiants_services.carte_obligatoire(request.gym),
+        },
     )
 
 
