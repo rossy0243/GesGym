@@ -631,15 +631,17 @@ class SubscriptionRenewalTests(TestCase):
         response = self._buy()
 
         self.assertTrue(
-            any("20 jour(s) restant(s)" in message for message in self._messages(response))
+            # Aujourd'hui compris : du jour de l'achat a l'ancienne fin, 21 jours.
+            any("21 jour(s) restant(s)" in message for message in self._messages(response))
         )
 
     def test_a_first_subscription_gets_exactly_the_plan_duration(self):
         response = self._buy()
 
         subscription = self._active()
+        # Fin incluse : N jours d'acces, debut et fin compris.
         self.assertEqual(
-            (subscription.end_date - subscription.start_date).days,
+            (subscription.end_date - subscription.start_date).days + 1,
             self.plan.duration_days,
         )
         self.assertFalse(
@@ -660,7 +662,7 @@ class SubscriptionRenewalTests(TestCase):
 
         subscription = self._active()
         self.assertEqual(
-            (subscription.end_date - subscription.start_date).days,
+            (subscription.end_date - subscription.start_date).days + 1,
             self.plan.duration_days,
         )
 
@@ -1036,7 +1038,8 @@ class SubscriptionCorrectionTests(TestCase):
         self._corriger(debut=debut)
 
         self.abonnement.refresh_from_db()
-        self.assertEqual(self.abonnement.end_date, debut + timedelta(days=30))
+        # Fin incluse : 30 jours d'acces, du debut au 29e jour apres.
+        self.assertEqual(self.abonnement.end_date, debut + timedelta(days=29))
 
     def test_the_payment_is_never_touched(self):
         # C'est la frontiere du dispositif : corriger une periode n'annule pas
@@ -2571,7 +2574,7 @@ class CorrectionDeFormuleTests(TestCase):
 
         self.abonnement.refresh_from_db()
         self.assertEqual(self.abonnement.start_date, debut)
-        self.assertEqual(self.abonnement.end_date, debut + timedelta(days=30))
+        self.assertEqual(self.abonnement.end_date, debut + timedelta(days=29))
 
     def test_the_trace_carries_both_plans(self):
         trace = self._corriger()

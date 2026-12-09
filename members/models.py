@@ -206,7 +206,10 @@ class Member(models.Model):
         if not self.expiration_date:
             return None
 
-        return (self.expiration_date - timezone.now().date()).days
+        # La date de fin est incluse : le dernier jour, il reste 1 jour
+        # d'acces, pas 0. Une fois passee, la valeur devient negative (expire).
+        ecart = (self.expiration_date - timezone.now().date()).days
+        return ecart + 1 if ecart >= 0 else ecart
 
     @property
     def has_coaching_access(self):

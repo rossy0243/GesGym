@@ -225,6 +225,17 @@ class SubscriptionPlan(models.Model):
         }
 
 
+def fin_de_periode(debut, duree_jours):
+    """
+    Dernier jour d'acces d'une periode de ``duree_jours`` jours.
+
+    La date de fin d'un abonnement est incluse : le membre entre encore ce
+    jour-la. Une formule de 30 jours commencee le 1er decembre se termine donc
+    le 30 decembre, et non le 31 - sinon chaque vente offrait un jour de trop.
+    """
+    return debut + timedelta(days=max(duree_jours, 1) - 1)
+
+
 class MemberSubscription(models.Model):
 
     gym = models.ForeignKey(
@@ -290,7 +301,7 @@ class MemberSubscription(models.Model):
     def clean(self):
         """
         Validation métier :
-        - start_date < end_date
+        - start_date <= end_date (une formule d'un jour commence et finit le meme jour)
         - un seul abonnement actif par membre
         """
 
@@ -306,8 +317,8 @@ class MemberSubscription(models.Model):
         if self.member_id and self.plan_id and self.member.gym_id != self.plan.gym_id:
             raise ValidationError("Le membre et la formule doivent appartenir au meme gym.")
 
-        if self.start_date and self.end_date and self.start_date >= self.end_date:
-            raise ValidationError("La date de fin doit être après la date de début.")
+        if self.start_date and self.end_date and self.start_date > self.end_date:
+            raise ValidationError("La date de fin ne peut pas précéder la date de début.")
 
         if self.is_active and self.member_id and self.gym_id and not getattr(self, "_skip_active_collision_validation", False):
             # Ce qu'il faut empecher, c'est le chevauchement : deux abonnements

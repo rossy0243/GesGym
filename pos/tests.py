@@ -208,7 +208,7 @@ class PosAccountingTests(TestCase):
         )
 
         self.assertEqual(subscription.start_date, start_date)
-        self.assertEqual(subscription.end_date, start_date + timedelta(days=30))
+        self.assertEqual(subscription.end_date, start_date + timedelta(days=29))
         self.assertTrue(subscription.auto_renew)
         self.assertEqual(payment.subscription_id, subscription.id)
         self.assertEqual(payment.category, "subscription")
@@ -1196,7 +1196,7 @@ class FutureStartDateTests(TestCase):
         abonnement, _ = self._encaisser(start_date=debut)
 
         self.assertEqual(abonnement.start_date, debut)
-        self.assertEqual(abonnement.end_date, debut + timedelta(days=30))
+        self.assertEqual(abonnement.end_date, debut + timedelta(days=29))
 
     def test_a_subscription_starting_later_is_not_active_yet(self):
         # La porte doit rester fermee jusqu'a la date de debut.
@@ -1319,7 +1319,7 @@ class FutureStartDateTests(TestCase):
         abonnement, _ = self._encaisser()
 
         self.assertEqual(abonnement.start_date, self.today)
-        self.assertEqual(abonnement.end_date, self.today + timedelta(days=30))
+        self.assertEqual(abonnement.end_date, self.today + timedelta(days=29))
 
 
 class DisbursementReasonTests(TestCase):
@@ -1696,7 +1696,7 @@ class ClosedPeriodSaleTests(TestCase):
         with self.assertRaises(ValidationError) as capture:
             self._vendre(debut)
 
-        fin = debut + timedelta(days=30)
+        fin = debut + timedelta(days=29)
         self.assertIn(fin.strftime("%d/%m/%Y"), str(capture.exception))
 
     def test_nothing_is_recorded_when_refused(self):
@@ -1985,7 +1985,7 @@ class GestesOffertsTests(TestCase):
         self.assertEqual(paiement.valeur_offerte_cdf, self.valeur_abonnement)
         self.assertEqual(paiement.motif_offert, "Champion du club")
         self.assertTrue(abonnement.is_active)
-        self.assertEqual((abonnement.end_date - abonnement.start_date).days, 30)
+        self.assertEqual((abonnement.end_date - abonnement.start_date).days + 1, 30)
 
     def test_the_member_really_gets_the_access(self):
         self._offrir_abonnement()

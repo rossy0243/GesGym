@@ -17,7 +17,6 @@ doit revenir ; les confondre ferait disparaitre des recettes reellement
 encaissees.
 """
 
-from datetime import timedelta
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
@@ -25,7 +24,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from .models import MemberSubscription, SubscriptionCorrection
+from .models import MemberSubscription, SubscriptionCorrection, fin_de_periode
 
 
 def periode_close(start_date, plan, aujourd_hui=None):
@@ -41,7 +40,7 @@ def periode_close(start_date, plan, aujourd_hui=None):
         return False
 
     aujourd_hui = aujourd_hui or timezone.localdate()
-    return start_date + timedelta(days=plan.duration_days) < aujourd_hui
+    return fin_de_periode(start_date, plan.duration_days) < aujourd_hui
 
 
 def _chevauchement(subscription, debut, fin):
@@ -53,7 +52,7 @@ def _chevauchement(subscription, debut, fin):
             is_active=True,
         )
         .exclude(pk=subscription.pk)
-        .filter(Q(start_date__lt=fin) & Q(end_date__gt=debut))
+        .filter(Q(start_date__lte=fin) & Q(end_date__gte=debut))
         .first()
     )
 
@@ -88,9 +87,12 @@ def corriger(subscription, nouveau_debut, motif, par, acquitte=False):
     # a repetition ; la correction est desormais reservee au proprietaire, qui
     # ne se controle pas lui-meme, et ce risque a disparu avec le geste.
 
-    nouvelle_fin = nouveau_debut + timedelta(days=subscription.plan.duration_days)
+    nouvelle_fin = fin_de_periode(nouveau_debut, subscription.plan.duration_days)
 
-    if (nouveau_debut, nouvelle_fin) == (subscription.start_date, subscription.end_date):
+    # On compare le debut seul : un abonnement vendu avant que la fin soit
+    # comptee incluse a un jour de plus que ce que donnerait le calcul actuel.
+    # Le « corriger » a la meme date lui retirerait ce jour sans rien reparer.
+    if nouveau_debut == subscription.start_date:
         raise ValidationError(
             "Cette date est deja celle de l'abonnement : rien a corriger."
         )
@@ -227,7 +229,7 @@ def corriger_formule(subscription, nouveau_plan, motif, par, acquitte=False):
             "C'est deja la formule de cet abonnement : rien a corriger."
         )
 
-    nouvelle_fin = subscription.start_date + timedelta(days=nouveau_plan.duration_days)
+    nouvelle_fin = fin_de_periode(subscription.start_date, nouveau_plan.duration_days)
 
     voisin = _chevauchement(subscription, subscription.start_date, nouvelle_fin)
     if voisin is not None:

@@ -456,9 +456,10 @@ def create_subscription(request):
                 # Les jours restants de l'abonnement precedent ont ete reportes :
                 # l'agent doit pouvoir l'expliquer au membre qui voit une
                 # echeance plus lointaine que la duree de la formule.
+                # Fin incluse : la periode couvre (fin - debut) + 1 jours.
                 carried_over = (
                     subscription.end_date - subscription.start_date
-                ).days - plan.duration_days
+                ).days + 1 - plan.duration_days
                 if carried_over > 0:
                     messages.info(
                         request,
