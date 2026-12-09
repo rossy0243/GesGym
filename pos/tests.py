@@ -3235,3 +3235,71 @@ class MontantsLisiblesTests(TestCase):
         for ligne in gabarit.splitlines():
             if 'value="' in ligne and "|montant" in ligne:
                 self.fail(f"Un champ de saisie a ete mis en forme : {ligne.strip()}")
+
+
+class ConfirmationDesEcartsTests(TestCase):
+    """
+    Clore une caisse avec un ecart, positif comme negatif, se confirme.
+
+    La confirmation s'affiche dans le navigateur : ces tests verrouillent ce
+    que le gabarit lui donne pour la construire. Le comportement lui-meme a
+    ete verifie dans un vrai navigateur.
+    """
+
+    def setUp(self):
+        self.organisation = Organization.objects.create(
+            name="Org Ecarts", slug="org-ecarts"
+        )
+        self.gym = Gym.objects.create(
+            organization=self.organisation, name="Gym Ecarts",
+            slug="gym-ecarts", subdomain="gym-ecarts",
+        )
+        module, _ = Module.objects.get_or_create(code="POS", defaults={"name": "POS"})
+        GymModule.objects.get_or_create(
+            gym=self.gym, module=module, defaults={"is_active": True}
+        )
+        self.caissiere = User.objects.create_user(
+            username="caisse-ecarts", password="pass12345"
+        )
+        UserGymRole.objects.create(
+            user=self.caissiere, gym=self.gym, role="cashier", is_active=True
+        )
+        self.caisse = CashRegister.objects.create(
+            gym=self.gym, opened_by=self.caissiere,
+            opening_amount=Decimal("192000.50"), exchange_rate=Decimal("2800.00"),
+        )
+        self.client.force_login(self.caissiere)
+        session = self.client.session
+        session["current_gym_id"] = self.gym.id
+        session.save()
+
+    def _page(self):
+        return self.client.get(reverse("pos:close_register", args=[self.caisse.id]))
+
+    def test_the_expected_total_reaches_the_browser_as_a_number(self):
+        # En francais, "192000,50" serait lu 192000 par parseFloat : chaque
+        # cloture afficherait un faux ecart de 50 centimes.
+        self.assertContains(self._page(), 'data-attendu="192000.50"')
+
+    def test_a_positive_gap_asks_for_confirmation_like_a_negative_one(self):
+        reponse = self._page()
+
+        self.assertContains(reponse, "Écart négatif : il manque")
+        self.assertContains(reponse, "Écart positif : il y a")
+        self.assertContains(reponse, "window.confirm(message)")
+
+    def test_the_old_broken_confirmation_is_gone(self):
+        # L'apostrophe de "L'ecart" fermait la chaine JavaScript : le
+        # navigateur ignorait la confirmation et la caisse se fermait sans rien
+        # demander.
+        self.assertNotContains(self._page(), "confirm('Cloturer definitivement")
+
+    def test_closing_still_records_the_positive_gap(self):
+        self.client.post(
+            reverse("pos:close_register", args=[self.caisse.id]),
+            {"real_amount": "193000.50"},
+        )
+
+        self.caisse.refresh_from_db()
+        self.assertTrue(self.caisse.is_closed)
+        self.assertEqual(self.caisse.difference, Decimal("1000.00"))
