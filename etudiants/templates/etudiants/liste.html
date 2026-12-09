@@ -19,7 +19,11 @@
     La caisse le demande au moment de la vente. Les etudiants inscrits avant cette regle apparaissent ci-dessous
     dans « A rattacher » : completez-les quand ils passent a l'accueil.
     La carte d'etudiant n'est pas obligatoire ; si vous l'avez vue, cochez « Carte vue » : votre nom et la date sont notes.
+    {% if carte_obligatoire %}
+    <strong>Dans cette salle, le matricule et la date de validite de la carte sont obligatoires</strong> : une formule etudiant ne se vend pas avec une carte expiree. L'entree n'est jamais bloquee.
+    {% else %}
     Le matricule et la date de validite de la carte sont facultatifs. Une carte expiree ne bloque ni la vente ni l'entree : elle est signalee en rouge pour qu'on demande la nouvelle.
+    {% endif %}
 </div>
 
 {% if not a_des_formules %}

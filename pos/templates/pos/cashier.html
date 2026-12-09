@@ -841,11 +841,11 @@
                             </small>
                             <div class="row g-2 mt-1">
                                 <div class="col-6">
-                                    <label class="form-label small mb-0" for="carteMatricule">Matricule (facultatif)</label>
+                                    <label class="form-label small mb-0" for="carteMatricule">Matricule ({% if carte_obligatoire %}obligatoire{% else %}facultatif{% endif %})</label>
                                     <input type="text" name="matricule" id="carteMatricule" class="form-control form-control-sm" maxlength="40">
                                 </div>
                                 <div class="col-6">
-                                    <label class="form-label small mb-0" for="carteValidite">Carte valide jusqu'au (facultatif)</label>
+                                    <label class="form-label small mb-0" for="carteValidite">Carte valide jusqu'au ({% if carte_obligatoire %}obligatoire{% else %}facultatif{% endif %})</label>
                                     <input type="date" name="carte_valide_jusquau" id="carteValidite" class="form-control form-control-sm">
                                 </div>
                             </div>

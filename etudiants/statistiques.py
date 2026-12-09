@@ -234,3 +234,21 @@ def a_rattacher(gym):
         .distinct()
         .order_by("first_name", "last_name")
     )
+
+
+def resume_tableau_de_bord(gym, debut, fin, aujourdhui=None):
+    """
+    Le bloc « Formule etudiant » du tableau de bord, sur la periode affichee.
+
+    ``None`` tant qu'aucune formule n'est marquee etudiant : un bloc vide sur
+    le tableau de bord d'une salle qui ne s'en sert pas serait du bruit.
+    """
+    if not FormuleEtudiant.objects.filter(gym=gym).exists():
+        return None
+    lignes, total = calculer(gym, debut, fin, aujourdhui=aujourdhui)
+    universites = [l for l in lignes if l.universite]
+    return {
+        "total": total,
+        "top": sorted(universites, key=lambda l: (-l.actifs, -l.ventes, l.libelle.lower()))[:3],
+        "a_rattacher": a_rattacher(gym).count(),
+    }

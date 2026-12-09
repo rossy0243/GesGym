@@ -380,6 +380,7 @@ def cashier_dashboard(request):
             "plans": plans,
             "formules_etudiant_ids": formules_etudiant_ids,
             "universites": universites,
+            "carte_obligatoire": etudiants_services.carte_obligatoire(gym),
             "products": products,
             "payments": payments,
             "register": register,

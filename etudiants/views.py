@@ -24,7 +24,7 @@ from subscriptions.models import SubscriptionPlan
 
 from . import services, statistiques
 from .forms import PeriodeForm, UniversiteForm
-from .models import FormuleEtudiant, ProfilEtudiant, Universite
+from .models import FormuleEtudiant, ProfilEtudiant, ReglageEtudiant, Universite
 
 PAGE_ETUDIANTS = 50
 
@@ -173,6 +173,7 @@ def liste_view(request):
             "filtre_carte": filtre_carte,
             "a_des_formules": FormuleEtudiant.objects.filter(gym=gym).exists(),
             "peut_regler": has_role(request, SUBSCRIPTION_ROLES),
+            "carte_obligatoire": services.carte_obligatoire(gym),
             "url_courante": request.get_full_path(),
         },
     )
@@ -193,12 +194,20 @@ def rattacher_view(request, member_id):
     ancien = services.profil_de(member)
     ancienne_universite = ancien.universite if ancien else None
     try:
+        champs = services.champs_carte(request.POST)
+        services.verifier_carte_obligatoire(
+            gym=request.gym,
+            matricule=champs.get("matricule", ancien.matricule if ancien else ""),
+            carte_valide_jusquau=champs.get(
+                "carte_valide_jusquau", ancien.carte_valide_jusquau if ancien else None
+            ),
+        )
         profil = services.rattacher(
             member=member,
             universite=universite,
             par=request.user,
             carte_verifiee=request.POST.get("carte_verifiee") == "on",
-            **services.champs_carte(request.POST),
+            **champs,
         )
     except ValidationError as exc:
         messages.error(request, exc.messages[0])
@@ -302,6 +311,24 @@ def reglages_view(request):
                 )
             return redirect("etudiants:reglages")
 
+        elif action == "carte_obligatoire":
+            reglage, _ = ReglageEtudiant.objects.get_or_create(gym=gym)
+            reglage.carte_obligatoire = request.POST.get("carte_obligatoire") == "on"
+            reglage.modifie_par = request.user
+            reglage.save()
+            log_sensitive_action(
+                request, "etudiant.carte_obligatoire", "ReglageEtudiant", gym.name,
+                metadata={"carte_obligatoire": reglage.carte_obligatoire},
+            )
+            if reglage.carte_obligatoire:
+                messages.success(
+                    request,
+                    "Matricule et carte valide sont maintenant obligatoires pour vendre une formule etudiant.",
+                )
+            else:
+                messages.success(request, "Matricule et validite de la carte sont maintenant facultatifs.")
+            return redirect("etudiants:reglages")
+
         elif action == "formules":
             choisies = {
                 int(pk) for pk in request.POST.getlist("formules") if str(pk).isdigit()
@@ -341,5 +368,6 @@ def reglages_view(request):
             "universites": universites,
             "plans": SubscriptionPlan.objects.filter(gym=gym).order_by("-is_active", "name"),
             "formules_etudiant": formules_etudiant,
+            "carte_obligatoire": services.carte_obligatoire(gym),
         },
     )

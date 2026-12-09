@@ -473,6 +473,7 @@ def create_subscription(request):
             "universites": etudiants_services.universites_proposees(request.gym)
             if formules_etudiant_ids else [],
             "universite_choisie": request.POST.get("universite", ""),
+            "carte_obligatoire": etudiants_services.carte_obligatoire(request.gym),
         },
     )
 

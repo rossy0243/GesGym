@@ -14,7 +14,7 @@ from pos.models import CashRegister, Payment
 from subscriptions.models import MemberSubscription, SubscriptionPlan
 
 from . import services, statistiques
-from .models import FormuleEtudiant, ProfilEtudiant, Universite
+from .models import FormuleEtudiant, ProfilEtudiant, ReglageEtudiant, Universite
 
 
 def _moment(jour):
@@ -249,6 +249,39 @@ class VenteEnCaisseTests(Base):
         self.assertEqual(MemberSubscription.objects.filter(member=self.member).count(), 0)
         self.assertEqual(Payment.objects.filter(member=self.member).count(), 0)
         self.assertContains(reponse, "deja celui de")
+
+    def _exiger_la_carte(self):
+        ReglageEtudiant.objects.create(gym=self.gym, carte_obligatoire=True)
+
+    def test_carte_obligatoire_refuse_sans_matricule(self):
+        self._exiger_la_carte()
+        reponse = self._vendre(self.plan_etudiant, universite=self.unikin.pk,
+                               carte_valide_jusquau=(self.today + timedelta(days=30)).isoformat())
+        self.assertEqual(MemberSubscription.objects.filter(member=self.member).count(), 0)
+        self.assertContains(reponse, "exige le matricule")
+
+    def test_carte_obligatoire_refuse_une_carte_expiree(self):
+        self._exiger_la_carte()
+        services.rattacher(member=self.member, universite=self.unikin, matricule="M1",
+                           carte_valide_jusquau=self.today - timedelta(days=1))
+        reponse = self._vendre(self.plan_etudiant)
+        self.assertEqual(MemberSubscription.objects.filter(member=self.member).count(), 0)
+        self.assertContains(reponse, "a expire le")
+        # La nouvelle date saisie a la vente debloque.
+        self._vendre(self.plan_etudiant, carte_valide_jusquau=(self.today + timedelta(days=90)).isoformat())
+        self.assertEqual(MemberSubscription.objects.filter(member=self.member).count(), 1)
+
+    def test_carte_obligatoire_accepte_les_informations_connues(self):
+        self._exiger_la_carte()
+        services.rattacher(member=self.member, universite=self.unikin, matricule="M1",
+                           carte_valide_jusquau=self.today)
+        self._vendre(self.plan_etudiant)
+        self.assertEqual(MemberSubscription.objects.filter(member=self.member).count(), 1)
+
+    def test_carte_obligatoire_ne_touche_pas_les_formules_ordinaires(self):
+        self._exiger_la_carte()
+        self._vendre(self.plan_normal)
+        self.assertEqual(MemberSubscription.objects.filter(member=self.member).count(), 1)
 
     def test_une_formule_ordinaire_se_vend_comme_avant(self):
         self._vendre(self.plan_normal)
@@ -537,6 +570,39 @@ class EcransEtDroitsTests(Base):
         self.client.post(reverse("etudiants:reglages"), {"action": "basculer_universite", "universite_id": self.upc.pk})
         self.upc.refresh_from_db()
         self.assertFalse(self.upc.est_active)
+
+    def test_le_reglage_carte_obligatoire(self):
+        self.connecter(self.owner)
+        self.client.post(reverse("etudiants:reglages"), {"action": "carte_obligatoire", "carte_obligatoire": "on"})
+        self.assertTrue(services.carte_obligatoire(self.gym))
+        member = self.membre()
+        reponse = self.client.post(reverse("etudiants:rattacher", args=[member.pk]),
+                                   {"universite": self.upc.pk, "modifier_carte": "1"}, follow=True)
+        self.assertFalse(ProfilEtudiant.objects.filter(member=member).exists())
+        self.assertContains(reponse, "exige le matricule")
+        self.client.post(reverse("etudiants:reglages"), {"action": "carte_obligatoire"})
+        self.assertFalse(services.carte_obligatoire(self.gym))
+
+    def test_le_reglage_est_reserve_au_gerant_et_au_proprietaire(self):
+        self.connecter(self.employe("reception"))
+        reponse = self.client.post(reverse("etudiants:reglages"), {"action": "carte_obligatoire", "carte_obligatoire": "on"})
+        self.assertEqual(reponse.status_code, 403)
+        self.assertFalse(services.carte_obligatoire(self.gym))
+
+    def test_le_tableau_de_bord_montre_la_formule_etudiant(self):
+        self.connecter(self.owner)
+        member = self.membre()
+        services.rattacher(member=member, universite=self.unikin)
+        self.abonnement(member, self.plan_etudiant, self.today, self.today + timedelta(days=30))
+        reponse = self.client.get(reverse("core:gym_dashboard", args=[self.gym.id]))
+        self.assertContains(reponse, "Formule etudiant")
+        self.assertEqual(reponse.context["etudiants"]["total"].actifs, 1)
+
+    def test_le_tableau_de_bord_reste_muet_sans_formule_etudiant(self):
+        FormuleEtudiant.objects.all().delete()
+        self.connecter(self.owner)
+        reponse = self.client.get(reverse("core:gym_dashboard", args=[self.gym.id]))
+        self.assertIsNone(reponse.context["etudiants"])
 
     def test_la_navigation_montre_les_liens(self):
         self.connecter(self.owner)

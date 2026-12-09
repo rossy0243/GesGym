@@ -46,6 +46,29 @@
         </div>
     </div>
 
+    <div class="col-12 order-last">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white"><strong>3. Matricule et carte d'etudiant</strong></div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="carte_obligatoire">
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" name="carte_obligatoire" id="carteObligatoire" {% if carte_obligatoire %}checked{% endif %}>
+                        <label class="form-check-label fw-semibold" for="carteObligatoire">Rendre obligatoires le matricule et la date de validite de la carte</label>
+                    </div>
+                    <ul class="small text-muted">
+                        <li><strong>Case decochee (par defaut)</strong> : les deux champs sont facultatifs. Une carte expiree s'affiche en rouge, sans rien bloquer.</li>
+                        <li><strong>Case cochee</strong> : une formule etudiant ne se vend que si l'etudiant a un matricule et une carte encore valide le jour de la vente (deja connus ou saisis a la vente). Une carte expiree bloque donc la vente jusqu'a ce qu'on saisisse la date de la nouvelle carte. Le rattachement depuis l'ecran Etudiants demande aussi les deux champs.</li>
+                        <li>L'entree dans la salle n'est jamais bloquee par ce reglage : seul l'abonnement decide de l'acces.</li>
+                        <li>Les etudiants deja enregistres sans matricule ne sont pas touches : on leur demandera le matricule a leur prochain abonnement.</li>
+                    </ul>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <div class="col-lg-7">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-header bg-white"><strong>2. Les universites</strong></div>

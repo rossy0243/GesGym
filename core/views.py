@@ -2714,6 +2714,15 @@ def gym_dashboard(request, gym_id):
     # chiffre existait deja sous un autre nom.
     context["coach_member_ratio"] = coaching_kpis.get("average_members_per_coach", 0)
 
+    # Formule etudiant : les memes chiffres que le rapport par universite,
+    # sur la periode du tableau de bord. Rien ne s'affiche tant qu'aucune
+    # formule n'est marquee etudiant.
+    from etudiants.statistiques import resume_tableau_de_bord
+
+    context["etudiants"] = resume_tableau_de_bord(
+        gym, period_data["start_date"], period_data["end_date"], aujourdhui=today
+    )
+
     return render(request, "core/dashboard_members.html", context)
 
 @login_required

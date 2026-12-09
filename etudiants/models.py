@@ -250,3 +250,41 @@ class ProfilEtudiant(models.Model):
 
     def __str__(self):
         return f"{self.member} - {self.universite}"
+
+
+class ReglageEtudiant(models.Model):
+    """
+    Les choix de la salle pour la formule etudiant.
+
+    Une ligne par salle, creee au premier enregistrement. Sans ligne, la salle
+    garde le comportement par defaut : matricule et validite facultatifs.
+    """
+
+    gym = models.OneToOneField(
+        Gym,
+        on_delete=models.CASCADE,
+        related_name="reglage_etudiant",
+    )
+    carte_obligatoire = models.BooleanField(
+        default=False,
+        verbose_name="Matricule et validite de la carte obligatoires",
+        help_text=(
+            "Coche : une formule etudiant ne se vend pas sans matricule ni carte "
+            "valide le jour de la vente. Decoche : ces deux informations sont facultatives."
+        ),
+    )
+    modifie_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Reglage formule etudiant"
+        verbose_name_plural = "Reglages formule etudiant"
+
+    def __str__(self):
+        return f"Reglage etudiant - {self.gym}"

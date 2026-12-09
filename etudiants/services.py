@@ -9,7 +9,37 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
-from .models import FormuleEtudiant, ProfilEtudiant, Universite
+from .models import FormuleEtudiant, ProfilEtudiant, ReglageEtudiant, Universite
+
+
+def carte_obligatoire(gym):
+    """Vrai si la salle exige le matricule et une carte valide."""
+    return ReglageEtudiant.objects.filter(gym=gym, carte_obligatoire=True).exists()
+
+
+def verifier_carte_obligatoire(*, gym, matricule, carte_valide_jusquau, a_la_date=None):
+    """
+    Applique le reglage « matricule et validite obligatoires ».
+
+    ``a_la_date`` : a la vente, la carte doit etre valide ce jour-la. Ailleurs
+    (mise a jour d'une fiche), il suffit que les deux champs soient remplis.
+    """
+    if not carte_obligatoire(gym):
+        return
+    manquants = []
+    if not (matricule or "").strip():
+        manquants.append("le matricule")
+    if not carte_valide_jusquau:
+        manquants.append("la date de validite de la carte")
+    if manquants:
+        raise ValidationError(
+            "La salle exige " + " et ".join(manquants) + " pour les etudiants."
+        )
+    if a_la_date and carte_valide_jusquau < a_la_date:
+        raise ValidationError(
+            f"La carte d'etudiant a expire le {carte_valide_jusquau:%d/%m/%Y}. "
+            "Saisissez la date de validite de la nouvelle carte."
+        )
 
 
 def est_formule_etudiant(plan):
@@ -151,9 +181,19 @@ def preparer_vente(*, gym, member, plan, post):
     universite = universite_pour_vente(
         gym=gym, member=member, plan=plan, universite_id=post.get("universite")
     )
+    champs = champs_carte(post)
+    profil = profil_de(member)
+    verifier_carte_obligatoire(
+        gym=gym,
+        matricule=champs.get("matricule", profil.matricule if profil else ""),
+        carte_valide_jusquau=champs.get(
+            "carte_valide_jusquau", profil.carte_valide_jusquau if profil else None
+        ),
+        a_la_date=timezone.localdate(),
+    )
     return {
         "universite": universite,
-        "champs": champs_carte(post),
+        "champs": champs,
         "carte_verifiee": post.get("carte_etudiant_vue") == "on",
     }
 

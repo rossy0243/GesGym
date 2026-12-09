@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import FormuleEtudiant, ProfilEtudiant, Universite
+from .models import FormuleEtudiant, ProfilEtudiant, ReglageEtudiant, Universite
 
 
 @admin.register(Universite)
@@ -22,3 +22,8 @@ class ProfilEtudiantAdmin(admin.ModelAdmin):
     list_filter = ("gym", "universite")
     search_fields = ("member__first_name", "member__last_name", "member__phone")
     raw_id_fields = ("member",)
+
+
+@admin.register(ReglageEtudiant)
+class ReglageEtudiantAdmin(admin.ModelAdmin):
+    list_display = ("gym", "carte_obligatoire", "updated_at")
