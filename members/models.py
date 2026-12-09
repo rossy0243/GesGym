@@ -136,8 +136,22 @@ class Member(models.Model):
         complet = self.created_by.get_full_name()
         return complet or self.created_by.username
 
+    @property
+    def paused_subscription(self):
+        """Abonnement actuellement en pause, s'il y en a un."""
+        return (
+            self.subscriptions.filter(is_active=True, is_paused=True)
+            .order_by("-start_date")
+            .first()
+        )
+
     def _current_subscription_queryset(self):
         today = timezone.localdate()
+        # Pendant une pause, l'abonnement paye d'avance attend son tour : il
+        # ne doit ni ouvrir la porte ni etre pousse au lecteur. Il reprendra
+        # au lendemain de la fin recalculee.
+        if self.subscriptions.filter(is_active=True, is_paused=True).exists():
+            return self.subscriptions.none()
         return self.subscriptions.filter(
             is_active=True,
             is_paused=False,

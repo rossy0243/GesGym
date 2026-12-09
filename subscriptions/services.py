@@ -72,7 +72,11 @@ def bulk_resume_subscriptions(gym, subscription_ids, today=None):
             .select_for_update(of=("self",))
         )
         for subscription in subscriptions:
-            new_end_date = subscription.end_date + timedelta(days=subscription.paused_days(today))
+            jours = subscription.paused_days(today)
+            # Un abonnement paye d'avance attendait la fin de celui-ci : il se
+            # recolle au lendemain de la nouvelle fin au lieu de la chevaucher.
+            subscription.decaler_les_suivants(jours)
+            new_end_date = subscription.end_date + timedelta(days=jours)
             # update() plutot que save() : une ligne historique incoherente ne doit pas
             # bloquer la reprise de toute la selection.
             MemberSubscription.objects.filter(pk=subscription.pk).update(

@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from django.conf import settings
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 from members.models import Member
 from organizations.models import Gym
@@ -336,11 +336,45 @@ class MemberSubscription(models.Model):
             return 0
 
         paused_duration = self.paused_days(today)
-        self.end_date += timedelta(days=paused_duration)
-        self.is_paused = False
-        self.paused_at = None
-        self.save()
+        with transaction.atomic():
+            # Les abonnements payes d'avance glissent d'abord : sinon la fin
+            # prolongee les chevaucherait et l'enregistrement serait refuse.
+            self.decaler_les_suivants(paused_duration)
+            self.end_date += timedelta(days=paused_duration)
+            self.is_paused = False
+            self.paused_at = None
+            self.save()
         return paused_duration
+
+    def abonnements_suivants(self):
+        """Abonnements du membre payes d'avance, qui commencent apres celui-ci."""
+        return MemberSubscription.objects.filter(
+            gym_id=self.gym_id,
+            member_id=self.member_id,
+            is_active=True,
+            start_date__gt=self.end_date,
+        ).exclude(pk=self.pk)
+
+    def decaler_les_suivants(self, jours):
+        """
+        Repousse de ``jours`` les abonnements payes d'avance qui suivent celui-ci.
+
+        Pendant la pause, l'abonnement suivant reste en attente : il ne doit
+        pas commencer tant que celui-ci n'est pas termine. A la reprise, il se
+        recolle au lendemain de la nouvelle fin, avec sa duree intacte. A
+        appeler avant de prolonger ``end_date``. Renvoie le nombre decale.
+        """
+        if jours <= 0:
+            return 0
+        decalage = timedelta(days=jours)
+        suivants = list(self.abonnements_suivants().values_list("pk", "start_date", "end_date"))
+        # update() ligne a ligne : les suivants glissent ensemble, et la
+        # validation de chevauchement ne doit pas juger un etat intermediaire.
+        for pk, debut, fin in suivants:
+            MemberSubscription.objects.filter(pk=pk).update(
+                start_date=debut + decalage, end_date=fin + decalage
+            )
+        return len(suivants)
     
     def __str__(self):
         return f"{self.member} - {self.plan}"

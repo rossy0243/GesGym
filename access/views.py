@@ -53,7 +53,7 @@ def _subscription_refusal_reason(member):
     subscriptions = member.subscriptions.filter(gym=member.gym, is_active=True)
 
     paused = (
-        subscriptions.filter(is_paused=True, start_date__lte=today, end_date__gte=today)
+        subscriptions.filter(is_paused=True, start_date__lte=today)
         .order_by("-end_date")
         .first()
     )
@@ -89,7 +89,12 @@ def _member_has_valid_access(member, require_valid_qr=False):
     if require_valid_qr and member.qr_code_is_expired:
         return False, EXPIRED_QR_REASON
 
-    has_valid_subscription = member.subscriptions.filter(
+    # Un abonnement en pause met aussi en attente celui paye d'avance qui le
+    # suit : sans cela, le membre entrerait pendant sa pause.
+    en_pause = member.subscriptions.filter(
+        gym=member.gym, is_active=True, is_paused=True
+    ).exists()
+    has_valid_subscription = not en_pause and member.subscriptions.filter(
         gym=member.gym,
         is_active=True,
         is_paused=False,
