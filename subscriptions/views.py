@@ -27,7 +27,7 @@ from smartclub.decorators import module_required
 from subscriptions import avantages
 from products.models import Product
 from members.models import Member
-from . import corrections
+from . import annulations, corrections
 from .forms import MemberSubscriptionForm, SubscriptionOfferForm, SubscriptionPlanForm
 from .models import BenefitMovement, MemberSubscription, SubscriptionCorrection, SubscriptionOffer, SubscriptionPlan
 from .services import (
@@ -598,6 +598,73 @@ def correct_subscription_plan(request, subscription_id):
             f" Il reste {trace.reste_a_encaisser:.0f} CDF a encaisser : "
             "enregistrez le paiement quand le membre l'aura verse."
         )
+
+    if _wants_json(request):
+        return JsonResponse({"success": True, "message": reussite})
+
+    messages.success(request, reussite)
+    return redirect(request.META.get("HTTP_REFERER", "members:member_list"))
+
+
+@login_required
+@module_required("SUBSCRIPTIONS")
+@require_POST
+def cancel_subscription(request, subscription_id):
+    """
+    Annule l'abonnement d'un membre, avec ou sans remboursement.
+
+    Reserve au proprietaire, comme les corrections : rendre de l'argent est un
+    geste qui touche la caisse. La vente d'origine reste dans sa journee ; le
+    remboursement est une sortie datee d'aujourd'hui.
+    """
+    _require_gym_role(request, SETTINGS_ORGANIZATION_ROLES)
+
+    abonnement = get_object_or_404(
+        MemberSubscription, id=subscription_id, gym=request.gym
+    )
+
+    try:
+        resultat = annulations.annuler(
+            abonnement,
+            request.POST.get("reason"),
+            request.user,
+            montant_rembourse=request.POST.get("refund_amount"),
+            methode=(request.POST.get("refund_method") or "").strip() or None,
+        )
+    except ValidationError as exc:
+        message = exc.messages[0]
+        if _wants_json(request):
+            return JsonResponse({"success": False, "error": message}, status=400)
+        messages.error(request, message)
+        return redirect(request.META.get("HTTP_REFERER", "members:member_list"))
+
+    remboursement = resultat.remboursement
+    log_sensitive_action(
+        request,
+        "subscription.cancelled",
+        "MemberSubscription",
+        f"{abonnement.member.first_name} {abonnement.member.last_name}",
+        metadata={
+            "subscription_id": abonnement.id,
+            "formule": abonnement.plan.name if abonnement.plan else "",
+            "rembourse_cdf": str(resultat.montant_rembourse),
+            "methode": remboursement.method if remboursement else "",
+            "caisse": str(remboursement.cash_register) if remboursement else "",
+            "motif": abonnement.cancellation_reason,
+        },
+    )
+
+    reussite = "Abonnement annule : le membre n'a plus acces a la salle."
+    if remboursement is not None:
+        reussite += (
+            f" {remboursement.amount_cdf:.0f} CDF rembourses "
+            f"({remboursement.get_method_display()}), enregistres dans la caisse "
+            f"{remboursement.cash_register}."
+        )
+    else:
+        reussite += " Aucun remboursement."
+    if resultat.kit_conserve:
+        reussite += " Des articles du kit avaient deja ete remis : le kit reste au solde du membre."
 
     if _wants_json(request):
         return JsonResponse({"success": True, "message": reussite})

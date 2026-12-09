@@ -103,6 +103,22 @@ def _chart_number(value):
     return float(value)
 
 
+def _revenu_net(gym, **filtres):
+    """
+    Le chiffre d'affaires d'une fenetre : recettes moins contre-recettes.
+
+    Un remboursement d'abonnement ou une correction de vente se deduit le jour
+    ou il est fait. La vente d'origine reste comptee dans sa journee : on ne
+    reecrit pas une journee deja close.
+    """
+    paiements = Payment.objects.filter(gym=gym, **filtres)
+    recettes = paiements.recettes().aggregate(total=Sum("amount_cdf"))["total"] or 0
+    deductions = (
+        paiements.contre_recettes().aggregate(total=Sum("amount_cdf"))["total"] or 0
+    )
+    return recettes - deductions
+
+
 def _build_revenue_rows(payments_qs, period_data):
     period_key = period_data["key"]
     rows = []
@@ -451,7 +467,11 @@ def _tableau_de_caisse(gym, today):
         # Encaisse : ce que la salle a gagne. Les retours et les apports sont
         # comptes a part - les melanger ici ferait passer de l'argent rendu
         # pour une recette.
-        entrees = _somme(session.id, "in", hors=hors_recette)
+        # Un remboursement rend une recette : il se deduit de ce qui a ete
+        # gagne, sans passer pour une depense.
+        entrees = _somme(session.id, "in", hors=hors_recette) - _somme(
+            session.id, "out", categories=Payment.CATEGORIES_CONTRE_RECETTE
+        )
         retours = _somme(session.id, "in", categories={"expense_refund"})
         apports = _somme(session.id, "in", categories={"cash_injection"})
         # Depense reellement : une sortie de 50 000 dont 20 000 sont revenus a
@@ -813,9 +833,19 @@ def _bilan_de_periode(gym, period_data):
         return _total(sorties), rendus
 
     recettes = paiements.recettes().filter(created_at__date__range=(debut, fin))
-    encaissements = _total(recettes)
+    # Un remboursement ou une correction de vente se deduit le jour ou il est
+    # fait : la vente d'origine reste dans sa journee, intacte.
+    encaissements_bruts = _total(recettes)
+    remboursements = _total(
+        paiements.contre_recettes().filter(created_at__date__range=(debut, fin))
+    )
+    encaissements = encaissements_bruts - remboursements
     encaissements_precedents = _total(
         paiements.recettes().filter(created_at__date__range=(avant_debut, avant_fin))
+    ) - _total(
+        paiements.contre_recettes().filter(
+            created_at__date__range=(avant_debut, avant_fin)
+        )
     )
 
     sorties = paiements.sorties().filter(created_at__date__range=(debut, fin))
@@ -851,6 +881,8 @@ def _bilan_de_periode(gym, period_data):
     # tableau des operations, juste en dessous, les detaille ligne a ligne.
     return {
         "encaissements": encaissements,
+        "encaissements_bruts": encaissements_bruts,
+        "remboursements": remboursements,
         "encaissements_precedents": encaissements_precedents,
         "tendance": _build_trend(encaissements, encaissements_precedents),
         "decaissements": decaissements,
@@ -2366,19 +2398,20 @@ def gym_dashboard(request, gym_id):
     sales_values = []
     if user_role in DASHBOARD_SALES_ROLES:
         successful_incoming_payments = Payment.objects.filter(gym=gym).recettes()
-        daily_revenue = successful_incoming_payments.filter(
-            created_at__date=today
-        ).aggregate(total=Sum("amount_cdf"))["total"] or 0
-        monthly_revenue = successful_incoming_payments.filter(
+        daily_revenue = _revenu_net(gym, created_at__date=today)
+        monthly_revenue = _revenu_net(
+            gym,
             created_at__year=current_year,
             created_at__month=current_month,
-        ).aggregate(total=Sum("amount_cdf"))["total"] or 0
-        period_revenue = successful_incoming_payments.filter(
-            created_at__date__range=(period_data["start_date"], period_data["end_date"])
-        ).aggregate(total=Sum("amount_cdf"))["total"] or 0
-        previous_period_revenue = successful_incoming_payments.filter(
-            created_at__date__range=(period_data["previous_start"], period_data["previous_end"])
-        ).aggregate(total=Sum("amount_cdf"))["total"] or 0
+        )
+        period_revenue = _revenu_net(
+            gym,
+            created_at__date__range=(period_data["start_date"], period_data["end_date"]),
+        )
+        previous_period_revenue = _revenu_net(
+            gym,
+            created_at__date__range=(period_data["previous_start"], period_data["previous_end"]),
+        )
         revenue_rows = _build_revenue_rows(
             successful_incoming_payments.filter(
                 created_at__date__range=(period_data["start_date"], period_data["end_date"])
@@ -2915,7 +2948,10 @@ def reports_dashboard(request):
     )
     incoming_period = payments_period.recettes()
 
-    daily_revenue = incoming_period.aggregate(total=Sum("amount_cdf"))["total"] or 0
+    daily_revenue = _revenu_net(
+        gym,
+        created_at__date__range=(period_data["start_date"], period_data["end_date"]),
+    )
     daily_transactions = payments_period.count()
     daily_new_clients = Member.objects.filter(
         gym=gym,

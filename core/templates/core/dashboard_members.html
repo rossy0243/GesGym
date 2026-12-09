@@ -597,11 +597,17 @@
                     <div class="row g-3">
                         <div class="col-lg-3 col-6">
                             <div class="fs-12 text-muted aide"
-                                 title="Ce que la salle a gagné sur la période : abonnements, ventes, toutes méthodes. L'argent rendu après un décaissement et les apports n'y figurent pas.">Encaissements</div>
+                                 title="Ce que la salle a gagné sur la période : abonnements, ventes, toutes méthodes, moins les remboursements d'abonnement faits sur la période. L'argent rendu après un décaissement et les apports n'y figurent pas.">Encaissements</div>
                             <div class="chiffre-cle ton-normal">{{ bilan_periode.encaissements|montant }} CDF</div>
                             <div class="fs-11 text-muted mt-1">
                                 {{ bilan_periode.tendance.display }} - période précédente {{ bilan_periode.encaissements_precedents|montant }} CDF
                             </div>
+                            {% if bilan_periode.remboursements %}
+                            <div class="fs-11 text-muted aide"
+                                 title="Remboursements d'abonnement et corrections de vente faits sur la période. Ils sont déduits le jour où ils ont lieu ; la vente d'origine reste comptée dans sa journée.">
+                                {{ bilan_periode.encaissements_bruts|montant }} encaissés, dont {{ bilan_periode.remboursements|montant }} remboursés
+                            </div>
+                            {% endif %}
                         </div>
                         <div class="col-lg-3 col-6">
                             <div class="fs-12 text-muted aide"

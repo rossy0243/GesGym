@@ -1143,6 +1143,65 @@ body.members-screen .modal.show .modal-dialog {
         </div>
     </div>
 </div>
+
+<!-- MODAL D'ANNULATION D'ABONNEMENT -->
+<div class="modal fade" id="cancelSubscriptionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title d-flex align-items-center gap-2">
+                    <span class="material-icons text-danger" style="font-size:22px;">block</span>
+                    Annuler l'abonnement
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted small mb-3">
+                    Le membre perd l'accès immédiatement. La vente d'origine reste dans sa
+                    journée : le remboursement est enregistré aujourd'hui, comme une sortie
+                    de votre caisse ouverte, et vient en déduction des encaissements du jour.
+                </p>
+                <div class="alert alert-light border small">
+                    <div class="fw-semibold" id="cancelPlanName">-</div>
+                    <div class="text-muted">Période : <span id="cancelPeriod">-</span></div>
+                    <div class="text-muted">Encaissé pour cet abonnement : <strong><span id="cancelPaid">0</span> CDF</strong></div>
+                    <div class="text-muted"><span id="cancelDaysLeft">-</span> - prorata proposé : <strong><span id="cancelProposed">0</span> CDF</strong></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Montant remboursé (CDF)</label>
+                    <input type="number" class="form-control" id="cancelAmount" min="0" step="1">
+                    <div class="form-text">
+                        Mettez 0 pour annuler sans rembourser. Jamais plus que ce qui a été encaissé.
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Rendu par</label>
+                    <select class="form-select" id="cancelMethod">
+                        <option value="cash">Espèces (sort du tiroir)</option>
+                        <option value="mobile_money">Mobile Money</option>
+                        <option value="bank_transfer">Virement bancaire</option>
+                        <option value="card">Carte bancaire</option>
+                        <option value="check">Chèque</option>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label fw-semibold">Motif</label>
+                    <input type="text" class="form-control" id="cancelReason"
+                           maxlength="255" placeholder="Ex : déménagement, raison médicale">
+                    <div class="form-text">Obligatoire.</div>
+                </div>
+                <div class="alert alert-danger d-none" id="cancelError"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Fermer</button>
+                <button type="button" class="btn btn-danger" id="cancelSubmit"
+                        onclick="submitSubscriptionCancel()">
+                    <span class="material-icons me-2" style="font-size:18px;">block</span>Annuler l'abonnement
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
 
 {% block extra_js %}
@@ -1561,14 +1620,17 @@ body.members-screen .modal.show .modal-dialog {
     // d'ou on peut encore l'atteindre - et donc le corriger.
     const CORRECTION_URL_MODELE = "{% url 'subscriptions:correct_subscription' 0 %}";
     const CORRECTION_FORMULE_URL_MODELE = "{% url 'subscriptions:correct_subscription_plan' 0 %}";
+    const ANNULATION_URL_MODELE = "{% url 'subscriptions:cancel_subscription' 0 %}";
     let correctionCible = null;
     let planCible = null;
+    let annulationCible = null;
 
     const ETAT_BADGE = {
         "En cours": "bg-success",
         "A venir": "bg-info text-dark",
         "Termine": "bg-secondary",
-        "Inactif": "bg-light text-muted border"
+        "Inactif": "bg-light text-muted border",
+        "Annule": "bg-danger"
     };
 
     function renderSubscriptionHistory(data) {
@@ -1611,9 +1673,26 @@ body.members-screen .modal.show .modal-dialog {
                   + '<span class="material-icons me-1" style="font-size:15px;vertical-align:-3px;">sync_alt</span>'
                   + 'Corriger la formule</button>'
                 : '';
-            const bouton = boutonPeriode || boutonFormule
+            const boutonAnnuler = abo.can_cancel
+                ? '<button type="button" class="btn btn-sm btn-outline-danger"'
+                  + ' onclick="openSubscriptionCancel(' + abo.id + ')">'
+                  + '<span class="material-icons me-1" style="font-size:15px;vertical-align:-3px;">block</span>'
+                  + 'Annuler l\'abonnement</button>'
+                : '';
+            const bouton = boutonPeriode || boutonFormule || boutonAnnuler
                 ? '<div class="d-flex flex-column gap-1 align-items-end">'
-                  + boutonPeriode + boutonFormule + '</div>'
+                  + boutonPeriode + boutonFormule + boutonAnnuler + '</div>'
+                : '';
+
+            // Une annulation faite se lit dans l'historique, comme une correction.
+            const annulation = abo.cancellation && abo.cancellation.at
+                ? '<div class="text-danger small fst-italic">'
+                  + '<span class="material-icons" style="font-size:14px;vertical-align:-2px;">block</span> '
+                  + 'Annulé le ' + escapeHtml(abo.cancellation.at)
+                  + (abo.cancellation.by ? ' par ' + escapeHtml(abo.cancellation.by) : '')
+                  + ' - remboursé : ' + escapeHtml(abo.cancellation.refunded_cdf) + ' CDF'
+                  + ' - ' + escapeHtml(abo.cancellation.reason)
+                  + '</div>'
                 : '';
 
             return '<div class="timeline-item border-start ps-3 pb-3">'
@@ -1624,6 +1703,7 @@ body.members-screen .modal.show .modal-dialog {
                  + '<div class="text-muted small">Du ' + escapeHtml(abo.start_date)
                  + ' au ' + escapeHtml(abo.end_date) + '</div>'
                  + traces
+                 + annulation
                  + '</div>'
                  + bouton
                  + '</div></div>';
@@ -1648,6 +1728,71 @@ body.members-screen .modal.show .modal-dialog {
         const fiche = bootstrap.Modal.getInstance(document.getElementById("viewMemberModal"));
         if (fiche) { fiche.hide(); }
         new bootstrap.Modal(document.getElementById("correctSubscriptionModal")).show();
+    }
+
+    function openSubscriptionCancel(subscriptionId) {
+        const lignes = (currentMemberData && currentMemberData.subscriptions) || [];
+        annulationCible = lignes.find(function (a) { return a.id === subscriptionId; });
+        if (!annulationCible || !annulationCible.cancellation) { return; }
+
+        const infos = annulationCible.cancellation;
+        document.getElementById("cancelPlanName").innerText = annulationCible.plan;
+        document.getElementById("cancelPeriod").innerText =
+            "du " + annulationCible.start_date + " au " + annulationCible.end_date;
+        document.getElementById("cancelPaid").innerText = infos.paid_cdf;
+        document.getElementById("cancelDaysLeft").innerText =
+            infos.days_left + " jour(s) non utilisé(s) sur " + infos.days_total;
+        document.getElementById("cancelProposed").innerText = infos.proposed_cdf;
+        const montant = document.getElementById("cancelAmount");
+        montant.value = infos.proposed_cdf;
+        montant.max = infos.paid_cdf;
+        document.getElementById("cancelMethod").value = infos.sale_method || "cash";
+        document.getElementById("cancelReason").value = "";
+        const erreur = document.getElementById("cancelError");
+        erreur.classList.add("d-none");
+        erreur.innerText = "";
+
+        const fiche = bootstrap.Modal.getInstance(document.getElementById("viewMemberModal"));
+        if (fiche) { fiche.hide(); }
+        new bootstrap.Modal(document.getElementById("cancelSubscriptionModal")).show();
+    }
+
+    function submitSubscriptionCancel() {
+        if (!annulationCible) { return; }
+
+        const erreur = document.getElementById("cancelError");
+        const bouton = document.getElementById("cancelSubmit");
+        erreur.classList.add("d-none");
+        bouton.disabled = true;
+
+        const corps = new FormData();
+        corps.append("refund_amount", document.getElementById("cancelAmount").value);
+        corps.append("refund_method", document.getElementById("cancelMethod").value);
+        corps.append("reason", document.getElementById("cancelReason").value);
+
+        fetch(ANNULATION_URL_MODELE.replace("/0/", "/" + annulationCible.id + "/"), {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value,
+                "X-Requested-With": "XMLHttpRequest"
+            },
+            body: corps
+        })
+            .then(function (r) { return r.json(); })
+            .then(function (donnees) {
+                if (donnees.success) {
+                    window.location.reload();
+                    return;
+                }
+                erreur.innerText = donnees.error || "L'annulation a été refusée.";
+                erreur.classList.remove("d-none");
+                bouton.disabled = false;
+            })
+            .catch(function () {
+                erreur.innerText = "L'annulation n'a pas pu être envoyée.";
+                erreur.classList.remove("d-none");
+                bouton.disabled = false;
+            });
     }
 
     function openPlanCorrection(subscriptionId) {
