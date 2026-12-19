@@ -92,7 +92,7 @@ def _member_code(member):
 
 
 SUSPENDED_MEMBER_MESSAGE = (
-    "Votre compte est suspendu. Contactez la salle pour le reactiver."
+    "Votre compte est suspendu. Contactez la salle pour le réactiver."
 )
 
 
@@ -261,7 +261,7 @@ def _member_goal_access(goal):
 def _goal_direction_label(goal):
     if not goal:
         return ""
-    return "Encore a gagner" if goal.goal_type == MemberGoal.GOAL_GAIN_WEIGHT else "Encore a perdre"
+    return "Encore à gagner" if goal.goal_type == MemberGoal.GOAL_GAIN_WEIGHT else "Encore à perdre"
 
 
 def _json_error(message, status=400, errors=None):
@@ -892,12 +892,12 @@ def member_goal_create(request):
     )
 
     if member.active_goal:
-        messages.error(request, "Un objectif actif existe deja sur ce compte.")
+        messages.error(request, "Un objectif actif existe déjà sur ce compte.")
         return redirect(f"{reverse('members:member_portal')}?tab=goal")
 
     form = MemberGoalForm(request.POST)
     if not form.is_valid():
-        messages.error(request, "L'objectif n'a pas pu etre enregistre. Verifiez les champs saisis.")
+        messages.error(request, "L'objectif n'a pas pu être enregistré. Vérifiez les champs saisis.")
         return redirect(f"{reverse('members:member_portal')}?tab=goal")
 
     goal = form.save(commit=False)
@@ -907,7 +907,7 @@ def member_goal_create(request):
     goal.save()
 
     starter_label = "vous" if goal.measurement_starter == MemberGoal.STARTER_MEMBER else "votre coach"
-    messages.success(request, f"Objectif cree. La premiere pesee doit maintenant etre enregistree par {starter_label}.")
+    messages.success(request, f"Objectif créé. La première pesée doit maintenant être enregistrée par {starter_label}.")
     return redirect(f"{reverse('members:member_portal')}?tab=goal")
 
 
@@ -935,12 +935,12 @@ def member_goal_measurement_create(request):
     )
     goal_access = _member_goal_access(goal)
     if not goal_access["can_member_record"]:
-        messages.error(request, "La premiere pesee doit etre enregistree par le coach.")
+        messages.error(request, "La première pesée doit être enregistrée par le coach.")
         return redirect(f"{reverse('members:member_portal')}?tab=goal")
 
     form = MemberWeightMeasurementForm(request.POST)
     if not form.is_valid():
-        messages.error(request, "La pesee n'a pas pu etre enregistree. Verifiez les champs saisis.")
+        messages.error(request, "La pesée n'a pas pu être enregistrée. Vérifiez les champs saisis.")
         return redirect(f"{reverse('members:member_portal')}?tab=goal")
 
     measurement = form.save(commit=False)
@@ -952,7 +952,7 @@ def member_goal_measurement_create(request):
     measurement.save()
     goal.refresh_status_from_progress()
 
-    messages.success(request, "Pesee enregistree dans votre suivi.")
+    messages.success(request, "Pesée enregistrée dans votre suivi.")
     return redirect(f"{reverse('members:member_portal')}?tab=goal")
 
 
@@ -979,7 +979,7 @@ def member_submit_coaching_feedback(request):
     form = CoachingFeedbackForm(request.POST, prefix=form_prefix)
 
     if not form.is_valid():
-        messages.error(request, "Votre avis n'a pas pu etre enregistre. Verifiez les notes renseignees.")
+        messages.error(request, "Votre avis n'a pas pu être enregistré. Vérifiez les notes renseignées.")
         return redirect(f"{reverse('members:member_portal')}?tab=home")
 
     subscription = member.active_subscription
@@ -1012,7 +1012,7 @@ def member_submit_coaching_feedback(request):
         messages.error(request, exc.messages[0] if getattr(exc, "messages", None) else str(exc))
         return redirect(f"{reverse('members:member_portal')}?tab=home")
 
-    messages.success(request, "Merci, votre avis coaching a bien ete enregistre.")
+    messages.success(request, "Merci, votre avis coaching a bien été enregistré.")
     return redirect(f"{reverse('members:member_portal')}?tab=home")
 
 
@@ -1027,7 +1027,7 @@ def member_change_password(request):
     if form.is_valid():
         user = form.save()
         update_session_auth_hash(request, user)
-        messages.success(request, "Votre mot de passe a ete mis a jour.")
+        messages.success(request, "Votre mot de passe a été mis à jour.")
     else:
         for field_errors in form.errors.values():
             for error in field_errors:
@@ -1065,7 +1065,7 @@ def member_subscription_request(request):
         status=SubscriptionRequest.STATUS_PENDING,
     ).exclude(plan=plan).update(
         status=SubscriptionRequest.STATUS_CANCELLED,
-        notes="Remplacee par une nouvelle demande depuis l'espace membre.",
+        notes="Remplacée par une nouvelle demande depuis l'espace membre.",
     )
 
     request_obj, created = SubscriptionRequest.objects.get_or_create(
@@ -1085,7 +1085,7 @@ def member_subscription_request(request):
 
     messages.success(
         request,
-        "Demande de souscription enregistree. Le paiement sera finalise quand le module de paiement sera branche.",
+        "Demande de souscription enregistrée. Le paiement sera finalisé quand le module de paiement sera branché.",
     )
     return redirect(f"{reverse('members:member_portal')}?tab=plans")
 
@@ -1122,7 +1122,7 @@ def member_choose_coach(request):
         existing_coach.members.remove(member)
     coach.members.add(member)
 
-    messages.success(request, f"{coach.name} est maintenant votre coach referent.")
+    messages.success(request, f"{coach.name} est maintenant votre coach référent.")
     return redirect(f"{reverse('members:member_portal')}?tab=home")
 
 
@@ -1250,7 +1250,7 @@ def _member_app_brand(request):
         return {
             "name": "SmartClub Membre",
             "short_name": "SmartClub",
-            "description": "Carte membre, abonnement et acces SmartClub.",
+            "description": "Carte membre, abonnement et accès SmartClub.",
             "icon_192_url": static("icons/1.png"),
             "icon_512_url": static("icons/1.png"),
         }
@@ -1261,7 +1261,7 @@ def _member_app_brand(request):
     return {
         "name": name,
         "short_name": organization.name[:12] or "SmartClub",
-        "description": f"Carte membre, abonnement et acces {organization.name}.",
+        "description": f"Carte membre, abonnement et accès {organization.name}.",
         "icon_192_url": icon_192_url,
         "icon_512_url": icon_512_url,
     }
@@ -1275,7 +1275,7 @@ def member_app_icon(request, size):
 
     size = int(size)
     if size not in {192, 512}:
-        raise Http404("Taille d'icone indisponible.")
+        raise Http404("Taille d'icône indisponible.")
 
     from members.card_images import render_organization_pwa_icon_png
 
@@ -1289,7 +1289,7 @@ def member_app_icon(request, size):
 def member_app_organization_icon(request, organization_id, size):
     size = int(size)
     if size not in {192, 512}:
-        raise Http404("Taille d'icone indisponible.")
+        raise Http404("Taille d'icône indisponible.")
 
     organization = get_object_or_404(Organization, id=organization_id, is_active=True)
     from members.card_images import render_organization_pwa_icon_png
@@ -1447,7 +1447,7 @@ def member_api_password(request):
 
     form = PasswordChangeForm(user=request.user, data=data)
     if not form.is_valid():
-        return _json_error("Mot de passe non modifie.", status=400, errors=_form_errors(form))
+        return _json_error("Mot de passe non modifié.", status=400, errors=_form_errors(form))
 
     user = form.save()
     if user.force_password_change:
@@ -1504,7 +1504,7 @@ def member_api_subscription_request(request):
         status=SubscriptionRequest.STATUS_PENDING,
     ).exclude(plan=plan).update(
         status=SubscriptionRequest.STATUS_CANCELLED,
-        notes="Remplacee par une nouvelle demande depuis l'application membre.",
+        notes="Remplacée par une nouvelle demande depuis l'application membre.",
     )
     request_obj, created = SubscriptionRequest.objects.get_or_create(
         gym=member.gym,
@@ -1533,7 +1533,7 @@ def member_api_goal_create(request):
     if suspended:
         return suspended
     if member.active_goal:
-        return _json_error("Un objectif actif existe deja sur ce compte.", status=400)
+        return _json_error("Un objectif actif existe déjà sur ce compte.", status=400)
     try:
         data = _json_body(request)
     except ValueError as exc:
@@ -1541,7 +1541,7 @@ def member_api_goal_create(request):
 
     form = MemberGoalForm(data)
     if not form.is_valid():
-        return _json_error("L'objectif n'a pas pu etre enregistre.", status=400, errors=_form_errors(form))
+        return _json_error("L'objectif n'a pas pu être enregistré.", status=400, errors=_form_errors(form))
 
     goal = form.save(commit=False)
     goal.gym = member.gym
@@ -1568,7 +1568,7 @@ def member_api_goal_measurement_create(request):
     )
     goal_access = _member_goal_access(goal)
     if not goal_access["can_member_record"]:
-        return _json_error("La premiere pesee doit etre enregistree par le coach.", status=403)
+        return _json_error("La première pesée doit être enregistrée par le coach.", status=403)
     try:
         data = _json_body(request)
     except ValueError as exc:
@@ -1576,7 +1576,7 @@ def member_api_goal_measurement_create(request):
 
     form = MemberWeightMeasurementForm(data)
     if not form.is_valid():
-        return _json_error("La pesee n'a pas pu etre enregistree.", status=400, errors=_form_errors(form))
+        return _json_error("La pesée n'a pas pu être enregistrée.", status=400, errors=_form_errors(form))
 
     measurement = form.save(commit=False)
     measurement.gym = member.gym
@@ -1670,7 +1670,7 @@ def member_api_coaching_feedback(request):
     program_id = data.get("program_id")
     form = CoachingFeedbackForm(data)
     if not form.is_valid():
-        return _json_error("Votre avis n'a pas pu etre enregistre.", status=400, errors=_form_errors(form))
+        return _json_error("Votre avis n'a pas pu être enregistré.", status=400, errors=_form_errors(form))
 
     subscription = member.active_subscription
     if feedback_kind == "group_program":
@@ -2014,19 +2014,19 @@ def create_member(request):
             '<div class="d-flex align-items-center gap-3">'
             '<span class="material-icons text-white" style="font-size:32px;">check_circle</span>'
             "<div>"
-            '<strong style="font-size:1.1rem;">Membre cree avec succes !</strong><br>'
+            '<strong style="font-size:1.1rem;">Membre créé avec succès !</strong><br>'
             '<span class="opacity-90">'
             "{first_name} {last_name}<br>"
             "Identifiant : <strong>{username}</strong><br>"
             "Mot de passe temporaire : <strong>{password}</strong><br>"
-            "Changement obligatoire a la premiere connexion.<br>"
+            "Changement obligatoire à la première connexion.<br>"
             "Espace membre : <strong>{portal}</strong><br>"
-            "Email envoye : <strong>{email_sent}</strong>"
+            "Email envoyé : <strong>{email_sent}</strong>"
             "</span></div></div>",
             first_name=member.first_name,
             last_name=member.last_name,
             username=member.user.username if member.user else "-",
-            password=temporary_password or "Genere automatiquement",
+            password=temporary_password or "Généré automatiquement",
             portal=reverse("members:member_portal"),
             email_sent="oui" if email_sent else "non",
         ),
@@ -2205,7 +2205,7 @@ def _subscription_history(request, member):
 
         historique.append({
             "id": abonnement.id,
-            "plan": abonnement.plan.name if abonnement.plan else "Formule supprimee",
+            "plan": abonnement.plan.name if abonnement.plan else "Formule supprimée",
             "start_date": abonnement.start_date.strftime("%d/%m/%Y"),
             "end_date": abonnement.end_date.strftime("%d/%m/%Y"),
             "start_iso": abonnement.start_date.isoformat(),
@@ -2410,7 +2410,7 @@ def reset_member_password(request, member_id):
     )
 
     if not member.user:
-        messages.error(request, "Ce membre n'a pas encore de compte utilisateur associe.")
+        messages.error(request, "Ce membre n'a pas encore de compte utilisateur associé.")
         return rester_sur_la_page(request, "members:member_list")
 
     temporary_password = generate_temporary_password()
@@ -2437,9 +2437,9 @@ def reset_member_password(request, member_id):
         email_sent = False
 
     delivery = (
-        "Identifiants envoyes par e-mail au membre."
+        "Identifiants envoyés par e-mail au membre."
         if email_sent
-        else "L'envoi de l'e-mail a echoue : communiquez-les au membre."
+        else "L'envoi de l'e-mail a échoué : communiquez-les au membre."
     )
     log_sensitive_action(
         request,
@@ -2450,7 +2450,7 @@ def reset_member_password(request, member_id):
     )
     messages.success(
         request,
-        f"Mot de passe temporaire regenere pour {member.first_name} {member.last_name}. "
+        f"Mot de passe temporaire régénéré pour {member.first_name} {member.last_name}. "
         f"{delivery}",
     )
     return rester_sur_la_page(request, "members:member_list")
@@ -2489,7 +2489,7 @@ def delete_member(request, member_id):
         metadata=metadata,
         gym=gym,
     )
-    messages.success(request, "Membre supprime avec succes.")
+    messages.success(request, "Membre supprimé avec succès.")
 
     return rester_sur_la_page(request, "members:member_list")
 
@@ -2515,9 +2515,9 @@ def suspend_member(request, member_id):
         or member.latest_active_subscription
     )
     if active_sub is None:
-        detail = "Il n'avait aucun abonnement actif a mettre en pause."
+        detail = "Il n'avait aucun abonnement actif à mettre en pause."
     elif active_sub.is_paused:
-        detail = "Son abonnement etait deja en pause."
+        detail = "Son abonnement était déjà en pause."
     else:
         active_sub.is_paused = True
         active_sub.paused_at = timezone.now()
@@ -2526,7 +2526,7 @@ def suspend_member(request, member_id):
 
     # Le lecteur decide seul a la porte : on lui pousse l'etat une fois
     # l'abonnement mis a jour (pause, ou nouvelle echeance a la reprise),
-    # sinon il garderait l'ancienne periode jusqu'a la resynchronisation.
+    # sinon il garderait l'ancienne periode jusqu'à la resynchronisation.
     from access import enrollment
 
     enrollment.propager(member)
@@ -2540,7 +2540,7 @@ def suspend_member(request, member_id):
     )
     messages.warning(
         request,
-        f"{member.first_name} {member.last_name} a ete suspendu. {detail}",
+        f"{member.first_name} {member.last_name} a été suspendu. {detail}",
     )
     return rester_sur_la_page(request, "members:member_list")
 
@@ -2561,26 +2561,26 @@ def reactivate_member(request, member_id):
     # est plus recent.
     active_sub = member.paused_subscription or member.latest_active_subscription
     if active_sub is None:
-        detail = "Il n'a aucun abonnement a reprendre."
+        detail = "Il n'a aucun abonnement à reprendre."
     elif not active_sub.is_paused:
-        detail = "Son abonnement n'etait pas en pause."
+        detail = "Son abonnement n'était pas en pause."
     else:
         recovered_days = active_sub.resume_subscription()
         if recovered_days:
             detail = (
-                f"Son abonnement reprend, prolonge de {recovered_days} jour"
+                f"Son abonnement reprend, prolongé de {recovered_days} jour"
                 f"{'s' if recovered_days > 1 else ''} "
                 f"jusqu'au {active_sub.end_date:%d/%m/%Y}."
             )
         else:
             detail = (
-                "Son abonnement reprend. La pause a dure moins d'une journee, "
-                "l'echeance est inchangee."
+                "Son abonnement reprend. La pause a duré moins d'une journée, "
+                "l'échéance est inchangée."
             )
 
     # Le lecteur decide seul a la porte : on lui pousse l'etat une fois
     # l'abonnement mis a jour (pause, ou nouvelle echeance a la reprise),
-    # sinon il garderait l'ancienne periode jusqu'a la resynchronisation.
+    # sinon il garderait l'ancienne periode jusqu'à la resynchronisation.
     from access import enrollment
 
     enrollment.propager(member)
@@ -2594,7 +2594,7 @@ def reactivate_member(request, member_id):
     )
     messages.success(
         request,
-        f"{member.first_name} {member.last_name} a ete reactive. {detail}",
+        f"{member.first_name} {member.last_name} a été réactivé. {detail}",
     )
     return rester_sur_la_page(request, "members:member_list")
 
@@ -2629,7 +2629,7 @@ def member_guest_pass_create(request):
     else:
         messages.success(
             request,
-            f"Invitation creee pour {carnet.guest_name}. "
+            f"Invitation créée pour {carnet.guest_name}. "
             f"Transmettez-lui son QR code, valable jusqu'au "
             f"{timezone.localtime(carnet.expires_at).strftime('%d/%m/%Y')}.",
         )
@@ -2661,7 +2661,7 @@ def member_guest_pass_reassign(request, pass_id):
     except ValidationError as exc:
         messages.error(request, exc.messages[0])
     else:
-        messages.success(request, "Invitation reattribuee.")
+        messages.success(request, "Invitation réattribuée.")
 
     return redirect(f"{reverse('members:member_portal')}#invitations")
 

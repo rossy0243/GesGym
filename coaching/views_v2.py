@@ -138,7 +138,7 @@ def _build_coach_priority_queue(priority_members, overdue_follow_ups, sensitive_
                 "severity": 1 if feedback.wants_contact else 2,
                 "title": _member_full_name(feedback.member),
                 "badge": "A rappeler" if feedback.wants_contact else "Avis faible",
-                "summary": feedback.comment or "Feedback sensible a traiter rapidement.",
+                "summary": feedback.comment or "Feedback sensible à traiter rapidement.",
                 "meta": f"{feedback.overall_rating}/5",
                 "member_id": feedback.member_id,
             }
@@ -151,7 +151,7 @@ def _build_coach_priority_queue(priority_members, overdue_follow_ups, sensitive_
                 "severity": 3,
                 "title": _member_full_name(follow_up.member),
                 "badge": "Relance en retard",
-                "summary": follow_up.next_action or "Reprendre le contact prevu.",
+                "summary": follow_up.next_action or "Reprendre le contact prévu.",
                 "meta": follow_up.next_follow_up_at.strftime("%d/%m/%Y") if follow_up.next_follow_up_at else "",
                 "member_id": follow_up.member_id,
             }
@@ -164,7 +164,7 @@ def _build_coach_priority_queue(priority_members, overdue_follow_ups, sensitive_
                 "severity": 4 if not getattr(member, "latest_follow_up_at", None) else 5,
                 "title": _member_full_name(member),
                 "badge": "Premier contact" if not getattr(member, "latest_follow_up_at", None) else "Suivi ancien",
-                "summary": "Aucun suivi n'a encore ete enregistre." if not getattr(member, "latest_follow_up_at", None) else "Le dernier suivi commence a dater.",
+                "summary": "Aucun suivi n'a encore été enregistré." if not getattr(member, "latest_follow_up_at", None) else "Le dernier suivi commence à dater.",
                 "meta": member.phone or "",
                 "member_id": member.id,
             }
@@ -184,7 +184,7 @@ def _build_manager_priority_queue(sensitive_feedbacks, overdue_follow_ups, first
                 "severity": 1 if feedback.wants_contact else 2,
                 "title": _member_full_name(feedback.member),
                 "badge": "A escalader" if feedback.wants_contact else "Avis faible",
-                "summary": feedback.comment or "Feedback sensible recu.",
+                "summary": feedback.comment or "Feedback sensible reçu.",
                 "meta": f"{feedback.coach.name} • {feedback.overall_rating}/5",
             }
         )
@@ -196,7 +196,7 @@ def _build_manager_priority_queue(sensitive_feedbacks, overdue_follow_ups, first
                 "severity": 3,
                 "title": _member_full_name(follow_up.member),
                 "badge": "Relance en retard",
-                "summary": follow_up.next_action or "Relance depassee a reprendre.",
+                "summary": follow_up.next_action or "Relance dépassée à reprendre.",
                 "meta": f"{follow_up.coach.name} • {follow_up.next_follow_up_at.strftime('%d/%m/%Y') if follow_up.next_follow_up_at else ''}",
             }
         )
@@ -209,8 +209,8 @@ def _build_manager_priority_queue(sensitive_feedbacks, overdue_follow_ups, first
                 "severity": 4,
                 "title": _member_full_name(member),
                 "badge": "Premier contact",
-                "summary": "Toujours aucun premier suivi trace.",
-                "meta": coach.name if coach else "Coach non resolu",
+                "summary": "Toujours aucun premier suivi tracé.",
+                "meta": coach.name if coach else "Coach non résolu",
             }
         )
 
@@ -222,8 +222,8 @@ def _build_manager_priority_queue(sensitive_feedbacks, overdue_follow_ups, first
                 "severity": 5,
                 "title": _member_full_name(member),
                 "badge": "Suivi ancien",
-                "summary": "Le suivi commence a dater.",
-                "meta": coach.name if coach else "Coach non resolu",
+                "summary": "Le suivi commence à dater.",
+                "meta": coach.name if coach else "Coach non résolu",
             }
         )
 
@@ -406,7 +406,7 @@ def coach_create(request):
             coach = form.save(commit=False)
             coach.gym = gym
             coach.save()
-            messages.success(request, f'Coach "{coach.name}" cree avec succes.')
+            messages.success(request, f'Coach "{coach.name}" créé avec succès.')
             return redirect("coaching:detail", coach_id=coach.id)
     else:
         form = CoachForm(gym=gym)
@@ -428,7 +428,7 @@ def coach_update(request, coach_id):
         form = CoachForm(request.POST, instance=coach, gym=request.gym)
         if form.is_valid():
             form.save()
-            messages.success(request, f'Coach "{coach.name}" modifie avec succes.')
+            messages.success(request, f'Coach "{coach.name}" modifié avec succès.')
             return redirect("coaching:detail", coach_id=coach.id)
     else:
         form = CoachForm(instance=coach, gym=request.gym)
@@ -466,7 +466,7 @@ def coach_delete(request, coach_id):
             },
             gym=request.gym,
         )
-        messages.success(request, f'Coach "{coach.name}" desactive avec succes.')
+        messages.success(request, f'Coach "{coach.name}" désactivé avec succès.')
         return rester_sur_la_page(request, "coaching:list")
 
     return render(
@@ -503,7 +503,7 @@ def assign_member(request, coach_id):
                 )
                 messages.success(
                     request,
-                    f'Membre "{member.first_name} {member.last_name}" assigne a {coach.name}.',
+                    f'Membre "{member.first_name} {member.last_name}" assigné à {coach.name}.',
                 )
             except ValidationError as exc:
                 messages.error(request, _validation_message(exc))
@@ -536,7 +536,7 @@ def remove_member(request, coach_id, member_id):
                 },
                 gym=request.gym,
             )
-            messages.success(request, f'Membre "{member.first_name}" retire de {coach.name}.')
+            messages.success(request, f'Membre "{member.first_name}" retiré de {coach.name}.')
         except ValidationError as exc:
             messages.error(request, _validation_message(exc))
 
@@ -597,7 +597,7 @@ def group_program_create(request):
             program = form.save(commit=False)
             program.gym = request.gym
             program.save()
-            messages.success(request, f'Programme "{program.name}" cree avec succes.')
+            messages.success(request, f'Programme "{program.name}" créé avec succès.')
             return redirect("coaching:group_program_detail", program_id=program.id)
     else:
         form = GroupCoachingProgramForm(gym=request.gym)
@@ -605,7 +605,7 @@ def group_program_create(request):
     return render(
         request,
         "coaching/group_program_form.html",
-        {"gym": request.gym, "form": form, "title": "Creer un programme groupe"},
+        {"gym": request.gym, "form": form, "title": "Créer un programme groupe"},
     )
 
 
@@ -618,7 +618,7 @@ def group_program_update(request, program_id):
         form = GroupCoachingProgramForm(request.POST, instance=program, gym=request.gym)
         if form.is_valid():
             form.save()
-            messages.success(request, f'Programme "{program.name}" modifie avec succes.')
+            messages.success(request, f'Programme "{program.name}" modifié avec succès.')
             return redirect("coaching:group_program_detail", program_id=program.id)
     else:
         form = GroupCoachingProgramForm(instance=program, gym=request.gym)
@@ -649,7 +649,7 @@ def group_program_delete(request, program_id):
             },
             gym=request.gym,
         )
-        messages.success(request, f'Programme "{program.name}" desactive avec succes.')
+        messages.success(request, f'Programme "{program.name}" désactivé avec succès.')
         return rester_sur_la_page(request, "coaching:group_program_list")
 
     return render(
@@ -731,7 +731,7 @@ def coach_portal(request):
         "sensitive_feedbacks": sensitive_feedbacks,
         "sensitive_feedback_count": sensitive_feedbacks.count(),
         "coach_priority_queue": _build_coach_priority_queue(priority_members, coach_overdue_follow_ups[:5], sensitive_feedbacks),
-        "current_load_label": "Charge elevee" if members.count() >= 10 else "Charge moyenne" if members.count() >= 5 else "Disponible",
+        "current_load_label": "Charge élevée" if members.count() >= 10 else "Charge moyenne" if members.count() >= 5 else "Disponible",
     }
     return render(request, "coaching/coach_portal.html", context)
 
@@ -759,9 +759,9 @@ def coach_member_detail(request, member_id):
             follow_up.coach = coach
             follow_up.member = member
             follow_up.save()
-            messages.success(request, "Suivi enregistre avec succes.")
+            messages.success(request, "Suivi enregistré avec succès.")
             return redirect("coaching:coach_member_detail", member_id=member.id)
-        messages.error(request, "Le suivi n'a pas pu etre enregistre. Verifie les champs saisis.")
+        messages.error(request, "Le suivi n'a pas pu être enregistré. Vérifie les champs saisis.")
     else:
         form = CoachingFollowUpForm()
 
@@ -804,12 +804,12 @@ def coach_member_weight_measurement_create(request, member_id):
     )
     goal_access = _goal_access_for_coach(goal)
     if not goal_access["can_coach_record"]:
-        messages.error(request, "La premiere pesee doit etre enregistree par le membre.")
+        messages.error(request, "La première pesée doit être enregistrée par le membre.")
         return redirect("coaching:coach_member_detail", member_id=member.id)
 
     form = MemberWeightMeasurementForm(request.POST)
     if not form.is_valid():
-        messages.error(request, "La pesee n'a pas pu etre enregistree. Verifie les champs saisis.")
+        messages.error(request, "La pesée n'a pas pu être enregistrée. Vérifie les champs saisis.")
         return redirect("coaching:coach_member_detail", member_id=member.id)
 
     measurement = form.save(commit=False)
@@ -821,5 +821,5 @@ def coach_member_weight_measurement_create(request, member_id):
     measurement.save()
     goal.refresh_status_from_progress()
 
-    messages.success(request, "Pesee enregistree dans le suivi du membre.")
+    messages.success(request, "Pesée enregistrée dans le suivi du membre.")
     return redirect("coaching:coach_member_detail", member_id=member.id)

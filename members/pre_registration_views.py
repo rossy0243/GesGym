@@ -97,10 +97,10 @@ def public_pre_registration(request, token):
             "gym": gym,
             "organization": gym.organization,
             "saved_pre_registration": saved_pre_registration,
-            "seo_title": f"Preinscription membre | {gym.name}",
+            "seo_title": f"Préinscription membre | {gym.name}",
             "seo_description": (
-                f"Formulaire de preinscription membre pour {gym.name}. "
-                "Page reservee aux prospects du club."
+                f"Formulaire de préinscription membre pour {gym.name}. "
+                "Page réservée aux prospects du club."
             ),
             "seo_robots": "noindex, nofollow, noarchive",
             "seo_canonical_url": request.build_absolute_uri(),
@@ -185,7 +185,7 @@ def regenerate_pre_registration_link(request):
     """
     Renouvelle le jeton du lien public : l'ancien cesse aussitot de fonctionner.
 
-    Reserve aux proprietaires et gerants, car l'operation coupe l'acces a
+    Réservé aux proprietaires et gerants, car l'operation coupe l'acces a
     toute personne detenant l'ancienne adresse.
     """
     if not _link_management_allowed(request):
@@ -196,7 +196,7 @@ def regenerate_pre_registration_link(request):
 
     messages.success(
         request,
-        "Nouveau lien de preinscription genere. L'ancien lien ne fonctionne plus.",
+        "Nouveau lien de préinscription généré. L'ancien lien ne fonctionne plus.",
     )
     return rester_sur_la_page(request, "members:pre_registration_list")
 
@@ -219,13 +219,13 @@ def confirm_pre_registration(request, pre_registration_id):
             pre_registration.save(update_fields=["status"])
         messages.warning(
             request,
-            "Cette preinscription a expire. Elle reste consultable dans le filtre "
-            "« Expirees », mais ne peut plus etre confirmee.",
+            "Cette préinscription a expiré. Elle reste consultable dans le filtre "
+            "« Expirées », mais ne peut plus être confirmée.",
         )
         return rester_sur_la_page(request, "members:pre_registration_list")
 
     if pre_registration.status != MemberPreRegistration.STATUS_PENDING:
-        messages.error(request, "Cette preinscription n'est plus en attente.")
+        messages.error(request, "Cette préinscription n'est plus en attente.")
         return rester_sur_la_page(request, "members:pre_registration_list")
 
     try:
@@ -246,7 +246,7 @@ def confirm_pre_registration(request, pre_registration_id):
         },
         gym=request.gym,
     )
-    _announce_member_credentials(request, member, action="Preinscription confirmee.")
+    _announce_member_credentials(request, member, action="Préinscription confirmée.")
     return rester_sur_la_page(request, "members:pre_registration_list")
 
 
@@ -257,7 +257,7 @@ def _announce_member_credentials(request, member, action):
     Le mot de passe temporaire n'est stocke nulle part en clair : s'il n'est ni
     lu ni recu, il est perdu. Le message ne doit donc pas s'effacer tout seul.
     """
-    username = member.user.username if member.user else "genere automatiquement"
+    username = member.user.username if member.user else "généré automatiquement"
     temporary_password = getattr(member, "_temporary_password", "")
 
     try:
@@ -271,16 +271,16 @@ def _announce_member_credentials(request, member, action):
         email_sent = False
 
     delivery = (
-        "Identifiants egalement envoyes par e-mail."
+        "Identifiants également envoyés par e-mail."
         if email_sent
-        else "L'envoi de l'e-mail a echoue : notez ces identifiants avant de fermer ce message."
+        else "L'envoi de l'e-mail a échoué : notez ces identifiants avant de fermer ce message."
     )
 
     messages.success(
         request,
         f"{action} Membre : {member.first_name} {member.last_name}. "
         f"Identifiant : {username}. Mot de passe temporaire : {temporary_password}. "
-        f"Il devra etre change a la premiere connexion. {delivery}",
+        f"Il devra être changé à la première connexion. {delivery}",
         extra_tags="persistent",
     )
     return email_sent
@@ -310,5 +310,5 @@ def cancel_pre_registration(request, pre_registration_id):
         },
         gym=request.gym,
     )
-    messages.info(request, "Preinscription annulee.")
+    messages.info(request, "Préinscription annulée.")
     return rester_sur_la_page(request, "members:pre_registration_list")

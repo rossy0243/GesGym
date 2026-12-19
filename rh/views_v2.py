@@ -91,7 +91,7 @@ def _paid_slip_guard(request, employee, year, month):
     if slip.status == PayrollSlip.STATUS_PAID and slip.payment_record_id:
         messages.warning(
             request,
-            "Ce bulletin est deja paye via POS. Les ajustements de paie sont desormais bloques pour preserver la coherence comptable.",
+            "Ce bulletin est déjà payé via POS. Les ajustements de paie sont désormais bloqués pour préserver la cohérence comptable.",
         )
         return slip
     return None
@@ -191,12 +191,12 @@ def _retirer_des_lecteurs(request, employee):
         lecteurs = ", ".join(fiche.device.name for fiche in resultat["restantes"])
         messages.warning(
             request,
-            f"Le lecteur ({lecteurs}) n'a pas confirme le retrait du visage : "
+            f"Le lecteur ({lecteurs}) n'a pas confirmé le retrait du visage : "
             f"{employee.name} peut encore entrer. Une alerte reste sur le "
-            "tableau de bord jusqu'a confirmation.",
+            "tableau de bord jusqu'à confirmation.",
         )
     elif resultat["confirmees"]:
-        messages.info(request, f"Le visage de {employee.name} a ete retire du lecteur.")
+        messages.info(request, f"Le visage de {employee.name} a été retiré du lecteur.")
 
 
 @login_required
@@ -258,7 +258,7 @@ def employee_create(request):
             except Exception as exc:
                 notify_creation_email_failure(str(employee), exc)
                 email_sent = False
-            email_status = "Email envoye." if email_sent else "Aucun email envoye."
+            email_status = "Email envoyé." if email_sent else "Aucun email envoyé."
             log_sensitive_action(
                 request,
                 "rh.employee_created",
@@ -271,12 +271,12 @@ def employee_create(request):
                 },
                 gym=gym,
             )
-            messages.success(request, f'Employe "{employee.name}" cree avec succes. {email_status}')
+            messages.success(request, f'Employé "{employee.name}" créé avec succès. {email_status}')
             return redirect("rh:detail", employee_id=employee.id)
     else:
         form = EmployeeForm()
 
-    return render(request, "rh/employee_form.html", {"gym": gym, "form": form, "title": "Ajouter un employe"})
+    return render(request, "rh/employee_form.html", {"gym": gym, "form": form, "title": "Ajouter un employé"})
 
 
 @login_required
@@ -306,7 +306,7 @@ def employee_update(request, employee_id):
                 metadata={"employee_id": employee.id, "changements": changes},
                 gym=request.gym,
             )
-            messages.success(request, f'Employe "{employee.name}" modifie avec succes.')
+            messages.success(request, f'Employé "{employee.name}" modifié avec succès.')
             if "is_active" in form.changed_data and not employee.is_active:
                 _retirer_des_lecteurs(request, employee)
             return redirect("rh:detail", employee_id=employee.id)
@@ -316,7 +316,7 @@ def employee_update(request, employee_id):
     return render(
         request,
         "rh/employee_form.html",
-        {"gym": request.gym, "form": form, "employee": employee, "title": "Modifier l'employe"},
+        {"gym": request.gym, "form": form, "employee": employee, "title": "Modifier l'employé"},
     )
 
 
@@ -337,7 +337,7 @@ def employee_delete(request, employee_id):
             metadata={"employee_id": employee.id, "role": employee.role},
             gym=request.gym,
         )
-        messages.success(request, f'Employe "{employee.name}" desactive avec succes.')
+        messages.success(request, f'Employé "{employee.name}" désactivé avec succès.')
         _retirer_des_lecteurs(request, employee)
         return rester_sur_la_page(request, "rh:list")
 
@@ -367,14 +367,14 @@ def attendance_create(request):
             )
             messages.success(
                 request,
-                f"Presence enregistree pour {attendance.employee.name}." if cree
-                else f"Presence corrigee pour {attendance.employee.name}.",
+                f"Présence enregistrée pour {attendance.employee.name}." if cree
+                else f"Présence corrigée pour {attendance.employee.name}.",
             )
             return rester_sur_la_page(request, "rh:attendance_list")
     else:
         form = AttendanceForm(gym=gym)
 
-    return render(request, "rh/attendance_form.html", {"gym": gym, "form": form, "title": "Enregistrer une presence"})
+    return render(request, "rh/attendance_form.html", {"gym": gym, "form": form, "title": "Enregistrer une présence"})
 
 
 @login_required
@@ -402,7 +402,7 @@ def attendance_bulk(request):
                         },
                     )
                     count += 1
-            messages.success(request, f"{count} presences enregistrees pour le {attendance_date}.")
+            messages.success(request, f"{count} présences enregistrées pour le {attendance_date}.")
             return rester_sur_la_page(request, "rh:attendance_list")
     else:
         form = BulkAttendanceForm(gym=gym)
@@ -411,7 +411,7 @@ def attendance_bulk(request):
     return render(
         request,
         "rh/attendance_bulk.html",
-        {"gym": gym, "form": form, "active_employees": active_employees, "title": "Enregistrement groupe des presences"},
+        {"gym": gym, "form": form, "active_employees": active_employees, "title": "Enregistrement groupé des présences"},
     )
 
 
@@ -488,9 +488,9 @@ def add_contribution_rule(request):
             rule = form.save(commit=False)
             rule.gym = request.gym
             rule.save()
-            messages.success(request, "Regle de cotisation ajoutee.")
+            messages.success(request, "Règle de cotisation ajoutée.")
         else:
-            messages.error(request, "Impossible d'ajouter la regle de cotisation.")
+            messages.error(request, "Impossible d'ajouter la règle de cotisation.")
     return _redirect_to_payroll_dashboard(request)
 
 
@@ -503,7 +503,7 @@ def toggle_contribution_rule(request, rule_id):
     if request.method == "POST":
         rule.is_active = not rule.is_active
         rule.save(update_fields=["is_active", "updated_at"])
-        messages.success(request, "Regle de cotisation mise a jour.")
+        messages.success(request, "Règle de cotisation mise à jour.")
     return _redirect_to_payroll_dashboard(request)
 
 
@@ -526,7 +526,7 @@ def add_adjustment(request, employee_id, year, month):
             adjustment.month = month
             adjustment.save()
             PayrollSlip.ensure_for_period(employee, year, month)
-            messages.success(request, "Ajustement de paie ajoute.")
+            messages.success(request, "Ajustement de paie ajouté.")
         else:
             messages.error(request, "Impossible d'ajouter l'ajustement de paie.")
     return redirect(_detail_url(employee.id, year, month))
@@ -549,9 +549,9 @@ def add_leave_request(request, employee_id, year, month):
             leave.gym = request.gym
             leave.save()
             PayrollSlip.ensure_for_period(employee, year, month)
-            messages.success(request, "Conge enregistre.")
+            messages.success(request, "Congé enregistré.")
         else:
-            messages.error(request, "Impossible d'enregistrer le conge.")
+            messages.error(request, "Impossible d'enregistrer le congé.")
     return redirect(_detail_url(employee.id, year, month))
 
 
@@ -572,9 +572,9 @@ def add_overtime_entry(request, employee_id, year, month):
             overtime_entry.gym = request.gym
             overtime_entry.save()
             PayrollSlip.ensure_for_period(employee, year, month)
-            messages.success(request, "Heures supplementaires ajoutees.")
+            messages.success(request, "Heures supplémentaires ajoutées.")
         else:
-            messages.error(request, "Impossible d'ajouter les heures supplementaires.")
+            messages.error(request, "Impossible d'ajouter les heures supplémentaires.")
     return redirect(_detail_url(employee.id, year, month))
 
 
@@ -590,7 +590,7 @@ def review_payroll_slip(request, employee_id, year, month):
             slip.review(request.user)
             slip.save(update_fields=["status", "reviewed_at", "reviewed_by", "updated_at"])
             _log_workflow_action(slip, request.user, PayrollWorkflowLog.ACTION_REVIEW)
-            messages.success(request, f"Bulletin de {employee.name} verifie.")
+            messages.success(request, f"Bulletin de {employee.name} vérifié.")
         except ValidationError as exc:
             messages.error(request, _validation_message(exc))
     return redirect(_detail_url(employee.id, year, month))
@@ -608,7 +608,7 @@ def approve_payroll_slip(request, employee_id, year, month):
             slip.approve(request.user)
             slip.save(update_fields=["status", "approved_at", "approved_by", "updated_at"])
             _log_workflow_action(slip, request.user, PayrollWorkflowLog.ACTION_APPROVE)
-            messages.success(request, f"Bulletin de {employee.name} approuve.")
+            messages.success(request, f"Bulletin de {employee.name} approuvé.")
         except ValidationError as exc:
             messages.error(request, _validation_message(exc))
     return redirect(_detail_url(employee.id, year, month))
@@ -623,7 +623,7 @@ def process_payment(request, employee_id, year, month):
     existing_payment = PaymentRecord.objects.filter(employee=employee, gym=request.gym, year=year, month=month).first()
 
     if existing_payment and existing_payment.is_paid and existing_payment.pos_payment_id:
-        messages.warning(request, f"Le salaire de {employee.name} est deja paye.")
+        messages.warning(request, f"Le salaire de {employee.name} est déjà payé.")
         return redirect("rh:payroll_dashboard")
 
     salary = slip.net_salary
@@ -631,7 +631,7 @@ def process_payment(request, employee_id, year, month):
 
     if request.method == "POST":
         if slip.status != PayrollSlip.STATUS_APPROVED:
-            messages.warning(request, "Le bulletin doit etre approuve avant paiement.")
+            messages.warning(request, "Le bulletin doit être approuvé avant paiement.")
             return redirect(_detail_url(employee.id, year, month))
         form = PaymentForm(request.POST, instance=existing_payment)
         if form.is_valid():
@@ -670,7 +670,7 @@ def process_payment(request, employee_id, year, month):
                 messages.error(request, _validation_message(exc))
                 return redirect("rh:process_payment", employee_id=employee.id, year=year, month=month)
 
-            messages.success(request, f"Paiement de {salary} CDF enregistre via POS pour {employee.name}.")
+            messages.success(request, f"Paiement de {salary} CDF enregistré via POS pour {employee.name}.")
             return redirect("rh:payroll_dashboard")
     else:
         form = PaymentForm(instance=existing_payment)
@@ -698,32 +698,32 @@ def download_payslip_pdf(request, employee_id, year, month):
     contribution_lines = slip.contribution_breakdown()
     lines = [
         "GesGym - Bulletin de paie",
-        f"Employe : {employee.name}",
+        f"Employé : {employee.name}",
         f"Gym : {request.gym.name}",
-        f"Periode : {slip.get_month_display()} {slip.year}",
-        f"Role : {employee.get_role_display()}",
-        f"Type remuneration : {employee.get_compensation_label()}",
+        f"Période : {slip.get_month_display()} {slip.year}",
+        f"Rôle : {employee.get_role_display()}",
+        f"Type rémunération : {employee.get_compensation_label()}",
         f"Base salariale : {slip.base_salary} CDF",
-        f"Jours presents : {slip.present_days}",
-        f"Conges payes : {slip.paid_leave_days}",
-        f"Conges sans solde : {slip.unpaid_leave_days}",
+        f"Jours présents : {slip.present_days}",
+        f"Congés payés : {slip.paid_leave_days}",
+        f"Congés sans solde : {slip.unpaid_leave_days}",
         f"Primes : {slip.bonus_total} CDF",
-        f"Heures supplementaires : {slip.overtime_total} CDF",
+        f"Heures supplémentaires : {slip.overtime_total} CDF",
         f"Avances : {slip.advance_total} CDF",
         f"Retenues : {slip.deduction_total} CDF",
-        f"Retenue conges : {slip.leave_deduction_total} CDF",
-        f"Taxes employee : {slip.employee_tax_total} CDF",
-        f"Cotisations employee : {slip.employee_contribution_total} CDF",
+        f"Retenue congés : {slip.leave_deduction_total} CDF",
+        f"Taxes employé : {slip.employee_tax_total} CDF",
+        f"Cotisations employé : {slip.employee_contribution_total} CDF",
         f"Cotisations employeur : {slip.employer_contribution_total} CDF",
         f"Salaire brut : {slip.gross_salary} CDF",
-        f"Net a payer : {slip.net_salary} CDF",
+        f"Net à payer : {slip.net_salary} CDF",
         f"Statut : {slip.get_status_display()}",
-        f"Verifie le : {slip.reviewed_at.strftime('%d/%m/%Y %H:%M') if slip.reviewed_at else '-'}",
-        f"Approuve le : {slip.approved_at.strftime('%d/%m/%Y %H:%M') if slip.approved_at else '-'}",
-        f"Paye le : {slip.paid_at.strftime('%d/%m/%Y %H:%M') if slip.paid_at else '-'}",
+        f"Vérifié le : {slip.reviewed_at.strftime('%d/%m/%Y %H:%M') if slip.reviewed_at else '-'}",
+        f"Approuvé le : {slip.approved_at.strftime('%d/%m/%Y %H:%M') if slip.approved_at else '-'}",
+        f"Payé le : {slip.paid_at.strftime('%d/%m/%Y %H:%M') if slip.paid_at else '-'}",
     ]
     if contribution_lines:
-        lines.append("Detail cotisations :")
+        lines.append("Détail cotisations :")
         for line in contribution_lines:
             lines.append(f"- {line['name']} ({line['party_label']}) : {line['amount']} CDF")
     filename = f"bulletin-paie-{employee.id}-{year}-{month}.pdf"

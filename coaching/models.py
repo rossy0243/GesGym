@@ -115,14 +115,14 @@ class Coach(models.Model):
 
     def assign_member(self, member):
         if member.gym_id != self.gym_id:
-            raise ValidationError("Le membre doit appartenir au meme gym que le coach.")
+            raise ValidationError("Le membre doit appartenir au même gym que le coach.")
         if not member.has_individual_coaching_access:
             raise ValidationError("Le membre doit avoir un abonnement actif avec coaching individuel.")
         self.members.add(member)
 
     def remove_member(self, member):
         if member.gym_id != self.gym_id:
-            raise ValidationError("Le membre doit appartenir au meme gym que le coach.")
+            raise ValidationError("Le membre doit appartenir au même gym que le coach.")
         self.members.remove(member)
 
 
@@ -192,9 +192,9 @@ class GroupCoachingProgram(models.Model):
         if self.objective:
             self.objective = self.objective.strip()
         if self.coach_id and self.gym_id and self.coach.gym_id != self.gym_id:
-            raise ValidationError("Le coach du programme doit appartenir au meme gym.")
+            raise ValidationError("Le coach du programme doit appartenir au même gym.")
         if self.capacity < 1:
-            raise ValidationError("La capacite doit etre superieure a zero.")
+            raise ValidationError("La capacité doit être supérieure à zéro.")
 
     def save(self, *args, **kwargs):
         self.full_clean()
@@ -202,16 +202,16 @@ class GroupCoachingProgram(models.Model):
 
     def join_member(self, member):
         if member.gym_id != self.gym_id:
-            raise ValidationError("Le membre doit appartenir au meme gym que le programme.")
+            raise ValidationError("Le membre doit appartenir au même gym que le programme.")
         if not member.has_group_coaching_access:
-            raise ValidationError("Le membre doit avoir un abonnement actif avec acces au coaching groupe.")
+            raise ValidationError("Le membre doit avoir un abonnement actif avec accès au coaching groupe.")
         if self.is_full and not self.participants.filter(id=member.id).exists():
-            raise ValidationError("Ce programme groupe est deja complet.")
+            raise ValidationError("Ce programme groupe est déjà complet.")
         self.participants.add(member)
 
     def remove_member(self, member):
         if member.gym_id != self.gym_id:
-            raise ValidationError("Le membre doit appartenir au meme gym que le programme.")
+            raise ValidationError("Le membre doit appartenir au même gym que le programme.")
         self.participants.remove(member)
 
 
@@ -261,9 +261,9 @@ class CoachAssignment(models.Model):
     def clean(self):
         super().clean()
         if self.gym_id and self.member_id and self.member.gym_id != self.gym_id:
-            raise ValidationError("Le membre de l'affectation doit appartenir au meme gym.")
+            raise ValidationError("Le membre de l'affectation doit appartenir au même gym.")
         if self.gym_id and self.coach_id and self.coach.gym_id != self.gym_id:
-            raise ValidationError("Le coach de l'affectation doit appartenir au meme gym.")
+            raise ValidationError("Le coach de l'affectation doit appartenir au même gym.")
 
     def save(self, *args, **kwargs):
         self.full_clean()
@@ -281,7 +281,7 @@ class CoachingFollowUp(models.Model):
         (INTERACTION_CALL, "Appel"),
         (INTERACTION_MESSAGE, "Message"),
         (INTERACTION_ASSESSMENT, "Bilan"),
-        (INTERACTION_SESSION, "Seance"),
+        (INTERACTION_SESSION, "Séance"),
         (INTERACTION_FOLLOW_UP, "Relance"),
     )
 
@@ -338,9 +338,9 @@ class CoachingFollowUp(models.Model):
         if self.next_action:
             self.next_action = self.next_action.strip()
         if self.gym_id and self.coach_id and self.coach.gym_id != self.gym_id:
-            raise ValidationError("Le coach du suivi doit appartenir au meme gym.")
+            raise ValidationError("Le coach du suivi doit appartenir au même gym.")
         if self.gym_id and self.member_id and self.member.gym_id != self.gym_id:
-            raise ValidationError("Le membre du suivi doit appartenir au meme gym.")
+            raise ValidationError("Le membre du suivi doit appartenir au même gym.")
         if self.coach_id and self.member_id and not self.coach.members.filter(id=self.member_id).exists():
             raise ValidationError("Le coach doit suivre ce membre avant d'enregistrer un suivi.")
 
@@ -406,16 +406,16 @@ class CoachingFeedback(models.Model):
         if self.comment:
             self.comment = self.comment.strip()
         if self.gym_id and self.member_id and self.member.gym_id != self.gym_id:
-            raise ValidationError("Le membre de l'avis doit appartenir au meme gym.")
+            raise ValidationError("Le membre de l'avis doit appartenir au même gym.")
         if self.gym_id and self.coach_id and self.coach.gym_id != self.gym_id:
-            raise ValidationError("Le coach de l'avis doit appartenir au meme gym.")
+            raise ValidationError("Le coach de l'avis doit appartenir au même gym.")
         if self.coach_id and self.member_id and not self.coach.members.filter(id=self.member_id).exists():
-            raise ValidationError("Le membre doit etre rattache a ce coach pour laisser un avis.")
+            raise ValidationError("Le membre doit être rattaché à ce coach pour laisser un avis.")
         if self.group_program_id:
             if self.group_program.gym_id != self.gym_id:
-                raise ValidationError("Le programme groupe de l'avis doit appartenir au meme gym.")
+                raise ValidationError("Le programme groupe de l'avis doit appartenir au même gym.")
             if self.group_program.coach_id != self.coach_id:
-                raise ValidationError("Le programme groupe doit etre relie au meme coach.")
+                raise ValidationError("Le programme groupe doit être relié au même coach.")
             if not self.group_program.participants.filter(id=self.member_id).exists():
                 raise ValidationError("Le membre doit participer au programme pour laisser un avis.")
 
@@ -428,7 +428,7 @@ class CoachingFeedback(models.Model):
         ]
         for rating in ratings:
             if rating < 1 or rating > 5:
-                raise ValidationError("Les notes doivent etre comprises entre 1 et 5.")
+                raise ValidationError("Les notes doivent être comprises entre 1 et 5.")
 
     def save(self, *args, **kwargs):
         self.full_clean()
@@ -482,4 +482,4 @@ def validate_group_program_participants(sender, instance, action, pk_set, **kwar
     current_count = instance.participants.count()
     new_members_count = len(set(pk_set) - set(instance.participants.values_list("id", flat=True)))
     if current_count + new_members_count > instance.capacity:
-        raise ValidationError("La capacite du programme groupe serait depassee.")
+        raise ValidationError("La capacité du programme groupe serait dépassée.")

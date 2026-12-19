@@ -141,7 +141,7 @@ def create_plan(request):
                 )
             except IntegrityError as exc:
                 logger.warning(
-                    "Creation de formule refusee par la base | salle=%s | "
+                    "Création de formule refusée par la base | salle=%s | "
                     "nom=%r | cause=%s",
                     getattr(request.gym, "id", None),
                     form.cleaned_data.get("name"),
@@ -152,9 +152,9 @@ def create_plan(request):
                         {
                             "success": False,
                             "errors": {"name": [
-                                "La base a refuse ce nom : une formule "
-                                "l'utilise deja dans cette salle. Rechargez la "
-                                "page, elle a peut-etre ete creee entre-temps."
+                                "La base a refusé ce nom : une formule "
+                                "l'utilise déjà dans cette salle. Rechargez la "
+                                "page, elle a peut-être été créée entre-temps."
                             ]},
                         },
                         status=400,
@@ -164,15 +164,15 @@ def create_plan(request):
                 # permettait de savoir lequel avait refuse.
                 messages.error(
                     request,
-                    "La base a refuse ce nom : une formule l'utilise deja dans "
-                    "cette salle. Rechargez la page, elle a peut-etre ete creee "
+                    "La base a refusé ce nom : une formule l'utilise déjà dans "
+                    "cette salle. Rechargez la page, elle a peut-être été créée "
                     "entre-temps.",
                 )
                 return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
 
-            messages.success(request, "Formule creee avec succes.")
+            messages.success(request, "Formule créée avec succès.")
             if _wants_json(request):
-                return JsonResponse({"success": True, "message": "Formule creee avec succes."})
+                return JsonResponse({"success": True, "message": "Formule créée avec succès."})
             return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
 
         if _wants_json(request):
@@ -201,18 +201,18 @@ def edit_plan(request, plan_id):
                     plan.name,
                     metadata={"plan_id": plan.id},
                 )
-                return JsonResponse({"success": True, "message": "Formule modifiee avec succes."})
+                return JsonResponse({"success": True, "message": "Formule modifiée avec succès."})
             except IntegrityError as exc:
                 logger.warning(
-                    "Modification de formule refusee par la base | formule=%s "
+                    "Modification de formule refusée par la base | formule=%s "
                     "| cause=%s", plan.id, exc,
                 )
                 return JsonResponse(
                     {
                         "success": False,
                         "errors": {"name": [
-                            "La base a refuse ce nom : une autre formule "
-                            "l'utilise deja dans cette salle."
+                            "La base a refusé ce nom : une autre formule "
+                            "l'utilise déjà dans cette salle."
                         ]},
                     },
                     status=400,
@@ -256,7 +256,7 @@ def delete_plan(request, plan_id):
                 plan.name,
                 metadata={"plan_id": plan.id},
             )
-            messages.success(request, "Formule desactivee pour conserver l'historique.")
+            messages.success(request, "Formule désactivée pour conserver l'historique.")
             return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
 
         plan_name = plan.name
@@ -269,7 +269,7 @@ def delete_plan(request, plan_id):
             plan_name,
             metadata={"plan_id": plan_id_value},
         )
-        messages.success(request, "Formule supprimee.")
+        messages.success(request, "Formule supprimée.")
         return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
 
     return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
@@ -308,8 +308,8 @@ def create_offer(request):
             metadata={"offer_id": offer.id, "category": offer.category},
         )
         if _wants_json(request):
-            return JsonResponse({"success": True, "message": "Offre creee avec succes."})
-        messages.success(request, "Offre creee avec succes.")
+            return JsonResponse({"success": True, "message": "Offre créée avec succès."})
+        messages.success(request, "Offre créée avec succès.")
         return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
 
     if _wants_json(request):
@@ -347,8 +347,8 @@ def edit_offer(request, offer_id):
                 metadata={"offer_id": offer.id},
             )
             if _wants_json(request):
-                return JsonResponse({"success": True, "message": "Offre modifiee avec succes."})
-            messages.success(request, "Offre modifiee avec succes.")
+                return JsonResponse({"success": True, "message": "Offre modifiée avec succès."})
+            messages.success(request, "Offre modifiée avec succès.")
             return rester_sur_la_page(request, "subscriptions:subscription_plan_list")
 
         if _wants_json(request):
@@ -450,7 +450,7 @@ def create_subscription(request):
 
                 messages.success(
                     request,
-                    f"Abonnement enregistre avec succes et paiement POS cree: {payment.amount} {payment.currency}.",
+                    f"Abonnement enregistré avec succès et paiement POS créé : {payment.amount} {payment.currency}.",
                 )
 
                 # Les jours restants de l'abonnement precedent ont ete reportes :
@@ -463,8 +463,8 @@ def create_subscription(request):
                 if carried_over > 0:
                     messages.info(
                         request,
-                        f"{carried_over} jour(s) restant(s) de l'abonnement precedent "
-                        f"ont ete reportes. Echeance au "
+                        f"{carried_over} jour(s) restant(s) de l'abonnement précédent "
+                        f"ont été reportés. Échéance au "
                         f"{subscription.end_date:%d/%m/%Y}.",
                     )
 
@@ -474,7 +474,7 @@ def create_subscription(request):
                     messages.warning(
                         request,
                         f"{member.first_name} {member.last_name} est toujours "
-                        "suspendu et n'aura pas acces a la salle. Reactivez son "
+                        "suspendu et n'aura pas accès à la salle. Réactivez son "
                         "compte depuis sa fiche membre.",
                     )
 
@@ -514,7 +514,7 @@ def correct_subscription(request, subscription_id):
     correction prend effet aussitot - le membre retrouve son acces sans
     attendre que quiconque valide.
     """
-    # Reserve au proprietaire. Le gerant pouvait corriger, sous le controle d'un
+    # Réservé au proprietaire. Le gerant pouvait corriger, sous le controle d'un
     # bandeau ; le client a prefere retirer ce geste a tout autre que lui.
     _require_gym_role(request, SETTINGS_ORGANIZATION_ROLES)
 
@@ -527,7 +527,7 @@ def correct_subscription(request, subscription_id):
 
     try:
         # Seul le proprietaire corrige : il n'a pas a s'accuser reception a
-        # lui-meme, la correction est donc acquittee d'office.
+        # lui-même, la correction est donc acquittee d'office.
         trace = corrections.corriger(
             abonnement, debut, motif, request.user, acquitte=True
         )
@@ -552,7 +552,7 @@ def correct_subscription(request, subscription_id):
     )
 
     reussite = (
-        f"Periode corrigee : du {trace.new_start:%d/%m/%Y} au "
+        f"Période corrigée : du {trace.new_start:%d/%m/%Y} au "
         f"{trace.new_end:%d/%m/%Y}."
     )
     if _wants_json(request):
@@ -615,18 +615,18 @@ def correct_subscription_plan(request, subscription_id):
     )
 
     reussite = (
-        f"Formule corrigee : {trace.new_plan.name}, jusqu'au "
+        f"Formule corrigée : {trace.new_plan.name}, jusqu'au "
         f"{trace.new_end:%d/%m/%Y}."
     )
     if correction_de_caisse is not None:
         reussite += (
-            f" {correction_de_caisse.amount_cdf:.0f} CDF de trop ont ete retires "
+            f" {correction_de_caisse.amount_cdf:.0f} CDF de trop ont été retirés "
             "des comptes."
         )
     elif getattr(trace, "reste_a_encaisser", 0) > 0:
         reussite += (
-            f" Il reste {trace.reste_a_encaisser:.0f} CDF a encaisser : "
-            "enregistrez le paiement quand le membre l'aura verse."
+            f" Il reste {trace.reste_a_encaisser:.0f} CDF à encaisser : "
+            "enregistrez le paiement quand le membre l'aura versé."
         )
 
     if _wants_json(request):
@@ -643,7 +643,7 @@ def cancel_subscription(request, subscription_id):
     """
     Annule l'abonnement d'un membre, avec ou sans remboursement.
 
-    Reserve au proprietaire, comme les corrections : rendre de l'argent est un
+    Réservé au proprietaire, comme les corrections : rendre de l'argent est un
     geste qui touche la caisse. La vente d'origine reste dans sa journee ; le
     remboursement est une sortie datee d'aujourd'hui.
     """
@@ -684,17 +684,17 @@ def cancel_subscription(request, subscription_id):
         },
     )
 
-    reussite = "Abonnement annule : le membre n'a plus acces a la salle."
+    reussite = "Abonnement annulé : le membre n'a plus accès à la salle."
     if remboursement is not None:
         reussite += (
             f" {remboursement.amount_cdf:.0f} CDF rembourses "
-            f"({remboursement.get_method_display()}), enregistres dans la caisse "
+            f"({remboursement.get_method_display()}), enregistrés dans la caisse "
             f"{remboursement.cash_register}."
         )
     else:
         reussite += " Aucun remboursement."
     if resultat.kit_conserve:
-        reussite += " Des articles du kit avaient deja ete remis : le kit reste au solde du membre."
+        reussite += " Des articles du kit avaient déjà été remis : le kit reste au solde du membre."
 
     if _wants_json(request):
         return JsonResponse({"success": True, "message": reussite})
@@ -714,7 +714,7 @@ def acknowledge_correction(request, correction_id):
     deja pris effet, cet accuse informe, il n'autorise pas.
     """
     if not has_role(request, SETTINGS_ORGANIZATION_ROLES):
-        return HttpResponseForbidden("Acces reserve au proprietaire")
+        return HttpResponseForbidden("Accès réservé au propriétaire")
 
     correction = get_object_or_404(
         SubscriptionCorrection, id=correction_id, gym=request.gym
@@ -764,7 +764,7 @@ def remettre_avantage(request, member_id):
     stock baisse, le journal garde la trace, et aucun paiement n'est cree.
     """
     if not has_role(request, ACCESS_ROLES):
-        return JsonResponse({"success": False, "error": "Acces refuse."}, status=403)
+        return JsonResponse({"success": False, "error": "Accès refusé."}, status=403)
 
     membre = get_object_or_404(Member, id=member_id, gym=request.gym)
     # Le droit quotidien (une bouteille par jour) et le solde du kit sont deux
@@ -814,7 +814,7 @@ def annuler_avantage(request, movement_id):
     toutes deux au journal : on sait ce qui s'est passe, et qui l'a corrige.
     """
     if not has_role(request, ACCESS_ROLES):
-        return JsonResponse({"success": False, "error": "Acces refuse."}, status=403)
+        return JsonResponse({"success": False, "error": "Accès refusé."}, status=403)
 
     remise = get_object_or_404(
         BenefitMovement.objects.select_related("member", "product"),
@@ -842,7 +842,7 @@ def annuler_avantage(request, movement_id):
     )
     return JsonResponse({
         "success": True,
-        "message": "Remise annulee : l'article revient en stock et au solde.",
+        "message": "Remise annulée : l'article revient en stock et au solde.",
         "avantages": avantages.etat(remise.member),
     })
 
@@ -911,7 +911,7 @@ def bulk_pause(request):
     _require_gym_role(request, SUBSCRIPTION_MANAGEMENT_ROLES)
     ids = _selected_subscription_ids(request)
     if not ids:
-        messages.warning(request, "Selectionnez au moins un abonnement a suspendre.")
+        messages.warning(request, "Sélectionnez au moins un abonnement à suspendre.")
         return redirect("subscriptions:bulk_pause_page")
 
     paused = bulk_pause_subscriptions(request.gym, ids)
@@ -919,8 +919,8 @@ def bulk_pause(request):
     if sync_failures:
         messages.warning(
             request,
-            f"{sync_failures} membre(s) n'ont pas pu etre mis a jour sur les lecteurs d'acces. "
-            "Verifiez que les lecteurs sont joignables.",
+            f"{sync_failures} membre(s) n'ont pas pu être mis à jour sur les lecteurs d'accès. "
+            "Vérifiez que les lecteurs sont joignables.",
         )
     if paused:
         log_sensitive_action(
@@ -936,11 +936,11 @@ def bulk_pause(request):
         messages.success(
             request,
             f"{len(paused)} abonnement{'s' if len(paused) > 1 else ''} suspendu{'s' if len(paused) > 1 else ''}. "
-            "Les jours de pause seront ajoutes a la date de fin lors de la reprise.",
+            "Les jours de pause seront ajoutés à la date de fin lors de la reprise.",
         )
     skipped = len(set(ids)) - len(paused)
     if skipped:
-        messages.info(request, f"{skipped} abonnement(s) ignore(s) : deja en pause, expire(s) ou introuvable(s).")
+        messages.info(request, f"{skipped} abonnement(s) ignoré(s) : déjà en pause, expiré(s) ou introuvable(s).")
     return redirect("subscriptions:bulk_pause_page")
 
 
@@ -951,7 +951,7 @@ def bulk_resume(request):
     _require_gym_role(request, SUBSCRIPTION_MANAGEMENT_ROLES)
     ids = _selected_subscription_ids(request)
     if not ids:
-        messages.warning(request, "Selectionnez au moins un abonnement a reprendre.")
+        messages.warning(request, "Sélectionnez au moins un abonnement à reprendre.")
         return redirect("subscriptions:bulk_pause_page")
 
     today = timezone.localdate()
@@ -965,8 +965,8 @@ def bulk_resume(request):
     if sync_failures:
         messages.warning(
             request,
-            f"{sync_failures} membre(s) n'ont pas pu etre mis a jour sur les lecteurs d'acces. "
-            "Verifiez que les lecteurs sont joignables, puis resynchronisez ces membres.",
+            f"{sync_failures} membre(s) n'ont pas pu être mis à jour sur les lecteurs d'accès. "
+            "Vérifiez que les lecteurs sont joignables, puis resynchronisez ces membres.",
         )
     if resumed:
         log_sensitive_action(
@@ -982,9 +982,9 @@ def bulk_resume(request):
         messages.success(
             request,
             f"{len(resumed)} abonnement{'s' if len(resumed) > 1 else ''} repris. "
-            "Les dates de fin ont ete prolongees de la duree de la pause.",
+            "Les dates de fin ont été prolongées de la durée de la pause.",
         )
     skipped = len(set(ids)) - len(resumed)
     if skipped:
-        messages.info(request, f"{skipped} abonnement(s) ignore(s) : deja repris, membre suspendu ou introuvable(s).")
+        messages.info(request, f"{skipped} abonnement(s) ignoré(s) : déjà repris, membre suspendu ou introuvable(s).")
     return redirect("subscriptions:bulk_pause_page")

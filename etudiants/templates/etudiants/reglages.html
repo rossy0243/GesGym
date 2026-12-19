@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
 
-{% block page_titre %}Universites et formules etudiant{% endblock %}
+{% block page_titre %}Universités et formules étudiant{% endblock %}
 
 {% block content %}
 <div class="page-header mb-3">
     <div class="page-header-left d-flex align-items-center">
         <div class="page-header-title d-flex align-items-center gap-2">
             <span class="material-icons text-primary" style="font-size:28px;">school</span>
-            <h5 class="m-b-10 mb-0">Universites et formules etudiant</h5>
+            <h5 class="m-b-10 mb-0">Universités et formules étudiant</h5>
         </div>
     </div>
 </div>
@@ -17,15 +17,15 @@
 <div class="row g-3">
     <div class="col-lg-5">
         <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white"><strong>1. Quelles formules sont des formules etudiant ?</strong></div>
+            <div class="card-header bg-white"><strong>1. Quelles formules sont des formules étudiant ?</strong></div>
             <div class="card-body">
                 <p class="small text-muted">
-                    Cochez les formules reservees aux etudiants. Ce reglage ne modifie pas la formule elle-meme
-                    (prix, duree, avantages) ni les abonnements deja vendus. Il a deux effets :
+                    Cochez les formules réservées aux étudiants. Ce réglage ne modifie pas la formule elle-même
+                    (prix, durée, avantages) ni les abonnements déjà vendus. Il a deux effets :
                 </p>
                 <ul class="small text-muted">
-                    <li>a la vente d'une de ces formules, la caisse demande l'universite du membre s'il n'est pas encore rattache ;</li>
-                    <li>les acheteurs de ces formules sont comptes comme etudiants dans les statistiques, y compris ceux qui les ont achetees avant ce reglage.</li>
+                    <li>à la vente d'une de ces formules, la caisse demande l'université du membre s'il n'est pas encore rattaché ;</li>
+                    <li>les acheteurs de ces formules sont comptés comme étudiants dans les statistiques, y compris ceux qui les ont achetées avant ce réglage.</li>
                 </ul>
                 <form method="post">
                     {% csrf_token %}
@@ -48,20 +48,20 @@
 
     <div class="col-12 order-last">
         <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white"><strong>3. Matricule et carte d'etudiant</strong></div>
+            <div class="card-header bg-white"><strong>3. Matricule et carte d'étudiant</strong></div>
             <div class="card-body">
                 <form method="post">
                     {% csrf_token %}
                     <input type="hidden" name="action" value="carte_obligatoire">
                     <div class="form-check form-switch mb-2">
                         <input class="form-check-input" type="checkbox" name="carte_obligatoire" id="carteObligatoire" {% if carte_obligatoire %}checked{% endif %}>
-                        <label class="form-check-label fw-semibold" for="carteObligatoire">Rendre obligatoires le matricule et la date de validite de la carte</label>
+                        <label class="form-check-label fw-semibold" for="carteObligatoire">Rendre obligatoires le matricule et la date de validité de la carte</label>
                     </div>
                     <ul class="small text-muted">
-                        <li><strong>Case decochee (par defaut)</strong> : les deux champs sont facultatifs. Une carte expiree s'affiche en rouge, sans rien bloquer.</li>
-                        <li><strong>Case cochee</strong> : une formule etudiant ne se vend que si l'etudiant a un matricule et une carte encore valide le jour de la vente (deja connus ou saisis a la vente). Une carte expiree bloque donc la vente jusqu'a ce qu'on saisisse la date de la nouvelle carte. Le rattachement depuis l'ecran Etudiants demande aussi les deux champs.</li>
-                        <li>L'entree dans la salle n'est jamais bloquee par ce reglage : seul l'abonnement decide de l'acces.</li>
-                        <li>Les etudiants deja enregistres sans matricule ne sont pas touches : on leur demandera le matricule a leur prochain abonnement.</li>
+                        <li><strong>Case décochée (par défaut)</strong> : les deux champs sont facultatifs. Une carte expirée s'affiche en rouge, sans rien bloquer.</li>
+                        <li><strong>Case cochée</strong> : une formule étudiant ne se vend que si l'étudiant à un matricule et une carte encore valide le jour de la vente (déjà connus ou saisis à la vente). Une carte expirée bloque donc la vente jusqu'à ce qu'on saisisse la date de la nouvelle carte. Le rattachement depuis l'écran Étudiants demande aussi les deux champs.</li>
+                        <li>L'entrée dans la salle n'est jamais bloquée par ce réglage : seul l'abonnement décide de l'accès.</li>
+                        <li>Les étudiants déjà enregistrés sans matricule ne sont pas touchés : on leur demandera le matricule à leur prochain abonnement.</li>
                     </ul>
                     <button type="submit" class="btn btn-primary">Enregistrer</button>
                 </form>
@@ -71,12 +71,12 @@
 
     <div class="col-lg-7">
         <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white"><strong>2. Les universites</strong></div>
+            <div class="card-header bg-white"><strong>2. Les universités</strong></div>
             <div class="card-body">
                 <p class="small text-muted">
-                    La reception choisit dans cette liste ; elle ne tape pas le nom. C'est ce qui evite d'avoir
-                    « UNIKIN » et « Univ. Kinshasa » comme deux universites differentes dans les statistiques.
-                    Une universite ne se supprime pas : on la retire de la vente, et ses etudiants et ses chiffres restent.
+                    La réception choisit dans cette liste ; elle ne tape pas le nom. C'est ce qui évite d'avoir
+                    « UNIKIN » et « Univ. Kinshasa » comme deux universités différentes dans les statistiques.
+                    Une université ne se supprime pas : on la retire de la vente, et ses étudiants et ses chiffres restent.
                 </p>
                 <form method="post" class="row g-2 align-items-end mb-3">
                     {% csrf_token %}
@@ -97,7 +97,7 @@
 
                 <div class="table-responsive">
                     <table class="table align-middle mb-0">
-                        <thead class="table-light"><tr><th>Universite</th><th class="text-end">Etudiants</th><th></th></tr></thead>
+                        <thead class="table-light"><tr><th>Université</th><th class="text-end">Étudiants</th><th></th></tr></thead>
                         <tbody>
                             {% for u in universites %}
                             <tr {% if not u.est_active %}class="text-muted"{% endif %}>
@@ -110,7 +110,7 @@
                                         <input type="text" name="sigle" value="{{ u.sigle }}" class="form-control form-control-sm" style="max-width:110px" placeholder="Sigle">
                                         <button type="submit" class="btn btn-sm btn-light" title="Enregistrer"><span class="material-icons" style="font-size:16px;">save</span></button>
                                     </form>
-                                    {% if not u.est_active %}<span class="badge bg-secondary">Retiree de la vente</span>{% endif %}
+                                    {% if not u.est_active %}<span class="badge bg-secondary">Retirée de la vente</span>{% endif %}
                                 </td>
                                 <td class="text-end">{{ u.nb_etudiants }}</td>
                                 <td class="text-end">
@@ -125,7 +125,7 @@
                                 </td>
                             </tr>
                             {% empty %}
-                            <tr><td colspan="3" class="text-muted text-center py-3">Aucune universite. Ajoutez-en une ci-dessus.</td></tr>
+                            <tr><td colspan="3" class="text-muted text-center py-3">Aucune université. Ajoutez-en une ci-dessus.</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>

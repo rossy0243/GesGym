@@ -46,7 +46,7 @@ class Employee(models.Model):
     ROLE_PROPRIETAIRE = "owner"
 
     ROLE_CHOICES = (
-        (ROLE_PROPRIETAIRE, "Proprietaire"),
+        (ROLE_PROPRIETAIRE, "Propriétaire"),
         ("manager", "Manager"),
         ("coach", "Coach"),
         ("reception", "Accueil"),
@@ -83,9 +83,9 @@ class Employee(models.Model):
     def clean(self):
         super().clean()
         if self.daily_salary is not None and self.daily_salary < 0:
-            raise ValidationError({"daily_salary": "Le salaire journalier ne peut pas etre negatif."})
+            raise ValidationError({"daily_salary": "Le salaire journalier ne peut pas être négatif."})
         if self.monthly_salary is not None and self.monthly_salary < 0:
-            raise ValidationError({"monthly_salary": "Le salaire mensuel ne peut pas etre negatif."})
+            raise ValidationError({"monthly_salary": "Le salaire mensuel ne peut pas être négatif."})
         # Un employe sans salaire est une fiche a moitie saisie : le bulletin
         # sortirait a zero sans que personne ne s'en apercoive.
         #
@@ -95,9 +95,9 @@ class Employee(models.Model):
         # salariale d'un montant que la salle ne doit a personne.
         if self.role != self.ROLE_PROPRIETAIRE:
             if self.compensation_type == self.COMPENSATION_DAILY and self.daily_salary <= 0:
-                raise ValidationError({"daily_salary": "Le salaire journalier doit etre superieur a zero."})
+                raise ValidationError({"daily_salary": "Le salaire journalier doit être supérieur à zéro."})
             if self.compensation_type == self.COMPENSATION_MONTHLY and self.monthly_salary <= 0:
-                raise ValidationError({"monthly_salary": "Le salaire mensuel doit etre superieur a zero."})
+                raise ValidationError({"monthly_salary": "Le salaire mensuel doit être supérieur à zéro."})
 
     def save(self, *args, **kwargs):
         self.full_clean()
@@ -211,7 +211,7 @@ class Attendance(models.Model):
     SOURCE_MANUELLE = "manuelle"
     SOURCE_LECTEUR = "lecteur"
     SOURCES = (
-        (SOURCE_MANUELLE, "Saisie a la main"),
+        (SOURCE_MANUELLE, "Saisie à la main"),
         (SOURCE_LECTEUR, "Passage au lecteur"),
     )
 
@@ -270,7 +270,7 @@ class Attendance(models.Model):
         if self.employee_id and not self.gym_id:
             self.gym = self.employee.gym
         if self.employee_id and self.gym_id and self.employee.gym_id != self.gym_id:
-            raise ValidationError({"employee": "L'employe doit appartenir au gym de la presence."})
+            raise ValidationError({"employee": "L'employé doit appartenir au gym de la présence."})
 
     def save(self, *args, **kwargs):
         self.full_clean()
@@ -281,9 +281,9 @@ class PaymentRecord(models.Model):
     """Paiement effectif d'un salaire."""
 
     PAYMENT_METHOD = (
-        ("cash", "Especes"),
+        ("cash", "Espèces"),
         ("bank_transfer", "Virement bancaire"),
-        ("check", "Cheque"),
+        ("check", "Chèque"),
     )
 
     employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name="payments")
@@ -294,7 +294,7 @@ class PaymentRecord(models.Model):
     present_days = models.IntegerField()
     payment_date = models.DateField(auto_now_add=True)
     payment_method = models.CharField(max_length=20, choices=PAYMENT_METHOD, default="cash")
-    reference = models.CharField(max_length=100, blank=True, help_text="Numero de recu/virement")
+    reference = models.CharField(max_length=100, blank=True, help_text="Numéro de reçu/virement")
     notes = models.TextField(blank=True)
     is_paid = models.BooleanField(default=True)
     pos_payment = models.OneToOneField(
@@ -318,18 +318,18 @@ class PaymentRecord(models.Model):
         if self.employee_id and not self.gym_id:
             self.gym = self.employee.gym
         if self.employee_id and self.gym_id and self.employee.gym_id != self.gym_id:
-            raise ValidationError({"employee": "L'employe doit appartenir au gym du paiement."})
+            raise ValidationError({"employee": "L'employé doit appartenir au gym du paiement."})
         if self.month is not None and (self.month < 1 or self.month > 12):
-            raise ValidationError({"month": "Le mois doit etre compris entre 1 et 12."})
+            raise ValidationError({"month": "Le mois doit être compris entre 1 et 12."})
         if self.amount is not None and self.amount < 0:
-            raise ValidationError({"amount": "Le montant ne peut pas etre negatif."})
+            raise ValidationError({"amount": "Le montant ne peut pas être négatif."})
         if self.present_days is not None and self.present_days < 0:
-            raise ValidationError({"present_days": "Le nombre de jours presents ne peut pas etre negatif."})
+            raise ValidationError({"present_days": "Le nombre de jours présents ne peut pas être négatif."})
         if self.pos_payment_id:
             if self.pos_payment.gym_id != self.gym_id:
-                raise ValidationError({"pos_payment": "Le paiement POS doit appartenir au meme gym."})
+                raise ValidationError({"pos_payment": "Le paiement POS doit appartenir au même gym."})
             if self.pos_payment.type != "out" or self.pos_payment.category != "salary":
-                raise ValidationError({"pos_payment": "Le paiement POS doit etre une sortie de type salaire."})
+                raise ValidationError({"pos_payment": "Le paiement POS doit être une sortie de type salaire."})
 
     def save(self, *args, **kwargs):
         self.full_clean()
@@ -356,9 +356,9 @@ class LeaveRequest(models.Model):
     TYPE_UNPAID = "unpaid"
     TYPE_SICK = "sick"
     LEAVE_TYPE_CHOICES = (
-        (TYPE_PAID, "Conge paye"),
-        (TYPE_UNPAID, "Conge sans solde"),
-        (TYPE_SICK, "Conge maladie"),
+        (TYPE_PAID, "Congé payé"),
+        (TYPE_UNPAID, "Congé sans solde"),
+        (TYPE_SICK, "Congé maladie"),
     )
 
     STATUS_PENDING = "pending"
@@ -394,9 +394,9 @@ class LeaveRequest(models.Model):
         if self.employee_id and not self.gym_id:
             self.gym = self.employee.gym
         if self.employee_id and self.gym_id and self.employee.gym_id != self.gym_id:
-            raise ValidationError({"employee": "L'employe doit appartenir au gym du conge."})
+            raise ValidationError({"employee": "L'employé doit appartenir au gym du congé."})
         if self.end_date < self.start_date:
-            raise ValidationError({"end_date": "La date de fin doit etre posterieure a la date de debut."})
+            raise ValidationError({"end_date": "La date de fin doit être postérieure à la date de début."})
 
     def save(self, *args, **kwargs):
         self.full_clean()
@@ -439,11 +439,11 @@ class OvertimeEntry(models.Model):
         if self.employee_id and not self.gym_id:
             self.gym = self.employee.gym
         if self.employee_id and self.gym_id and self.employee.gym_id != self.gym_id:
-            raise ValidationError({"employee": "L'employe doit appartenir au gym des heures sup."})
+            raise ValidationError({"employee": "L'employé doit appartenir au gym des heures sup."})
         if self.hours is not None and self.hours <= 0:
-            raise ValidationError({"hours": "Le nombre d'heures doit etre superieur a zero."})
+            raise ValidationError({"hours": "Le nombre d'heures doit être supérieur à zéro."})
         if self.rate_multiplier is not None and self.rate_multiplier <= 0:
-            raise ValidationError({"rate_multiplier": "Le coefficient doit etre superieur a zero."})
+            raise ValidationError({"rate_multiplier": "Le coefficient doit être supérieur à zéro."})
 
     def save(self, *args, **kwargs):
         if self.employee_id and self.work_date:
@@ -489,11 +489,11 @@ class PayrollAdjustment(models.Model):
         if self.employee_id and not self.gym_id:
             self.gym = self.employee.gym
         if self.employee_id and self.gym_id and self.employee.gym_id != self.gym_id:
-            raise ValidationError({"employee": "L'employe doit appartenir au gym de l'ajustement."})
+            raise ValidationError({"employee": "L'employé doit appartenir au gym de l'ajustement."})
         if self.month is not None and (self.month < 1 or self.month > 12):
-            raise ValidationError({"month": "Le mois doit etre compris entre 1 et 12."})
+            raise ValidationError({"month": "Le mois doit être compris entre 1 et 12."})
         if self.amount is not None and self.amount <= 0:
-            raise ValidationError({"amount": "Le montant doit etre superieur a zero."})
+            raise ValidationError({"amount": "Le montant doit être supérieur à zéro."})
 
     def save(self, *args, **kwargs):
         self.amount = _money(self.amount)
@@ -506,8 +506,8 @@ class PayrollContributionRule(models.Model):
     PARTY_EMPLOYEE_CONTRIBUTION = "employee_contribution"
     PARTY_EMPLOYER_CONTRIBUTION = "employer_contribution"
     PARTY_CHOICES = (
-        (PARTY_EMPLOYEE_TAX, "Taxe employee"),
-        (PARTY_EMPLOYEE_CONTRIBUTION, "Cotisation employee"),
+        (PARTY_EMPLOYEE_TAX, "Taxe employé"),
+        (PARTY_EMPLOYEE_CONTRIBUTION, "Cotisation employé"),
         (PARTY_EMPLOYER_CONTRIBUTION, "Cotisation employeur"),
     )
 
@@ -539,13 +539,13 @@ class PayrollContributionRule(models.Model):
     def clean(self):
         super().clean()
         if self.calculation_type == self.CALC_PERCENTAGE and self.rate_percent <= 0:
-            raise ValidationError({"rate_percent": "Le pourcentage doit etre superieur a zero."})
+            raise ValidationError({"rate_percent": "Le pourcentage doit être supérieur à zéro."})
         if self.calculation_type == self.CALC_FIXED and self.fixed_amount <= 0:
-            raise ValidationError({"fixed_amount": "Le montant fixe doit etre superieur a zero."})
+            raise ValidationError({"fixed_amount": "Le montant fixe doit être supérieur à zéro."})
         if self.rate_percent is not None and self.rate_percent < 0:
-            raise ValidationError({"rate_percent": "Le pourcentage ne peut pas etre negatif."})
+            raise ValidationError({"rate_percent": "Le pourcentage ne peut pas être négatif."})
         if self.fixed_amount is not None and self.fixed_amount < 0:
-            raise ValidationError({"fixed_amount": "Le montant fixe ne peut pas etre negatif."})
+            raise ValidationError({"fixed_amount": "Le montant fixe ne peut pas être négatif."})
 
     def save(self, *args, **kwargs):
         self.rate_percent = _money(self.rate_percent)
@@ -567,7 +567,7 @@ class PayrollSlip(models.Model):
     STATUS_PAID = "paid"
     STATUS_CHOICES = (
         (STATUS_DRAFT, "Brouillon"),
-        (STATUS_REVIEWED, "Verifie"),
+        (STATUS_REVIEWED, "Vérifié"),
         (STATUS_APPROVED, "Approuve"),
         (STATUS_PAID, "Paye"),
     )
@@ -689,13 +689,13 @@ class PayrollSlip(models.Model):
         if self.employee_id and not self.gym_id:
             self.gym = self.employee.gym
         if self.employee_id and self.gym_id and self.employee.gym_id != self.gym_id:
-            raise ValidationError({"employee": "L'employe doit appartenir au gym du bulletin."})
+            raise ValidationError({"employee": "L'employé doit appartenir au gym du bulletin."})
         if self.month is not None and (self.month < 1 or self.month > 12):
-            raise ValidationError({"month": "Le mois doit etre compris entre 1 et 12."})
+            raise ValidationError({"month": "Le mois doit être compris entre 1 et 12."})
         for field_name in ["present_days", "paid_leave_days", "unpaid_leave_days"]:
             value = getattr(self, field_name)
             if value is not None and value < 0:
-                raise ValidationError({field_name: "La valeur ne peut pas etre negative."})
+                raise ValidationError({field_name: "La valeur ne peut pas être négative."})
         for field_name in [
             "base_salary",
             "bonus_total",
@@ -711,9 +711,9 @@ class PayrollSlip(models.Model):
         ]:
             value = getattr(self, field_name)
             if value is not None and value < 0:
-                raise ValidationError({field_name: "Le montant ne peut pas etre negatif."})
+                raise ValidationError({field_name: "Le montant ne peut pas être négatif."})
         if self.status == self.STATUS_PAID and not self.payment_record_id:
-            raise ValidationError({"payment_record": "Un bulletin paye doit etre lie a un paiement."})
+            raise ValidationError({"payment_record": "Un bulletin payé doit être lié à un paiement."})
 
     def recalculate_from_employee(self):
         self.compensation_type = self.employee.compensation_type
@@ -768,16 +768,16 @@ class PayrollSlip(models.Model):
 
     def review(self, user):
         if self.status == self.STATUS_PAID:
-            raise ValidationError("Le bulletin est deja paye.")
+            raise ValidationError("Le bulletin est déjà payé.")
         self.status = self.STATUS_REVIEWED
         self.reviewed_at = timezone.now()
         self.reviewed_by = user
 
     def approve(self, user):
         if self.status == self.STATUS_PAID:
-            raise ValidationError("Le bulletin est deja paye.")
+            raise ValidationError("Le bulletin est déjà payé.")
         if self.status == self.STATUS_DRAFT:
-            raise ValidationError("Le bulletin doit d'abord etre verifie.")
+            raise ValidationError("Le bulletin doit d'abord être vérifié.")
         self.status = self.STATUS_APPROVED
         self.approved_at = timezone.now()
         self.approved_by = user
@@ -841,7 +841,7 @@ class PayrollWorkflowLog(models.Model):
     ACTION_APPROVE = "approve"
     ACTION_PAY = "pay"
     ACTION_CHOICES = (
-        (ACTION_REVIEW, "Verification"),
+        (ACTION_REVIEW, "Vérification"),
         (ACTION_APPROVE, "Approbation"),
         (ACTION_PAY, "Paiement"),
     )

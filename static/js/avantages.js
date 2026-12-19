@@ -51,7 +51,7 @@
 
         if (!etat.abonnement_actif && etat.soldes.length) {
             html += '<div class="alert alert-warning py-2 small mb-2">'
-                + "Pas d'abonnement actif : le solde est conserve et redeviendra utilisable au prochain paiement."
+                + "Pas d'abonnement actif : le solde est conservé et redeviendra utilisable au prochain paiement."
                 + '</div>';
         }
 
@@ -68,7 +68,7 @@
                 action = '<button type="button" class="btn btn-sm btn-success"'
                     + ' data-avantage-quotidien="' + ligne.product_id + '">Remettre 1</button>';
             } else if (ligne.restant <= 0) {
-                action = '<span class="badge bg-success-subtle text-success border">Deja remis aujourd\'hui</span>';
+                action = '<span class="badge bg-success-subtle text-success border">Déjà remis aujourd\'hui</span>';
             } else {
                 action = '<span class="badge bg-light text-muted border">Rupture de stock</span>';
             }
@@ -85,7 +85,7 @@
             if (ligne.remettable) {
                 action = '<input type="number" min="1" max="' + ligne.solde + '" value="1"'
                     + ' class="form-control form-control-sm" style="width:80px;"'
-                    + ' data-avantage-quantite="' + ligne.product_id + '" aria-label="Quantite a remettre">'
+                    + ' data-avantage-quantite="' + ligne.product_id + '" aria-label="Quantité à remettre">'
                     + '<button type="button" class="btn btn-sm btn-outline-success"'
                     + ' data-avantage-remettre="' + ligne.product_id + '">Remettre</button>';
             } else {
@@ -103,7 +103,7 @@
             html += '<div class="small text-muted mt-3 mb-1">Remis aujourd\'hui</div>';
             etat.remises_du_jour.forEach(function (remise) {
                 var fin = remise.annulee
-                    ? '<span class="badge bg-light text-muted border">annulee</span>'
+                    ? '<span class="badge bg-light text-muted border">annulée</span>'
                     : '<button type="button" class="btn btn-sm btn-link text-danger p-0"'
                         + ' data-avantage-annuler="' + echapper(remise.url_annuler) + '">Annuler</button>';
                 html += '<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 small py-1">'
@@ -142,7 +142,7 @@
             })
             .catch(function () {
                 dessiner(conteneur, conteneur._etatAvantages);
-                afficherMessage(conteneur, false, "La demande n'a pas pu aboutir. Reessayez.");
+                afficherMessage(conteneur, false, "La demande n'a pas pu aboutir. Réessayez.");
             });
     }
 

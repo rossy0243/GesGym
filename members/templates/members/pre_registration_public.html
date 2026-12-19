@@ -141,14 +141,14 @@
                             <span class="material-icons" style="font-size:16px;">verified</span>
                             {{ organization.name }}
                         </span>
-                        <h1>Preinscription membre</h1>
+                        <h1>Préinscription membre</h1>
                         <p>
                             Remplissez ce formulaire pour demander votre inscription chez
-                            <strong>{{ gym.name }}</strong>. L'equipe confirmera votre fiche depuis le systeme.
+                            <strong>{{ gym.name }}</strong>. L'équipe confirmera votre fiche depuis le système.
                         </p>
                         <p class="mb-0">
                             Votre demande reste valable pendant <strong>7 jours</strong>.
-                            Passe ce delai, elle sera automatiquement supprimee si elle n'est pas confirmee.
+                            Passé ce délai, elle sera automatiquement supprimée si elle n'est pas confirmée.
                         </p>
                     </aside>
                 </div>
@@ -159,13 +159,13 @@
                                 <div class="d-flex align-items-start gap-3">
                                     <span class="material-icons" style="font-size:36px;">check_circle</span>
                                     <div>
-                                        <h2 class="h4 mb-2">Demande envoyee</h2>
+                                        <h2 class="h4 mb-2">Demande envoyée</h2>
                                         <p class="mb-2">
                                             Merci {{ saved_pre_registration.first_name }}.
-                                            Votre preinscription est bien en attente de confirmation.
+                                            Votre préinscription est bien en attente de confirmation.
                                         </p>
                                         <p class="mb-0">
-                                            Validite jusqu'au
+                                            Validité jusqu'au
                                             <strong>{{ saved_pre_registration.expires_at|date:"d/m/Y H:i" }}</strong>.
                                         </p>
                                     </div>
@@ -174,7 +174,7 @@
                         {% else %}
                             <h2 class="mb-2">Vos informations</h2>
                             <p class="text-muted mb-4">
-                                Ces donnees servent uniquement a preparer votre fiche membre.
+                                Ces données servent uniquement à préparer votre fiche membre.
                             </p>
 
                             <form method="post" novalidate>
@@ -190,7 +190,7 @@
 
                                 <div class="row g-3">
                                     <div class="col-md-6">
-                                        <label class="form-label">Prenom <span class="text-danger">*</span></label>
+                                        <label class="form-label">Prénom <span class="text-danger">*</span></label>
                                         {{ form.first_name }}
                                         {% for error in form.first_name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
                                     </div>
@@ -200,7 +200,7 @@
                                         {% for error in form.last_name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label">Telephone <span class="text-danger">*</span></label>
+                                        <label class="form-label">Téléphone <span class="text-danger">*</span></label>
                                         {{ form.phone }}
                                         {% for error in form.phone.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
                                     </div>
@@ -217,7 +217,7 @@
                                 </div>
 
                                 <button type="submit" class="btn pre-registration-submit w-100 mt-4">
-                                    Envoyer ma preinscription
+                                    Envoyer ma préinscription
                                 </button>
                             </form>
                         {% endif %}

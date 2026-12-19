@@ -100,14 +100,14 @@ class Member(models.Model):
     # Qui a inscrit ce membre, et par quel chemin. Le journal sensible garde
     # deja la trace de l'action, mais il se filtre par periode : quand une
     # fiche pose question des mois plus tard, la reponse doit se lire sur la
-    # fiche elle-meme, pas se retrouver dans un journal.
+    # fiche elle-même, pas se retrouver dans un journal.
     SOURCE_MANUAL = "manual"
     SOURCE_PRE_REGISTRATION = "pre_registration"
     SOURCE_OTHER = "other"
     SOURCE_CHOICES = (
         (SOURCE_MANUAL, "Saisie directe"),
-        (SOURCE_PRE_REGISTRATION, "Preinscription confirmee"),
-        (SOURCE_OTHER, "Autre / reprise de donnees"),
+        (SOURCE_PRE_REGISTRATION, "Préinscription confirmée"),
+        (SOURCE_OTHER, "Autre / reprise de données"),
     )
 
     created_by = models.ForeignKey(
@@ -179,7 +179,7 @@ class Member(models.Model):
 
         Sans cette mention, l'accueil croirait le membre impaye et le
         relancerait, alors qu'il a regle d'avance pour le mois prochain. Il
-        reste bien sans abonnement actif : la porte lui est refusee jusqu'a la
+        reste bien sans abonnement actif : la porte lui est refusee jusqu'à la
         date de debut, ce qui est le comportement voulu.
         """
         today = timezone.localdate()
@@ -313,8 +313,8 @@ class MemberGoal(models.Model):
     STARTER_COACH = "coach"
 
     STARTER_CHOICES = (
-        (STARTER_MEMBER, "Le membre commence les releves"),
-        (STARTER_COACH, "Le coach commence les releves"),
+        (STARTER_MEMBER, "Le membre commence les relevés"),
+        (STARTER_COACH, "Le coach commence les relevés"),
     )
 
     STATUS_ACTIVE = "active"
@@ -380,9 +380,9 @@ class MemberGoal(models.Model):
     def clean(self):
         super().clean()
         if self.gym_id and self.member_id and self.member.gym_id != self.gym_id:
-            raise models.ValidationError("L'objectif doit appartenir au meme gym que le membre.")
+            raise models.ValidationError("L'objectif doit appartenir au même gym que le membre.")
         if self.target_weight and self.target_weight <= 0:
-            raise models.ValidationError("Le poids cible doit etre superieur a zero.")
+            raise models.ValidationError("Le poids cible doit être supérieur à zéro.")
         if self.note:
             self.note = self.note.strip()
 
@@ -507,13 +507,13 @@ class MemberWeightMeasurement(models.Model):
     def clean(self):
         super().clean()
         if self.gym_id and self.member_id and self.member.gym_id != self.gym_id:
-            raise models.ValidationError("La mesure doit appartenir au meme gym que le membre.")
+            raise models.ValidationError("La mesure doit appartenir au même gym que le membre.")
         if self.goal_id and self.member_id and self.goal.member_id != self.member_id:
-            raise models.ValidationError("La mesure doit viser le meme membre que l'objectif.")
+            raise models.ValidationError("La mesure doit viser le même membre que l'objectif.")
         if self.goal_id and self.gym_id and self.goal.gym_id != self.gym_id:
-            raise models.ValidationError("La mesure doit appartenir au meme gym que l'objectif.")
+            raise models.ValidationError("La mesure doit appartenir au même gym que l'objectif.")
         if self.weight and self.weight <= 0:
-            raise models.ValidationError("Le poids releve doit etre superieur a zero.")
+            raise models.ValidationError("Le poids relevé doit être supérieur à zéro.")
         if self.note:
             self.note = self.note.strip()
 
@@ -557,7 +557,7 @@ class MemberPreRegistrationLink(models.Model):
         ordering = ["-created_at"]
 
     def __str__(self):
-        return f"Lien preinscription - {self.gym}"
+        return f"Lien préinscription - {self.gym}"
 
     def regenerate_token(self, save=True):
         """
@@ -586,13 +586,13 @@ class MemberPreRegistration(models.Model):
 
     STATUS_CHOICES = (
         (STATUS_PENDING, "En attente"),
-        (STATUS_CONFIRMED, "Confirmee"),
-        (STATUS_CANCELLED, "Annulee"),
-        (STATUS_EXPIRED, "Expiree"),
+        (STATUS_CONFIRMED, "Confirmée"),
+        (STATUS_CANCELLED, "Annulée"),
+        (STATUS_EXPIRED, "Expirée"),
     )
 
     DUPLICATE_MEMBER_ERROR = (
-        "Un membre existe deja avec ces coordonnees dans cette salle."
+        "Un membre existe déjà avec ces coordonnées dans cette salle."
     )
 
     gym = models.ForeignKey(
@@ -715,9 +715,9 @@ class MemberPreRegistration(models.Model):
 
     def confirm(self, confirmed_by):
         if self.is_expired:
-            raise ValueError("Cette preinscription a expire.")
+            raise ValueError("Cette préinscription a expiré.")
         if self.status != self.STATUS_PENDING:
-            raise ValueError("Cette preinscription n'est plus en attente.")
+            raise ValueError("Cette préinscription n'est plus en attente.")
         # Controle porte par le modele et non par la vue : un appel direct
         # (script, admin) ne doit pas pouvoir creer un membre en double.
         if self.conflicting_member() is not None:
@@ -754,7 +754,7 @@ class MemberPreRegistration(models.Model):
     def cancel(self, cancelled_by):
         """Refus d'une demande en attente, avec son auteur."""
         if self.status != self.STATUS_PENDING:
-            raise ValueError("Cette preinscription n'est plus en attente.")
+            raise ValueError("Cette préinscription n'est plus en attente.")
 
         self.status = self.STATUS_CANCELLED
         self.cancelled_at = timezone.now()
@@ -807,12 +807,12 @@ class GuestPass(models.Model):
         verbose_name="Membre qui invite",
     )
 
-    guest_name = models.CharField(max_length=120, verbose_name="Nom de l'invite")
+    guest_name = models.CharField(max_length=120, verbose_name="Nom de l'invité")
     guest_phone = models.CharField(
         max_length=30,
         db_index=True,
-        verbose_name="Telephone de l'invite",
-        help_text="Sert a reperer une personne invitee trop souvent.",
+        verbose_name="Téléphone de l'invité",
+        help_text="Sert à repérer une personne invitée trop souvent.",
     )
 
     code = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
@@ -828,8 +828,8 @@ class GuestPass(models.Model):
 
     reassigned_count = models.PositiveIntegerField(
         default=0,
-        verbose_name="Reattributions",
-        help_text="Nombre de fois que le carnet a change de destinataire.",
+        verbose_name="Réattributions",
+        help_text="Nombre de fois que le carnet a changé de destinataire.",
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -851,7 +851,7 @@ class GuestPass(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.guest_name} (invite par {self.host})"
+        return f"{self.guest_name} (invité par {self.host})"
 
     def save(self, *args, **kwargs):
         if not self.expires_at:
@@ -887,7 +887,7 @@ class GuestPass(models.Model):
     def state_label(self):
         return {
             "actif": "Actif",
-            "epuise": "Epuise",
+            "epuise": "Épuisé",
             "caduc": "Caduc",
         }[self.state]
 

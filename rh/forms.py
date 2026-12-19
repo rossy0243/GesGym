@@ -27,7 +27,7 @@ class EmployeeForm(forms.ModelForm):
         widgets = {
             "name": forms.TextInput(attrs={"class": "form-control", "placeholder": "Nom complet"}),
             "role": forms.Select(attrs={"class": "form-select"}),
-            "phone": forms.TextInput(attrs={"class": "form-control", "placeholder": "Numero de telephone"}),
+            "phone": forms.TextInput(attrs={"class": "form-control", "placeholder": "Numéro de téléphone"}),
             "email": forms.EmailInput(attrs={"class": "form-control", "placeholder": "Email"}),
             "compensation_type": forms.Select(attrs={"class": "form-select"}),
             "daily_salary": forms.NumberInput(
@@ -40,10 +40,10 @@ class EmployeeForm(forms.ModelForm):
         }
         labels = {
             "name": "Nom",
-            "role": "Role",
-            "phone": "Telephone",
+            "role": "Rôle",
+            "phone": "Téléphone",
             "email": "Email",
-            "compensation_type": "Mode de remuneration",
+            "compensation_type": "Mode de rémunération",
             "daily_salary": "Salaire journalier (CDF)",
             "monthly_salary": "Salaire mensuel fixe (CDF)",
             "is_active": "Actif",
@@ -105,14 +105,14 @@ class PaymentForm(forms.ModelForm):
         fields = ["payment_method", "reference", "notes"]
         widgets = {
             "payment_method": forms.Select(attrs={"class": "form-select"}),
-            "reference": forms.TextInput(attrs={"class": "form-control", "placeholder": "Numero de recu/virement"}),
+            "reference": forms.TextInput(attrs={"class": "form-control", "placeholder": "Numéro de reçu/virement"}),
             "notes": forms.Textarea(
-                attrs={"class": "form-control", "rows": 3, "placeholder": "Notes supplementaires"}
+                attrs={"class": "form-control", "rows": 3, "placeholder": "Notes supplémentaires"}
             ),
         }
         labels = {
             "payment_method": "Mode de paiement",
-            "reference": "Reference",
+            "reference": "Référence",
             "notes": "Notes",
         }
 
@@ -129,7 +129,7 @@ class PayrollAdjustmentForm(forms.ModelForm):
         }
         labels = {
             "adjustment_type": "Type",
-            "label": "Libelle",
+            "label": "Libellé",
             "amount": "Montant (CDF)",
             "notes": "Notes",
         }
@@ -147,8 +147,8 @@ class LeaveRequestForm(forms.ModelForm):
             "status": forms.Select(attrs={"class": "form-select"}),
         }
         labels = {
-            "leave_type": "Type de conge",
-            "start_date": "Debut",
+            "leave_type": "Type de congé",
+            "start_date": "Début",
             "end_date": "Fin",
             "reason": "Motif",
             "status": "Statut",
@@ -189,8 +189,8 @@ class PayrollContributionRuleForm(forms.ModelForm):
             "is_active": forms.CheckboxInput(attrs={"class": "form-check-input"}),
         }
         labels = {
-            "name": "Libelle",
-            "party": "Portee",
+            "name": "Libellé",
+            "party": "Portée",
             "calculation_type": "Mode de calcul",
             "rate_percent": "Pourcentage",
             "fixed_amount": "Montant fixe (CDF)",

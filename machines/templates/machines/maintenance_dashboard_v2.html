@@ -16,7 +16,7 @@
     <div class="page-header-right ms-auto">
         <div class="d-flex align-items-center gap-2 flex-wrap">
             <form method="get" class="d-flex align-items-center gap-2">
-                <label class="form-label small text-muted mb-0">Periode</label>
+                <label class="form-label small text-muted mb-0">Période</label>
                 <select name="period" class="form-select form-select-sm" onchange="this.form.submit()">
                     {% for value, label in period_choices %}
                     <option value="{{ value }}" {% if selected_period == value %}selected{% endif %}>{{ label }}</option>
@@ -109,7 +109,7 @@
                     <span class="material-icons">speed</span>
                 </div>
                 <div>
-                    <div class="fs-12 text-muted">Disponibilite</div>
+                    <div class="fs-12 text-muted">Disponibilité</div>
                     <h4 class="mb-0">{{ availability_rate }}%</h4>
                 </div>
             </div>
@@ -122,7 +122,7 @@
                     <span class="material-icons">build_circle</span>
                 </div>
                 <div>
-                    <div class="fs-12 text-muted">Interventions periode</div>
+                    <div class="fs-12 text-muted">Interventions période</div>
                     <h4 class="mb-0">{{ period_maintenances }}</h4>
                 </div>
             </div>
@@ -135,7 +135,7 @@
                     <span class="material-icons">payments</span>
                 </div>
                 <div>
-                    <div class="fs-12 text-muted">Cout periode</div>
+                    <div class="fs-12 text-muted">Coût période</div>
                     <h4 class="mb-0">{{ period_maintenance_cost|floatformat:0 }} CDF</h4>
                 </div>
             </div>
@@ -146,7 +146,7 @@
 <div class="row g-3 mb-4">
     <div class="col-xl-4">
         <div class="machine-dashboard-card p-4">
-            <h5 class="mb-3">Etat du parc</h5>
+            <h5 class="mb-3">État du parc</h5>
             <div class="status-track mb-3">
                 <div class="status-segment bg-success" style="width: {{ machines_ok_percent }}%"></div>
                 <div class="status-segment bg-warning" style="width: {{ machines_maintenance_percent }}%"></div>
@@ -165,7 +165,7 @@
                 <strong>{{ machines_by_status.broken }}</strong>
             </div>
             <div class="list-metric">
-                <span class="text-muted">Machines a surveiller</span>
+                <span class="text-muted">Machines à surveiller</span>
                 <strong>{{ attention_count }}</strong>
             </div>
         </div>
@@ -180,24 +180,24 @@
                 <strong>{{ machine.maintenance_count }}</strong>
             </div>
             {% empty %}
-            <div class="text-center text-muted py-4">Aucune maintenance enregistree</div>
+            <div class="text-center text-muted py-4">Aucune maintenance enregistrée</div>
             {% endfor %}
         </div>
     </div>
 
     <div class="col-xl-4">
         <div class="machine-dashboard-card p-4">
-            <h5 class="mb-3">Couts par machine</h5>
+            <h5 class="mb-3">Coûts par machine</h5>
             {% for item in maintenance_cost_by_machine %}
             <div class="list-metric">
                 <span>{{ item.machine__name }}</span>
                 <strong>{{ item.total_cost|default:0|floatformat:0 }} CDF</strong>
             </div>
             {% empty %}
-            <div class="text-center text-muted py-4">Aucun cout sur la periode</div>
+            <div class="text-center text-muted py-4">Aucun coût sur la période</div>
             {% endfor %}
             <div class="list-metric mt-2">
-                <span class="text-muted">Cout moyen periode</span>
+                <span class="text-muted">Coût moyen période</span>
                 <strong>{{ average_maintenance_cost|floatformat:0 }} CDF</strong>
             </div>
         </div>
@@ -207,9 +207,9 @@
 {% if upcoming_maintenances %}
 <div class="machine-dashboard-card mb-4">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">Maintenances a venir</h5>
+        <h5 class="mb-0">Maintenances à venir</h5>
         <a href="{% url 'core:settings' %}?tab=salle" class="btn btn-sm btn-light-brand">
-            Regler la prevenance
+            Régler la prévenance
         </a>
     </div>
     <div class="card-body p-0">
@@ -218,8 +218,8 @@
                 <thead class="table-light">
                     <tr>
                         <th>Machine</th>
-                        <th>Echeance</th>
-                        <th>Delai</th>
+                        <th>Échéance</th>
+                        <th>Délai</th>
                         <th>Rythme</th>
                     </tr>
                 </thead>
@@ -247,7 +247,7 @@
 
 <div class="machine-dashboard-card">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">Dernieres maintenances</h5>
+        <h5 class="mb-0">Dernières maintenances</h5>
         <a href="{% url 'machines:maintenance_list' %}" class="btn btn-sm btn-light-brand">Voir tout</a>
     </div>
     <div class="card-body p-0">
@@ -258,7 +258,7 @@
                         <th>Date</th>
                         <th>Machine</th>
                         <th>Description</th>
-                        <th>Cout</th>
+                        <th>Coût</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -271,7 +271,7 @@
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="4" class="text-center text-muted py-4">Aucune maintenance recente</td>
+                        <td colspan="4" class="text-center text-muted py-4">Aucune maintenance récente</td>
                     </tr>
                     {% endfor %}
                 </tbody>

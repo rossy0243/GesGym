@@ -37,7 +37,7 @@ class Machine(models.Model):
         (STATUS_OK, "OK"),
         (STATUS_MAINTENANCE, "Maintenance"),
         (STATUS_BROKEN, "En panne"),
-        (STATUS_DECLASSED, "Declasse"),
+        (STATUS_DECLASSED, "Déclassé"),
     )
 
     gym = models.ForeignKey(
@@ -71,7 +71,7 @@ class Machine(models.Model):
         null=True,
         blank=True,
         verbose_name="Intervalle de maintenance (jours)",
-        help_text="Laisser vide si cet equipement n'a pas d'entretien periodique.",
+        help_text="Laisser vide si cet équipement n'a pas d'entretien périodique.",
     )
 
     # Le declassement sort l'equipement du parc sans effacer son passe : les
@@ -79,14 +79,14 @@ class Machine(models.Model):
     declassed_on = models.DateField(
         null=True,
         blank=True,
-        verbose_name="Declasse le",
+        verbose_name="Déclassé le",
     )
 
     declassed_reason = models.CharField(
         max_length=255,
         blank=True,
         default="",
-        verbose_name="Motif du declassement",
+        verbose_name="Motif du déclassement",
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -135,24 +135,24 @@ class Machine(models.Model):
             raise ValidationError({
                 "maintenance_interval_days":
                     "Un accessoire ne s'entretient pas : laissez l'intervalle vide, "
-                    "ou declarez cet equipement comme machine."
+                    "ou déclarez cet équipement comme machine."
             })
 
         if self.is_accessory and self.status == self.STATUS_MAINTENANCE:
             raise ValidationError({
                 "status":
                     "Un accessoire ne passe pas en maintenance. "
-                    "Declassez-le s'il est hors d'usage."
+                    "Déclassez-le s'il est hors d'usage."
             })
 
         if self.is_declassed and not self.declassed_on:
             raise ValidationError({
-                "declassed_on": "Un equipement declasse doit porter sa date de declassement."
+                "declassed_on": "Un équipement déclassé doit porter sa date de déclassement."
             })
 
         if not self.is_declassed and (self.declassed_on or self.declassed_reason):
             raise ValidationError(
-                "Un equipement en service ne peut pas porter de declassement."
+                "Un équipement en service ne peut pas porter de déclassement."
             )
 
     # --- Maintenance ---------------------------------------------------------
@@ -197,7 +197,7 @@ class MaintenanceLog(models.Model):
     """
     Historique des maintenances machines.
 
-    Reserve aux machines encore au parc : un accessoire ne se repare pas, et
+    Réservé aux machines encore au parc : un accessoire ne se répare pas, et
     un equipement declasse n'a plus a coûter d'entretien.
     """
 
@@ -232,23 +232,23 @@ class MaintenanceLog(models.Model):
     def clean(self):
         super().clean()
         if self.cost is not None and self.cost < 0:
-            raise ValidationError({"cost": "Le cout ne peut pas etre negatif."})
+            raise ValidationError({"cost": "Le coût ne peut pas être négatif."})
 
         if self.machine_id and self.machine.is_accessory:
             raise ValidationError(
-                "Un accessoire ne s'entretient pas : il se declasse quand il est hors d'usage."
+                "Un accessoire ne s'entretient pas : il se déclasse quand il est hors d'usage."
             )
 
         if self.machine_id and self.machine.is_declassed:
             raise ValidationError(
-                "Cet equipement est declasse : remettez-le en service avant d'y engager une depense."
+                "Cet équipement est déclassé : remettez-le en service avant d'y engager une dépense."
             )
 
         if self.pos_payment_id:
             if self.pos_payment.gym_id != self.machine.gym_id:
-                raise ValidationError({"pos_payment": "Le paiement POS doit appartenir au meme gym."})
+                raise ValidationError({"pos_payment": "Le paiement POS doit appartenir au même gym."})
             if self.pos_payment.type != "out" or self.pos_payment.category != "maintenance":
-                raise ValidationError({"pos_payment": "Le paiement POS doit etre une sortie de maintenance."})
+                raise ValidationError({"pos_payment": "Le paiement POS doit être une sortie de maintenance."})
 
     def save(self, *args, **kwargs):
         self.full_clean()

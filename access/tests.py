@@ -392,7 +392,7 @@ class AccessControlTests(TestCase):
         self.assertFalse(payload["access"])
         self.assertEqual(
             payload["reason"],
-            f"Abonnement valable a partir du {(today + timedelta(days=2)):%d/%m/%Y}",
+            f"Abonnement valable à partir du {(today + timedelta(days=2)):%d/%m/%Y}",
         )
 
     def test_realtime_access_is_scoped_to_current_gym(self):
@@ -507,7 +507,7 @@ class AccessDeviceWebhookTests(TestCase):
         )
         self.device = AccessDevice.objects.create(
             gym=self.gym,
-            name="Entree principale",
+            name="Entrée principale",
             host="192.168.1.64",
             username="admin",
             password="secret",
@@ -572,7 +572,7 @@ class AccessDeviceWebhookTests(TestCase):
         log = AccessLog.objects.get(member=self.member)
         self.assertEqual(log.gym, self.gym)
         self.assertEqual(log.device, self.device)
-        self.assertEqual(log.device_used, "Entree principale")
+        self.assertEqual(log.device_used, "Entrée principale")
         self.assertIsNone(log.scanned_by)
 
     def test_scan_marks_device_as_seen(self):
@@ -766,7 +766,7 @@ class DashboardDoorOpeningTests(TestCase):
         """
         L'application commande le relais quand le passage vient d'un QR code :
         garder la porte fermee a donc un effet reel, contrairement au cas du
-        visage ou le lecteur a deja ouvert de lui-meme.
+        visage ou le lecteur a deja ouvert de lui-même.
         """
         with patch("access.hikvision.HikvisionClient.open_door"):
             self._scan(self.member.qr_code)
@@ -917,7 +917,7 @@ class AccessRefusalReasonTests(TestCase):
 
         self.assertEqual(
             self._reason(),
-            f"Abonnement echu le {(self.today - timedelta(days=12)):%d/%m/%Y}",
+            f"Abonnement échu le {(self.today - timedelta(days=12)):%d/%m/%Y}",
         )
 
     def test_a_future_subscription_gives_its_start_date(self):
@@ -932,7 +932,7 @@ class AccessRefusalReasonTests(TestCase):
 
         self.assertEqual(
             self._reason(),
-            f"Abonnement valable a partir du {(self.today + timedelta(days=5)):%d/%m/%Y}",
+            f"Abonnement valable à partir du {(self.today + timedelta(days=5)):%d/%m/%Y}",
         )
 
     def test_a_paused_subscription_wins_over_an_old_expired_one(self):
@@ -971,7 +971,7 @@ class AccessRefusalReasonTests(TestCase):
 
         log = AccessLog.objects.get(member=self.member)
         self.assertFalse(log.access_granted)
-        self.assertIn("Abonnement echu", log.denial_reason)
+        self.assertIn("Abonnement échu", log.denial_reason)
 
     def test_a_suspended_member_keeps_its_own_reason(self):
         Member.objects.filter(pk=self.member.pk).update(status="suspended")
@@ -1112,7 +1112,7 @@ class FaceEnrollmentServiceTests(TestCase):
         with patch.object(
             hikvision.HikvisionClient,
             "upsert_user",
-            side_effect=hikvision.HikvisionUnreachable("cable arrache"),
+            side_effect=hikvision.HikvisionUnreachable("câble arrache"),
         ):
             resultats = enrollment.propager(self.member)
 
@@ -1140,7 +1140,7 @@ class FaceEnrollmentServiceTests(TestCase):
             with self.assertRaises(enrollment.EnrollmentError) as capture:
                 enrollment.inscrire_membre(self.device, self.member, tampon.getvalue())
 
-        self.assertIn("fiche est enregistree", str(capture.exception))
+        self.assertIn("fiche est enregistrée", str(capture.exception))
 
     def _refus_du_lecteur(self, corps):
         """Enrole un visage que le lecteur refuse, et rend le message affiche."""
@@ -1165,7 +1165,7 @@ class FaceEnrollmentServiceTests(TestCase):
             'HTTP 400 : { "subStatusCode": "alreadyExistThisFace" }'
         )
 
-        self.assertIn("deja enregistre sous une autre fiche", message)
+        self.assertIn("déjà enregistré sous une autre fiche", message)
         self.assertNotIn("aucun visage", message.lower())
 
     def test_that_refusal_says_where_to_look(self):
@@ -1175,14 +1175,14 @@ class FaceEnrollmentServiceTests(TestCase):
             'HTTP 400 : { "subStatusCode": "alreadyExistThisFace" }'
         )
 
-        self.assertIn("creee a la main", message)
+        self.assertIn("créée à la main", message)
 
     def test_a_face_too_blurred_asks_for_better_light(self):
         message = self._refus_du_lecteur(
             'HTTP 400 : { "subStatusCode": "lowScoreOfFaceQuality" }'
         )
 
-        self.assertIn("qualite", message)
+        self.assertIn("qualité", message)
         self.assertIn("contre-jour", message)
 
     def test_an_image_without_a_face_still_says_so(self):
@@ -1209,7 +1209,7 @@ class FaceEnrollmentServiceTests(TestCase):
             "quelqueChoseDeJamaisVu",
         ):
             with self.subTest(corps=corps):
-                self.assertIn("fiche est enregistree", self._refus_du_lecteur(corps))
+                self.assertIn("fiche est enregistrée", self._refus_du_lecteur(corps))
 
     def test_a_file_that_is_not_an_image_is_caught_before_the_reader(self):
         with patch.object(hikvision.HikvisionClient, "upsert_user"), patch.object(
@@ -1226,11 +1226,11 @@ class FaceEnrollmentScreenTests(TestCase):
 
     def setUp(self):
         self.organization = Organization.objects.create(
-            name="Org Ecran", slug="org-ecran"
+            name="Org Écran", slug="org-ecran"
         )
         self.gym = Gym.objects.create(
             organization=self.organization,
-            name="Gym Ecran",
+            name="Gym Écran",
             slug="gym-ecran",
             subdomain="gym-ecran",
         )
@@ -1440,11 +1440,11 @@ class FaceEventWebhookTests(TestCase):
 
     def setUp(self):
         self.organization = Organization.objects.create(
-            name="Org Remontee", slug="org-remontee"
+            name="Org Remontée", slug="org-remontee"
         )
         self.gym = Gym.objects.create(
             organization=self.organization,
-            name="Gym Remontee",
+            name="Gym Remontée",
             slug="gym-remontee",
             subdomain="gym-remontee",
         )
@@ -1633,7 +1633,7 @@ class ReaderDeclarationTests(TestCase):
         with patch.object(
             hikvision.HikvisionClient,
             "set_event_notification",
-            side_effect=hikvision.HikvisionUnreachable("cable arrache"),
+            side_effect=hikvision.HikvisionUnreachable("câble arrache"),
         ):
             with self.assertRaises(enrollment.EnrollmentError) as capture:
                 enrollment.declarer_application(self.device, 8000, adresse="10.0.0.1")
@@ -1694,7 +1694,7 @@ class ReaderDeclarationTests(TestCase):
         self.assertIn("/httpHosts/1", appel.args[0])
 
     def test_a_host_name_longer_than_the_hardware_limit_is_refused(self):
-        # Le lecteur annonce hostName max=64 : au-dela il tronque en silence.
+        # Le lecteur annonce hostName max=64 : au-delà il tronque en silence.
         client = hikvision.HikvisionClient("10.0.0.9", "admin", "x")
 
         with self.assertRaises(hikvision.HikvisionError) as capture:
@@ -1780,8 +1780,8 @@ class DeviceScreenMessagesTests(TestCase):
             response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Acces accorde")
-        self.assertContains(response, "Acces refuse")
+        self.assertContains(response, "Accès accordé")
+        self.assertContains(response, "Accès refusé")
         self.assertContains(response, "Visage inconnu")
 
     def test_the_screen_warns_that_the_reader_shows_plain_text(self):
@@ -1802,7 +1802,7 @@ class DeviceScreenMessagesTests(TestCase):
         with patch.object(
             hikvision.HikvisionClient,
             "get_custom_prompt",
-            side_effect=hikvision.HikvisionUnreachable("cable arrache"),
+            side_effect=hikvision.HikvisionUnreachable("câble arrache"),
         ):
             response = self.client.get(self.url)
 
@@ -1847,7 +1847,7 @@ class DeviceScreenMessagesTests(TestCase):
             )
 
         ecriture.assert_not_called()
-        self.assertContains(response, "depasse 16 caracteres")
+        self.assertContains(response, "dépasse 16 caractères")
 
     def test_unchecking_gives_the_reader_back_its_own_messages(self):
         with self._lecture(), patch.object(
@@ -2334,7 +2334,7 @@ class DeviceAnnounceButtonTests(TestCase):
         with patch.object(
             hikvision.HikvisionClient,
             "set_event_notification",
-            side_effect=hikvision.HikvisionUnreachable("cable arrache"),
+            side_effect=hikvision.HikvisionUnreachable("câble arrache"),
         ):
             reponse = self.client.post(self.url)
 
@@ -2435,7 +2435,7 @@ class TunnelledDeviceTests(TestCase):
         with self.assertRaises(ValidationError) as capture:
             lecteur.full_clean(exclude=["webhook_token"])
 
-        self.assertIn("nom d'hote", str(capture.exception))
+        self.assertIn("nom d'hôte", str(capture.exception))
 
     def test_the_client_builds_an_https_url_from_the_hostname(self):
         client = hikvision.HikvisionClient.from_device(self._lecteur())
@@ -2584,7 +2584,7 @@ class OfflineDeviceBannerTests(TestCase):
 
         response = self.client.get(reverse("access:acces_dashboard"))
 
-        self.assertContains(response, "ne repond plus")
+        self.assertContains(response, "ne répond plus")
         self.assertContains(response, "La porte continue de fonctionner")
 
     def test_the_banner_says_what_stops_working(self):
@@ -2608,7 +2608,7 @@ class OfflineDeviceBannerTests(TestCase):
 
         response = self.client.get(reverse("access:acces_dashboard"))
 
-        self.assertNotContains(response, "ne repond plus")
+        self.assertNotContains(response, "ne répond plus")
 
     def test_a_reader_of_another_gym_never_raises_our_banner(self):
         autre = Gym.objects.create(
@@ -2674,7 +2674,7 @@ class ManualDeviceEntryTests(TestCase):
 
     def _creer(self, **extra):
         charge = {
-            "name": "Entree principale",
+            "name": "Entrée principale",
             "host": "192.168.1.188",
             "port": 80,
             "username": "admin",
@@ -2694,7 +2694,7 @@ class ManualDeviceEntryTests(TestCase):
         with patch.object(
             hikvision.HikvisionClient,
             "device_info",
-            side_effect=hikvision.HikvisionUnreachable("hors de portee"),
+            side_effect=hikvision.HikvisionUnreachable("hors de portée"),
         ):
             response = self._creer()
 
@@ -2707,7 +2707,7 @@ class ManualDeviceEntryTests(TestCase):
         with patch.object(
             hikvision.HikvisionClient,
             "device_info",
-            side_effect=hikvision.HikvisionUnreachable("hors de portee"),
+            side_effect=hikvision.HikvisionUnreachable("hors de portée"),
         ):
             response = self._creer()
 
@@ -2721,7 +2721,7 @@ class ManualDeviceEntryTests(TestCase):
         with patch.object(
             hikvision.HikvisionClient,
             "device_info",
-            side_effect=hikvision.HikvisionUnreachable("hors de portee"),
+            side_effect=hikvision.HikvisionUnreachable("hors de portée"),
         ):
             response = self._creer()
 
@@ -2736,7 +2736,7 @@ class ManualDeviceEntryTests(TestCase):
         with patch.object(
             hikvision.HikvisionClient,
             "device_info",
-            side_effect=hikvision.HikvisionUnreachable("hors de portee"),
+            side_effect=hikvision.HikvisionUnreachable("hors de portée"),
         ):
             self._creer(
                 host="salle.exemple.com",
@@ -2754,7 +2754,7 @@ class ManualDeviceEntryTests(TestCase):
         with patch.object(
             hikvision.HikvisionClient,
             "device_info",
-            side_effect=hikvision.HikvisionUnreachable("hors de portee"),
+            side_effect=hikvision.HikvisionUnreachable("hors de portée"),
         ):
             response = self._creer(
                 use_https=True,
@@ -2768,7 +2768,7 @@ class ManualDeviceEntryTests(TestCase):
         with patch.object(
             hikvision.HikvisionClient,
             "device_info",
-            side_effect=hikvision.HikvisionUnreachable("hors de portee"),
+            side_effect=hikvision.HikvisionUnreachable("hors de portée"),
         ):
             response = self._creer(host="salle-royal.exemple.com")
 
@@ -3155,7 +3155,7 @@ class DeviceUpdateTests(TestCase):
             gym=self.gym, module=module, defaults={"is_active": True}
         )
         self.device = AccessDevice.objects.create(
-            gym=self.gym, name="Entree", host="192.168.1.188", port=80,
+            gym=self.gym, name="Entrée", host="192.168.1.188", port=80,
             username="operateur", password="motdepasse-origine",
         )
         self.jeton = self.device.webhook_token
@@ -3172,7 +3172,7 @@ class DeviceUpdateTests(TestCase):
 
     def _modifier(self, **extra):
         charge = {
-            "name": "Entree",
+            "name": "Entrée",
             "host": "exemple.trycloudflare.com",
             "port": 443,
             "use_https": True,
@@ -3183,7 +3183,7 @@ class DeviceUpdateTests(TestCase):
         with patch.object(
             hikvision.HikvisionClient,
             "device_info",
-            side_effect=hikvision.HikvisionUnreachable("hors de portee"),
+            side_effect=hikvision.HikvisionUnreachable("hors de portée"),
         ):
             return self.client.post(
                 reverse("access:device_update", args=[self.device.id]),
@@ -3410,10 +3410,10 @@ class DeviceRoleSplitTests(TestCase):
 
     def setUp(self):
         self.organization = Organization.objects.create(
-            name="Org Roles", slug="org-roles"
+            name="Org Rôles", slug="org-roles"
         )
         self.gym = Gym.objects.create(
-            organization=self.organization, name="Gym Roles",
+            organization=self.organization, name="Gym Rôles",
             slug="gym-roles", subdomain="gym-roles",
         )
         module, _ = Module.objects.get_or_create(
@@ -3423,7 +3423,7 @@ class DeviceRoleSplitTests(TestCase):
             gym=self.gym, module=module, defaults={"is_active": True}
         )
         self.device = AccessDevice.objects.create(
-            gym=self.gym, name="Entree", host="10.0.0.9", password="secret"
+            gym=self.gym, name="Entrée", host="10.0.0.9", password="secret"
         )
         self.member = Member.objects.create(
             gym=self.gym, first_name="Ada", last_name="Mbala",
@@ -3574,7 +3574,7 @@ class ManualDoorOpeningTraceTests(TestCase):
             gym=self.gym, module=module, defaults={"is_active": True}
         )
         self.device = AccessDevice.objects.create(
-            gym=self.gym, name="Entree", host="10.0.0.9", password="secret"
+            gym=self.gym, name="Entrée", host="10.0.0.9", password="secret"
         )
         self.agent = User.objects.create_user(
             username="hotesse", password="pass12345", first_name="Sarah",
@@ -3617,7 +3617,7 @@ class ManualDoorOpeningTraceTests(TestCase):
         with patch.object(
             hikvision.HikvisionClient,
             "open_door",
-            side_effect=hikvision.HikvisionUnreachable("hors de portee"),
+            side_effect=hikvision.HikvisionUnreachable("hors de portée"),
         ):
             self.client.post(reverse("access:device_open_door", args=[self.device.id]))
 
@@ -4073,8 +4073,8 @@ class StaffFaceNumberingTests(TestCase):
             with self.assertRaises(enrollment.EnrollmentError) as capture:
                 enrollment.inscrire_employe(self.device, self.employe, _image_jpeg())
 
-        self.assertIn("fiche est enregistree", str(capture.exception))
-        self.assertIn("deja enregistre sous une autre fiche", str(capture.exception))
+        self.assertIn("fiche est enregistrée", str(capture.exception))
+        self.assertIn("déjà enregistré sous une autre fiche", str(capture.exception))
 
     def test_removing_an_employee_deletes_the_staff_number(self):
         with patch.object(hikvision.HikvisionClient, "delete_user") as retrait:
@@ -4321,7 +4321,7 @@ class StaffFaceScreenTests(TestCase):
         reponse = self._capturer()
 
         self.assertEqual(reponse.status_code, 400)
-        self.assertIn("desactive", reponse.json()["error"])
+        self.assertIn("désactivé", reponse.json()["error"])
 
     def test_removal_takes_the_employee_off_the_readers(self):
         with patch.object(hikvision.HikvisionClient, "delete_user") as retrait:
@@ -4385,7 +4385,7 @@ class StaffDepartureTests(TestCase):
         return reponse, retrait
 
     def _lecteur_injoignable(self):
-        return {"side_effect": hikvision.HikvisionUnreachable("cable arrache")}
+        return {"side_effect": hikvision.HikvisionUnreachable("câble arrache")}
 
     def _alertes(self):
         return self.client.get(reverse("core:gym_dashboard", args=[self.gym.id])).context["alertes_urgentes"]
@@ -4417,7 +4417,7 @@ class StaffDepartureTests(TestCase):
 
         retrait.assert_called_once_with(self.numero)
         self.assertFalse(self.Fiche.objects.exists())
-        self.assertContains(reponse, "a ete retire du lecteur")
+        self.assertContains(reponse, "a été retiré du lecteur")
 
     def test_deactivating_through_the_form_removes_it_too(self):
         self._inscrire()
@@ -4833,7 +4833,7 @@ class StaffSwitchFromMemberTests(TestCase):
                 follow=True,
             )
 
-        self.assertContains(reponse, "historique est conserve")
+        self.assertContains(reponse, "historique est conservé")
         self.faux_membre.refresh_from_db()
         self.assertFalse(self.faux_membre.is_active)
         trace = SensitiveActivityLog.objects.get(action="access.member_switched_to_staff")
@@ -5099,7 +5099,7 @@ class StaffTerminalAdoptionTests(TestCase):
         self._adopter("7")
         lues = [
             {"employeeNo": "5", "name": "Paul G"},
-            {"employeeNo": "7", "name": "Deja rattache"},
+            {"employeeNo": "7", "name": "Déjà rattache"},
             {"employeeNo": enrollment.employee_no(self.member), "name": "Alice"},
             {"employeeNo": enrollment.numero_personnel(self.employe), "name": "Paul"},
         ]
@@ -6024,7 +6024,7 @@ class InventaireDuLecteurTests(TestCase):
 
         fiches = {fiche["numero"]: fiche for fiche in self._inventaire()}
 
-        self.assertIn("desactivee", fiches[self.numero_membre]["porteur"])
+        self.assertIn("désactivée", fiches[self.numero_membre]["porteur"])
 
     def test_a_record_of_a_deleted_member_is_still_shown(self):
         # Le cas qui bloque un visage sans qu'on sache pourquoi.
@@ -6038,7 +6038,7 @@ class InventaireDuLecteurTests(TestCase):
             fiches = personnel.fiches_du_lecteur(self.gym)["fiches"]
 
         self.assertEqual(fiches[0]["nature"], "membre")
-        self.assertIn("supprime", fiches[0]["porteur"])
+        self.assertIn("supprimé", fiches[0]["porteur"])
 
     def test_the_attachable_list_keeps_only_manual_records(self):
         from . import personnel
@@ -6103,7 +6103,7 @@ class InventaireDuLecteurTests(TestCase):
         sortie = io.StringIO()
         with patch.object(
             hikvision.HikvisionClient, "list_users",
-            side_effect=hikvision.HikvisionUnreachable("cable arrache"),
+            side_effect=hikvision.HikvisionUnreachable("câble arrache"),
         ):
             call_command("inspecter_lecteur", stdout=sortie)
 
@@ -6123,7 +6123,7 @@ class InventaireDuLecteurTests(TestCase):
             )
 
         retrait.assert_called_once_with(self.numero_membre)
-        self.assertContains(reponse, "Le visage est libere")
+        self.assertContains(reponse, "Le visage est libéré")
         trace = SensitiveActivityLog.objects.get(action="access.reader_record_released")
         self.assertEqual(trace.metadata["employee_no"], self.numero_membre)
 
@@ -6180,7 +6180,7 @@ class InventaireDuLecteurTests(TestCase):
             '{"subStatusCode": "alreadyExistThisFace"}'
         )
 
-        self.assertContains(reponse, "deja enregistre sous une autre fiche")
+        self.assertContains(reponse, "déjà enregistré sous une autre fiche")
         self.assertContains(reponse, "puis recommencez la capture")
 
     def test_another_refusal_keeps_its_own_message(self):
@@ -6250,7 +6250,7 @@ class InventaireDuLecteurTests(TestCase):
 
         with patch.object(
             hikvision.HikvisionClient, "delete_user",
-            side_effect=hikvision.HikvisionError("fiche verrouillee"),
+            side_effect=hikvision.HikvisionError("fiche verrouillée"),
         ), patch.object(hikvision.HikvisionClient, "upsert_user"), patch.object(
             hikvision.HikvisionClient, "set_face"
         ):
@@ -6260,8 +6260,8 @@ class InventaireDuLecteurTests(TestCase):
                 follow=True,
             )
 
-        self.assertContains(reponse, "n&#x27;a pas confirme la suppression")
-        self.assertContains(reponse, "liberez la fiche")
+        self.assertContains(reponse, "n&#x27;a pas confirmé la suppression")
+        self.assertContains(reponse, "libérez la fiche")
 
 
 
@@ -6327,13 +6327,13 @@ class RetraitCompletDuneFicheTests(TestCase):
                 enrollment.retirer_fiche(self.device, self.numero)
 
         message = str(capture.exception)
-        self.assertIn("toujours presente", message)
-        self.assertIn("ecran", message)
+        self.assertIn("toujours présente", message)
+        self.assertIn("écran", message)
 
     def test_an_unreachable_reader_is_named_as_such(self):
         with patch.object(
             hikvision.HikvisionClient, "delete_face",
-            side_effect=hikvision.HikvisionUnreachable("cable arrache"),
+            side_effect=hikvision.HikvisionUnreachable("câble arrache"),
         ):
             with self.assertRaises(enrollment.EnrollmentError) as capture:
                 enrollment.retirer_fiche(self.device, self.numero)
@@ -6386,7 +6386,7 @@ class ErreurDePasserelleTests(TestCase):
             self._appeler(502)
 
         message = str(capture.exception)
-        self.assertIn("n'a pas repondu", message)
+        self.assertIn("n'a pas répondu", message)
         self.assertIn("tunnel", message)
 
     def test_every_gateway_code_is_treated_the_same(self):
@@ -6405,7 +6405,7 @@ class ErreurDePasserelleTests(TestCase):
                 client.request("/ISAPI/AccessControl/UserInfo/Search?format=json")
 
         message = str(capture.exception)
-        self.assertIn("tunnel n'est pas demarre", message)
+        self.assertIn("tunnel n'est pas démarré", message)
         self.assertNotIn("1033", message)
 
     def test_an_unknown_tunnel_code_is_still_a_tunnel_failure(self):
@@ -6442,7 +6442,7 @@ class ErreurDePasserelleTests(TestCase):
 
         message = str(capture.exception)
         self.assertIn("injoignable", message)
-        self.assertNotIn("a refuse la fiche", message)
+        self.assertNotIn("a refusé la fiche", message)
 
     # --- Ce que l'application decide ---------------------------------------------------------------
 

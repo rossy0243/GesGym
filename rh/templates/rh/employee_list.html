@@ -3,9 +3,9 @@
 {% block content %}
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1>Employes - {{ gym.name }}</h1>
+        <h1>Employés - {{ gym.name }}</h1>
         <a href="{% url 'rh:create' %}" class="btn btn-primary">
-            <i class="fas fa-plus"></i> Ajouter un employe
+            <i class="fas fa-plus"></i> Ajouter un employé
         </a>
     </div>
 
@@ -13,7 +13,7 @@
         <div class="col-md-3">
             <div class="card h-100">
                 <div class="card-body">
-                    <div class="text-muted small">Employes actifs</div>
+                    <div class="text-muted small">Employés actifs</div>
                     <h3 class="mb-0">{{ active_employees }}</h3>
                 </div>
             </div>
@@ -21,7 +21,7 @@
         <div class="col-md-3">
             <div class="card h-100">
                 <div class="card-body">
-                    <div class="text-muted small">Presence aujourd'hui</div>
+                    <div class="text-muted small">Présence aujourd'hui</div>
                     <h3 class="mb-0">{{ attendance_today_rate }}%</h3>
                 </div>
             </div>
@@ -48,7 +48,7 @@
         <div class="card-body">
             <form method="get" class="row g-3">
                 <div class="col-md-3">
-                    <label class="form-label">Role</label>
+                    <label class="form-label">Rôle</label>
                     <select name="role" class="form-select">
                         <option value="">Tous</option>
                         {% for value, label in role_choices %}
@@ -67,7 +67,7 @@
                 <div class="col-md-2 d-flex align-items-end">
                     <button type="submit" class="btn btn-secondary">Filtrer</button>
                     {% if role_filter or active_filter %}
-                    <a href="{% url 'rh:list' %}" class="btn btn-link">Reinitialiser</a>
+                    <a href="{% url 'rh:list' %}" class="btn btn-link">Réinitialiser</a>
                     {% endif %}
                 </div>
             </form>
@@ -87,27 +87,27 @@
                     </div>
 
                     <p class="card-text">
-                        <strong>Role :</strong> {{ employee.get_role_display }}<br>
-                        <strong>Remuneration :</strong> {{ employee.get_compensation_label }}<br>
+                        <strong>Rôle :</strong> {{ employee.get_role_display }}<br>
+                        <strong>Rémunération :</strong> {{ employee.get_compensation_label }}<br>
                         {% if employee.compensation_type == 'monthly' %}
                         <strong>Salaire mensuel :</strong> {{ employee.monthly_salary }} CDF<br>
                         {% else %}
                         <strong>Salaire journalier :</strong> {{ employee.daily_salary }} CDF<br>
                         {% endif %}
-                        <strong>Telephone :</strong> {{ employee.phone|default:"Non renseigne" }}<br>
-                        <strong>Email :</strong> {{ employee.email|default:"Non renseigne" }}
+                        <strong>Téléphone :</strong> {{ employee.phone|default:"Non renseigné" }}<br>
+                        <strong>Email :</strong> {{ employee.email|default:"Non renseigné" }}
                     </p>
 
                     <div class="mt-3">
                         <a href="{% url 'rh:detail' employee.id %}" class="btn btn-sm btn-outline-primary">
-                            <i class="fas fa-eye"></i> Details
+                            <i class="fas fa-eye"></i> Détails
                         </a>
                         <a href="{% url 'rh:update' employee.id %}" class="btn btn-sm btn-outline-secondary">
                             <i class="fas fa-edit"></i> Modifier
                         </a>
                         {% if employee.is_active %}
                         <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ employee.id }}">
-                            <i class="fas fa-trash"></i> Desactiver
+                            <i class="fas fa-trash"></i> Désactiver
                         </button>
                         {% endif %}
                     </div>
@@ -120,17 +120,17 @@
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Confirmer la desactivation</h5>
+                        <h5 class="modal-title">Confirmer la désactivation</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
-                        Etes-vous sur de vouloir desactiver l'employe "{{ employee.name }}" ?
+                        Êtes-vous sûr de vouloir désactiver l'employé "{{ employee.name }}" ?
                     </div>
                     <div class="modal-footer">
                         <form method="post" action="{% url 'rh:delete' employee.id %}">
                             {% csrf_token %}
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-                            <button type="submit" class="btn btn-danger">Desactiver</button>
+                            <button type="submit" class="btn btn-danger">Désactiver</button>
                         </form>
                     </div>
                 </div>
@@ -141,7 +141,7 @@
         {% empty %}
         <div class="col-12">
             <div class="alert alert-info">
-                Aucun employe trouve. <a href="{% url 'rh:create' %}">Ajoutez votre premier employe</a>
+                Aucun employé trouvé. <a href="{% url 'rh:create' %}">Ajoutez votre premier employé</a>
             </div>
         </div>
         {% endfor %}

@@ -192,7 +192,7 @@
             <div class="card-header d-flex align-items-center justify-content-between">
                 <div>
                     <h5 class="card-title mb-1">Produits en stock bas</h5>
-                    <small class="text-muted">Quantite inferieure ou egale a 5.</small>
+                    <small class="text-muted">Quantité inférieure ou égale à 5.</small>
                 </div>
                 <span class="badge bg-warning text-dark">{{ low_stock_count }}</span>
             </div>
@@ -218,7 +218,7 @@
                     <div class="stock-empty">
                         <span class="material-icons">check_circle</span>
                         <div class="fw-semibold">Aucun produit en stock bas</div>
-                        <small>Les seuils critiques sont sous controle.</small>
+                        <small>Les seuils critiques sont sous contrôle.</small>
                     </div>
                 {% endif %}
             </div>
@@ -230,7 +230,7 @@
             <div class="card-header d-flex align-items-center justify-content-between">
                 <div>
                     <h5 class="card-title mb-1">Ruptures de stock</h5>
-                    <small class="text-muted">Produits actifs avec quantite a zero.</small>
+                    <small class="text-muted">Produits actifs avec quantité à zéro.</small>
                 </div>
                 <span class="badge bg-danger">{{ out_of_stock_count }}</span>
             </div>
@@ -246,7 +246,7 @@
                         </div>
                         <a href="{% url 'products:add_movement' product.id %}" class="btn btn-sm btn-outline-success d-flex align-items-center gap-1">
                             <span class="material-icons" style="font-size:16px;">add</span>
-                            Reapprovisionner
+                            Réapprovisionner
                         </a>
                     </div>
                     {% endfor %}
@@ -280,7 +280,7 @@
                             <a class="stock-product-link" href="{% url 'products:detail' product.id %}">
                                 {{ product.name }}
                             </a>
-                            <div class="stock-meta">{{ product.quantity }} unite{{ product.quantity|pluralize }}</div>
+                            <div class="stock-meta">{{ product.quantity }} unité{{ product.quantity|pluralize }}</div>
                         </div>
                         <span class="fw-bold text-dark">{{ product.stock_value|floatformat:2 }} USD</span>
                     </div>
@@ -288,7 +288,7 @@
                 {% else %}
                     <div class="stock-empty">
                         <span class="material-icons">bar_chart</span>
-                        <div class="fw-semibold">Aucune valeur a afficher</div>
+                        <div class="fw-semibold">Aucune valeur à afficher</div>
                         <small>Ajoute des produits actifs pour suivre la valeur du stock.</small>
                     </div>
                 {% endif %}
@@ -300,7 +300,7 @@
         <div class="card stock-panel">
             <div class="card-header">
                 <h5 class="card-title mb-1">Derniers mouvements</h5>
-                <small class="text-muted">Entrees et sorties les plus recentes.</small>
+                <small class="text-muted">Entrées et sorties les plus récentes.</small>
             </div>
             <div class="card-body">
                 {% if recent_movements %}
@@ -327,7 +327,7 @@
                     <div class="stock-empty">
                         <span class="material-icons">history</span>
                         <div class="fw-semibold">Aucun mouvement</div>
-                        <small>Les mouvements de stock apparaitront ici.</small>
+                        <small>Les mouvements de stock apparaîtront ici.</small>
                     </div>
                 {% endif %}
             </div>

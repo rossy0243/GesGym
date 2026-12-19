@@ -173,7 +173,7 @@ def cashier_dashboard(request):
             try:
                 montant = _to_decimal(request.POST.get("amount"), "Montant")
                 if montant <= 0:
-                    raise ValidationError("Le montant doit etre superieur a zero.")
+                    raise ValidationError("Le montant doit être supérieur à zéro.")
 
                 depense = record_expense(
                     gym=gym,
@@ -181,7 +181,7 @@ def cashier_dashboard(request):
                     currency=expense_currency,
                     method="cash",
                     category="expense",
-                    description=request.POST.get("description") or "Decaissement",
+                    description=request.POST.get("description") or "Décaissement",
                     created_by=request.user,
                     source_app="pos",
                     source_model="ManualExpense",
@@ -202,7 +202,7 @@ def cashier_dashboard(request):
                 messages.error(request, _validation_message(exc))
                 return redirect("pos:cashier_dashboard")
 
-            messages.success(request, "Decaissement enregistre.")
+            messages.success(request, "Décaissement enregistré.")
             return redirect("pos:cashier_dashboard")
 
         sale_type = request.POST.get("sale_type", "subscription")
@@ -256,7 +256,7 @@ def cashier_dashboard(request):
                 else:
                     messages.success(
                         request,
-                        f"Vente produit enregistree: {payment.amount} {payment.currency}.",
+                        f"Vente produit enregistrée: {payment.amount} {payment.currency}.",
                     )
             else:
                 member = get_object_or_404(Member, id=request.POST.get("member"), gym=gym, is_active=True)
@@ -267,7 +267,7 @@ def cashier_dashboard(request):
                     try:
                         start_date = datetime.strptime(start_date_raw, "%Y-%m-%d").date()
                     except ValueError as exc:
-                        raise ValidationError("La date de debut est invalide.") from exc
+                        raise ValidationError("La date de début est invalide.") from exc
                 # Une formule etudiant ne se vend pas sans universite : on
                 # verifie avant d'encaisser, et on rattache dans la meme
                 # transaction que la vente.
@@ -315,14 +315,14 @@ def cashier_dashboard(request):
                 if offert:
                     messages.success(
                         request,
-                        f"Abonnement offert a {member.first_name} {member.last_name} : "
+                        f"Abonnement offert à {member.first_name} {member.last_name} : "
                         f"{plan.name}. Aucun encaissement, valeur "
                         f"{payment.valeur_offerte_cdf} CDF.",
                     )
                 else:
                     messages.success(
                         request,
-                        f"Paiement abonnement enregistre: {payment.amount} {payment.currency}.",
+                        f"Paiement abonnement enregistré: {payment.amount} {payment.currency}.",
                     )
         except ValidationError as exc:
             # Double-clic : la vente est deja passee, ce n'est pas une erreur.
@@ -431,7 +431,7 @@ def annuler_offert(request, payment_id):
             "valeur": str(paiement.valeur_offerte_cdf),
         },
     )
-    messages.success(request, "Geste offert annule.")
+    messages.success(request, "Geste offert annulé.")
     return redirect("pos:cashier_dashboard")
 
 
@@ -444,7 +444,7 @@ def open_register(request):
 
     existing = CashRegister.objects.filter(gym=request.gym, is_closed=False, opened_by=request.user).first()
     if existing:
-        messages.warning(request, "Vous avez deja une caisse ouverte.")
+        messages.warning(request, "Vous avez déjà une caisse ouverte.")
         return redirect("pos:cashier_dashboard")
 
     provenance = (request.POST.get("provenance_fonds") or "").strip()
@@ -454,9 +454,9 @@ def open_register(request):
         opening_amount = _to_decimal(request.POST.get("opening_amount"), "Fonds d'ouverture")
         exchange_rate = _to_decimal(request.POST.get("exchange_rate"), "Taux USD-CDF")
         if opening_amount < 0:
-            raise ValidationError("Le fonds d'ouverture ne peut pas etre negatif.")
+            raise ValidationError("Le fonds d'ouverture ne peut pas être négatif.")
         if exchange_rate <= 0:
-            raise ValidationError("Le taux USD-CDF doit etre superieur a zero.")
+            raise ValidationError("Le taux USD-CDF doit être supérieur à zéro.")
 
         # Un fonds sans provenance laissait croire a de l'argent neuf. Il n'est
         # demande que s'il y a un fonds : ouvrir a zero ne pose pas la question.
@@ -464,23 +464,23 @@ def open_register(request):
             CashRegister.PROVENANCE_REPRISE, CashRegister.PROVENANCE_APPORT
         }:
             raise ValidationError(
-                "Dites d'ou vient ce fonds : repris de la caisse precedente, "
-                "ou apporte de l'exterieur."
+                "Dites d'où vient ce fonds : repris de la caisse précédente, "
+                "ou apporté de l'extérieur."
             )
 
         if provenance == CashRegister.PROVENANCE_REPRISE:
             if derniere is None:
                 raise ValidationError(
-                    "Aucune caisse clôturee et comptee ne precede celle-ci : ce "
-                    "fonds ne peut pas en etre repris."
+                    "Aucune caisse clôturée et comptée ne précède celle-ci : ce "
+                    "fonds ne peut pas en être repris."
                 )
-            # On ne reprend pas plus que ce qui a ete compte. Au-dela, c'est
+            # On ne reprend pas plus que ce qui a ete compte. Au-delà, c'est
             # que l'argent vient d'ailleurs - et cela doit se dire.
             if opening_amount > derniere.closing_amount:
                 raise ValidationError(
-                    f"La caisse precedente n'a ete comptee qu'a "
+                    f"La caisse précédente n'a été comptée qu'à "
                     f"{derniere.closing_amount:.0f} CDF : un fonds repris ne peut "
-                    "pas la depasser."
+                    "pas la dépasser."
                 )
     except ValidationError as exc:
         messages.error(request, _validation_message(exc))
@@ -520,7 +520,7 @@ def open_register(request):
         messages.error(request, _validation_message(exc))
         return redirect("pos:cashier_dashboard")
 
-    messages.success(request, "Caisse ouverte avec succes.")
+    messages.success(request, "Caisse ouverte avec succès.")
     return redirect("pos:cashier_dashboard")
 
 
@@ -553,9 +553,9 @@ def close_register(request, register_id):
 
     if request.method == "POST":
         try:
-            real_amount = _to_decimal(request.POST.get("real_amount"), "Montant reel")
+            real_amount = _to_decimal(request.POST.get("real_amount"), "Montant réel")
             if real_amount < 0:
-                raise ValidationError("Le montant reel ne peut pas etre negatif.")
+                raise ValidationError("Le montant réel ne peut pas être négatif.")
         except ValidationError as exc:
             messages.error(request, _validation_message(exc))
             return redirect("pos:close_register", register_id=register.id)
@@ -584,15 +584,15 @@ def close_register(request, register_id):
             titulaire = (
                 register.opened_by.get_full_name() or register.opened_by.username
                 if register.opened_by
-                else "un utilisateur supprime"
+                else "un utilisateur supprimé"
             )
             messages.success(
                 request,
-                f"Caisse de {titulaire} cloturee d'autorite. "
-                f"Difference : {difference} CDF. L'ecart reste attribue a son titulaire.",
+                f"Caisse de {titulaire} clôturée d'autorité. "
+                f"Différence : {difference} CDF. L'écart reste attribué à son titulaire.",
             )
         else:
-            messages.success(request, f"Caisse fermee. Difference : {difference} CDF")
+            messages.success(request, f"Caisse fermée. Différence : {difference} CDF")
         return redirect("pos:cashier_dashboard")
 
     return render(
@@ -716,7 +716,7 @@ def register_detail(request, register_id):
 # ---------------------------------------------------------------------------
 
 
-# Les trois portes par lesquelles l'argent sort : une depense saisie au
+# Les trois portes par lesquelles l'argent sort : une dépense saisie au
 # comptoir, un salaire verse, une maintenance payee. Les autres categories
 # n'existent qu'en entree.
 CATEGORIES_SORTIE = ("expense", "salary", "maintenance", "other")
@@ -763,7 +763,7 @@ def expense_register(request):
         depenses = depenses.filter(method=methode)
     if recherche:
         # Le motif est le seul texte libre d'un decaissement : c'est par lui
-        # qu'on retrouve une depense dont on ne se rappelle que l'objet.
+        # qu'on retrouve une dépense dont on ne se rappelle que l'objet.
         depenses = depenses.filter(
             Q(description__icontains=recherche)
             | Q(created_by__username__icontains=recherche)
@@ -888,7 +888,7 @@ def validate_register(request, register_id):
     if validation.motif_requis(registre) and not motif:
         messages.error(
             request,
-            "Cette caisse presente un ecart : indiquez ce qui l'explique "
+            "Cette caisse présente un écart : indiquez ce qui l'explique "
             "avant de signer.",
         )
         return _retour_validation(request, retour)
@@ -916,7 +916,7 @@ def validate_register(request, register_id):
         },
     )
 
-    geste = "signalee comme vue" if besoin == validation.ACQUITTEMENT else "validee"
+    geste = "signalée comme vue" if besoin == validation.ACQUITTEMENT else "validee"
     messages.success(
         request,
         f"Clôture du {timezone.localtime(registre.closed_at):%d/%m/%Y} {geste}.",
@@ -948,7 +948,7 @@ def refund_expense(request, payment_id):
     course a coute 30 000, il rend 20 000. Le decaissement d'origine n'est pas
     touche - il a bien eu lieu.
     """
-    # Une correction de vente n'est pas une depense : rien n'en revient, car
+    # Une correction de vente n'est pas une dépense : rien n'en revient, car
     # rien n'en est parti. ``sorties()`` l'ecarte donc de ce geste aussi.
     depense = get_object_or_404(
         Payment.objects.filter(gym=request.gym).sorties(), id=payment_id
@@ -986,7 +986,7 @@ def refund_expense(request, payment_id):
 
     messages.success(
         request,
-        f"{retour.amount_cdf:.0f} CDF remis en caisse. Cette depense revient a "
+        f"{retour.amount_cdf:.0f} CDF remis en caisse. Cette dépense revient à "
         f"{depense.montant_net:.0f} CDF.",
     )
     return redirect("pos:expense_register")
@@ -1001,7 +1001,7 @@ def inject_cash(request):
     Fait entrer de l'argent neuf dans la caisse.
 
     Un renfort de fonds quand le tiroir ne suffit plus a rendre la monnaie.
-    Reserve au gerant et au proprietaire : cet argent augmente le montant que
+    Réservé au gerant et au proprietaire : cet argent augmente le montant que
     le caissier devra retrouver a la clôture, et engage la salle.
     """
     try:
@@ -1034,7 +1034,7 @@ def inject_cash(request):
 
     messages.success(
         request,
-        f"{apport.amount_cdf:.0f} CDF ajoutes en caisse. Le solde theorique "
+        f"{apport.amount_cdf:.0f} CDF ajoutés en caisse. Le solde théorique "
         "augmente d'autant.",
     )
     return redirect("pos:cashier_dashboard")

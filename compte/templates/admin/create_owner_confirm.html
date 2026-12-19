@@ -2,9 +2,9 @@
 
 {% block content %}
 <div id="content-main">
-    <h1>Verifier le recapitulatif avant creation</h1>
+    <h1>Vérifier le récapitulatif avant création</h1>
     <p class="help">
-        Controle une derniere fois les informations du client. La creation n'a pas encore ete lancee.
+        Contrôle une dernière fois les informations du client. La création n'a pas encore été lancée.
     </p>
 
     <fieldset class="module aligned">
@@ -20,7 +20,7 @@
         <div class="form-row"><strong>Slug :</strong> {{ preview.organization_slug }}</div>
         <div class="form-row"><strong>Pack :</strong> {{ preview.subscription_pack_label }}</div>
         <div class="form-row"><strong>Email :</strong> {{ preview.organization_email|default:"-" }}</div>
-        <div class="form-row"><strong>Telephone :</strong> {{ preview.organization_phone|default:"-" }}</div>
+        <div class="form-row"><strong>Téléphone :</strong> {{ preview.organization_phone|default:"-" }}</div>
         <div class="form-row"><strong>Adresse :</strong> {{ preview.organization_address|default:"-" }}</div>
     </fieldset>
 
@@ -33,10 +33,10 @@
             {% endfor %}
         </ul>
         {% else %}
-        <p>Aucun nouveau gym. Les gyms actifs existants seront reutilises.</p>
+        <p>Aucun nouveau gym. Les gyms actifs existants seront réutilisés.</p>
         {% endif %}
         {% if preview.existing_active_gym_names %}
-        <p><strong>Gyms actifs deja presents :</strong></p>
+        <p><strong>Gyms actifs déjà présents :</strong></p>
         <ul>
             {% for gym_name in preview.existing_active_gym_names %}
             <li>{{ gym_name }}</li>
@@ -57,7 +57,7 @@
     <form method="post">
         {% csrf_token %}
         <div class="submit-row">
-            <button type="submit" class="default" name="_confirm_create" value="1">Confirmer et creer le client</button>
+            <button type="submit" class="default" name="_confirm_create" value="1">Confirmer et créer le client</button>
             <button type="submit" class="button" name="_edit_draft" value="1">Modifier le formulaire</button>
             <a class="button cancel-link" href="{% url 'admin:compte_user_changelist' %}">Annuler</a>
         </div>

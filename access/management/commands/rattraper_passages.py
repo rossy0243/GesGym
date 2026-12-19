@@ -252,7 +252,7 @@ class Command(BaseCommand):
 
             libelle = personnel.libelle_de_la_fiche(str(evenement.get("name") or ""), identifiant)
             personne = {"terminal_label": libelle}
-            motif = "Fiche geree par le terminal"
+            motif = "Fiche gérée par le terminal"
 
         try:
             accorde = int(evenement.get("minor")) in MINORS_ACCES_ACCORDE

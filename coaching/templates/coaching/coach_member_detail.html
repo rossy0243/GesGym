@@ -297,14 +297,14 @@
                 <div>
                     <p class="eyebrow">Portefeuille coach</p>
                     <h2 class="member-name">{{ member.first_name }} {{ member.last_name }}</h2>
-                    <p class="muted">{{ member.phone|default:"Telephone non renseigne" }}{% if member.email %} • {{ member.email }}{% endif %}</p>
+                    <p class="muted">{{ member.phone|default:"Téléphone non renseigné" }}{% if member.email %} • {{ member.email }}{% endif %}</p>
                 </div>
                 <span class="pill">{{ member.subscription_type|default:"Sans formule" }}</span>
             </div>
 
             <div class="grid">
                 <article class="metric">
-                    <span>Coach referent</span>
+                    <span>Coach référent</span>
                     <strong>{{ coach.name }}</strong>
                 </article>
                 <article class="metric">
@@ -317,7 +317,7 @@
                 </article>
                 <article class="metric">
                     <span>Prochaine relance</span>
-                    <strong>{% if latest_follow_up and latest_follow_up.next_follow_up_at %}{{ latest_follow_up.next_follow_up_at|date:"d/m/Y" }}{% else %}Non planifiee{% endif %}</strong>
+                    <strong>{% if latest_follow_up and latest_follow_up.next_follow_up_at %}{{ latest_follow_up.next_follow_up_at|date:"d/m/Y" }}{% else %}Non planifiée{% endif %}</strong>
                 </article>
             </div>
         </section>
@@ -366,10 +366,10 @@
                                 {% endif %}
                             </div>
                         {% endfor %}
-                        <button type="submit" class="btn">{% if active_goal.is_started %}Ajouter une pesee{% else %}Commencer les releves{% endif %}</button>
+                        <button type="submit" class="btn">{% if active_goal.is_started %}Ajouter une pesée{% else %}Commencer les relevés{% endif %}</button>
                     </form>
                 {% elif goal_waiting_for == "member" %}
-                    <div class="empty" style="margin-bottom: 18px;">Le membre doit enregistrer la premiere pesee avant que le coach puisse continuer le suivi.</div>
+                    <div class="empty" style="margin-bottom: 18px;">Le membre doit enregistrer la première pesée avant que le coach puisse continuer le suivi.</div>
                 {% endif %}
 
                 <div class="timeline">
@@ -377,14 +377,14 @@
                         <article class="timeline-card">
                             <small>{{ measurement.measured_at|date:"d/m/Y" }} • {{ measurement.get_source_display }}</small>
                             <strong>{{ measurement.weight|floatformat:1 }} kg</strong>
-                            <p>{{ measurement.note|default:"Mesure de progression enregistree." }}</p>
+                            <p>{{ measurement.note|default:"Mesure de progression enregistrée." }}</p>
                         </article>
                     {% empty %}
-                        <div class="empty">Aucune pesee n'a encore ete enregistree sur cet objectif.</div>
+                        <div class="empty">Aucune pesée n'a encore été enregistrée sur cet objectif.</div>
                     {% endfor %}
                 </div>
             {% else %}
-                <div class="empty">Ce membre n'a pas encore cree d'objectif poids actif.</div>
+                <div class="empty">Ce membre n'a pas encore créé d'objectif poids actif.</div>
             {% endif %}
         </section>
 
@@ -414,7 +414,7 @@
         <section class="panel">
             <div class="panel-head">
                 <div>
-                    <p class="eyebrow">Memoire coaching</p>
+                    <p class="eyebrow">Mémoire coaching</p>
                     <h2>Historique des actions</h2>
                 </div>
             </div>
@@ -423,15 +423,15 @@
                 {% for follow_up in follow_ups %}
                     <article class="timeline-card">
                         <small>{{ follow_up.created_at|date:"d/m/Y H:i" }} • {{ follow_up.get_interaction_type_display }}</small>
-                        <strong>{{ follow_up.next_action|default:"Suivi enregistre" }}</strong>
+                        <strong>{{ follow_up.next_action|default:"Suivi enregistré" }}</strong>
                         <p>{{ follow_up.summary }}</p>
                         <div class="timeline-meta">
                             <div><strong>Coach :</strong> {{ follow_up.coach.name }}</div>
-                            <div><strong>Prochaine relance :</strong> {{ follow_up.next_follow_up_at|date:"d/m/Y"|default:"Non planifiee" }}</div>
+                            <div><strong>Prochaine relance :</strong> {{ follow_up.next_follow_up_at|date:"d/m/Y"|default:"Non planifiée" }}</div>
                         </div>
                     </article>
                 {% empty %}
-                    <div class="empty">Aucun suivi n'a encore ete enregistre pour ce membre.</div>
+                    <div class="empty">Aucun suivi n'a encore été enregistré pour ce membre.</div>
                 {% endfor %}
             </div>
         </section>

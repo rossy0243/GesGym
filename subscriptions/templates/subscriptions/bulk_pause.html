@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
 
-{% block page_titre %}Suspension groupee{% endblock %}
+{% block page_titre %}Suspension groupée{% endblock %}
 
 {% block content %}
 <div class="page-header mb-4">
     <div class="page-header-left d-flex align-items-center">
         <div class="page-header-title">
-            <h5 class="m-b-10">Suspension groupee des abonnements</h5>
+            <h5 class="m-b-10">Suspension groupée des abonnements</h5>
         </div>
     </div>
     <div class="page-header-right ms-auto">
@@ -19,10 +19,10 @@
 <div class="row mx-2 mb-3">
     <div class="col-12">
         <div class="alert alert-info mb-0">
-            Utilisez cette page en cas de fermeture temporaire de la salle. Les abonnements suspendus ne donnent plus acces a la salle.
-            A la reprise, la date de fin de chaque abonnement est prolongee du nombre de jours passes en pause
+            Utilisez cette page en cas de fermeture temporaire de la salle. Les abonnements suspendus ne donnent plus accès à la salle.
+            À la reprise, la date de fin de chaque abonnement est prolongée du nombre de jours passes en pause
             (le jour de la suspension compte, le jour de la reprise non).
-            Les membres suspendus individuellement ne sont pas concernes par la reprise groupee : ils sont repris lors de leur reactivation.
+            Les membres suspendus individuellement ne sont pas concernés par la reprise groupée : ils sont repris lors de leur réactivation.
         </div>
     </div>
 </div>
@@ -30,12 +30,12 @@
 <div class="row mx-2 g-3">
     <div class="col-xl-6">
         <form class="card h-100 js-bulk-form" method="post" action="{% url 'subscriptions:bulk_pause' %}"
-              data-confirm="Suspendre les abonnements selectionnes ?">
+              data-confirm="Suspendre les abonnements sélectionnés ?">
             {% csrf_token %}
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="card-title mb-0">Abonnements en cours ({{ pausable_subscriptions|length }})</h5>
                 <button type="submit" class="btn btn-sm btn-warning js-bulk-submit" disabled>
-                    <span class="material-icons me-1" style="font-size: 18px;">pause_circle</span>Suspendre la selection (<span class="js-count">0</span>)
+                    <span class="material-icons me-1" style="font-size: 18px;">pause_circle</span>Suspendre la sélection (<span class="js-count">0</span>)
                 </button>
             </div>
             <div class="card-body">
@@ -47,7 +47,7 @@
                     <table class="table table-hover align-middle mb-0">
                         <thead>
                             <tr>
-                                <th><input type="checkbox" class="form-check-input js-select-all" aria-label="Tout selectionner"></th>
+                                <th><input type="checkbox" class="form-check-input js-select-all" aria-label="Tout sélectionner"></th>
                                 <th>Membre</th>
                                 <th>Formule</th>
                                 <th>Fin</th>
@@ -56,13 +56,13 @@
                         <tbody>
                             {% for subscription in pausable_subscriptions %}
                             <tr>
-                                <td><input type="checkbox" class="form-check-input js-row" name="subscription_ids" value="{{ subscription.pk }}" aria-label="Selectionner {{ subscription.member.first_name }} {{ subscription.member.last_name }}"></td>
+                                <td><input type="checkbox" class="form-check-input js-row" name="subscription_ids" value="{{ subscription.pk }}" aria-label="Sélectionner {{ subscription.member.first_name }} {{ subscription.member.last_name }}"></td>
                                 <td>{{ subscription.member.first_name }} {{ subscription.member.last_name }}</td>
                                 <td>{{ subscription.plan.name|default:"Sans formule" }}</td>
                                 <td>{{ subscription.end_date|date:"d/m/Y" }}</td>
                             </tr>
                             {% empty %}
-                            <tr><td colspan="4" class="text-center text-muted py-4">Aucun abonnement en cours a suspendre.</td></tr>
+                            <tr><td colspan="4" class="text-center text-muted py-4">Aucun abonnement en cours à suspendre.</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>
@@ -73,12 +73,12 @@
 
     <div class="col-xl-6">
         <form class="card h-100 js-bulk-form" method="post" action="{% url 'subscriptions:bulk_resume' %}"
-              data-confirm="Reprendre les abonnements selectionnes ? Leur date de fin sera prolongee.">
+              data-confirm="Reprendre les abonnements sélectionnés ? Leur date de fin sera prolongée.">
             {% csrf_token %}
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="card-title mb-0">Abonnements en pause ({{ resumable_subscriptions|length }})</h5>
                 <button type="submit" class="btn btn-sm btn-success js-bulk-submit" disabled>
-                    <span class="material-icons me-1" style="font-size: 18px;">play_circle</span>Reprendre la selection (<span class="js-count">0</span>)
+                    <span class="material-icons me-1" style="font-size: 18px;">play_circle</span>Reprendre la sélection (<span class="js-count">0</span>)
                 </button>
             </div>
             <div class="card-body">
@@ -86,17 +86,17 @@
                     <table class="table table-hover align-middle mb-0">
                         <thead>
                             <tr>
-                                <th><input type="checkbox" class="form-check-input js-select-all" aria-label="Tout selectionner"></th>
+                                <th><input type="checkbox" class="form-check-input js-select-all" aria-label="Tout sélectionner"></th>
                                 <th>Membre</th>
                                 <th>En pause depuis</th>
                                 <th>Fin actuelle</th>
-                                <th>Fin apres reprise</th>
+                                <th>Fin après reprise</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for subscription in resumable_subscriptions %}
                             <tr>
-                                <td><input type="checkbox" class="form-check-input js-row" name="subscription_ids" value="{{ subscription.pk }}" aria-label="Selectionner {{ subscription.member.first_name }} {{ subscription.member.last_name }}"></td>
+                                <td><input type="checkbox" class="form-check-input js-row" name="subscription_ids" value="{{ subscription.pk }}" aria-label="Sélectionner {{ subscription.member.first_name }} {{ subscription.member.last_name }}"></td>
                                 <td>{{ subscription.member.first_name }} {{ subscription.member.last_name }}<div class="small text-muted">{{ subscription.plan.name|default:"Sans formule" }}</div></td>
                                 <td>{{ subscription.paused_at|date:"d/m/Y" }}</td>
                                 <td>{{ subscription.end_date|date:"d/m/Y" }}</td>

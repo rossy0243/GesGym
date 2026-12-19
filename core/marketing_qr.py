@@ -3,7 +3,7 @@ QR codes destines a l'affichage en salle.
 
 Deux supports : l'adresse du site public, et le lien de preinscription. Ils
 finissent sur un mur, parfois en tres grand format, ce qui impose un rendu
-vectoriel : une image agrandie au-dela de sa definition donne des modules aux
+vectoriel : une image agrandie au-delà de sa definition donne des modules aux
 bords baveux, que les telephones peinent a decoder.
 
 Le PDF est ecrit a la main. Un QR code n'est qu'une grille de carres noirs, et

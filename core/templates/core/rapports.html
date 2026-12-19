@@ -167,9 +167,9 @@
         <div>
             <h5 class="card-title d-flex align-items-center gap-2 mb-1">
                 <span class="material-icons">account_balance_wallet</span>
-                Synthese du fichier comptable
+                Synthèse du fichier comptable
             </h5>
-            <small class="text-muted">Periode exportee : {{ report_period_label }}</small>
+            <small class="text-muted">Période exportée : {{ report_period_label }}</small>
         </div>
         <span class="badge bg-light text-primary">Source unique : POS</span>
     </div>
@@ -177,13 +177,13 @@
         <div class="row g-3">
             <div class="col-xxl-3 col-md-6">
                 <div class="report-stat-card p-3">
-                    <div class="fs-12 text-muted">Transactions validees</div>
+                    <div class="fs-12 text-muted">Transactions validées</div>
                     <h4 class="mb-0 fw-bold">{{ accounting_report.transaction_count }}</h4>
                 </div>
             </div>
             <div class="col-xxl-3 col-md-6">
                 <div class="report-stat-card p-3">
-                    <div class="fs-12 text-muted">Entrees CDF</div>
+                    <div class="fs-12 text-muted">Entrées CDF</div>
                     <h4 class="mb-0 fw-bold text-success">{{ accounting_report.total_entries_cdf }} CDF</h4>
                 </div>
             </div>
@@ -204,7 +204,7 @@
         <div class="row g-3 mt-1">
             <div class="col-xl-7">
                 <div class="report-stat-card p-3">
-                    <div class="report-visual-title">Entrees / sorties par categorie</div>
+                    <div class="report-visual-title">Entrées / sorties par catégorie</div>
                     <div class="report-chart-box">
                         <canvas id="accountingCategoryChart"></canvas>
                     </div>
@@ -212,7 +212,7 @@
             </div>
             <div class="col-xl-5">
                 <div class="report-stat-card p-3">
-                    <div class="report-visual-title">Repartition par methode de paiement</div>
+                    <div class="report-visual-title">Répartition par méthode de paiement</div>
                     <div class="report-chart-box compact">
                         <canvas id="accountingMethodChart"></canvas>
                     </div>
@@ -230,8 +230,8 @@
                     <table class="table table-sm align-middle mb-0">
                         <thead>
                             <tr>
-                                <th>Categorie</th>
-                                <th class="text-end">Entrees</th>
+                                <th>Catégorie</th>
+                                <th class="text-end">Entrées</th>
                                 <th class="text-end">Sorties</th>
                                 <th class="text-end">Net</th>
                             </tr>
@@ -246,7 +246,7 @@
                             </tr>
                             {% empty %}
                             <tr>
-                                <td colspan="4" class="text-center text-muted py-3">Aucun mouvement valide sur cette periode.</td>
+                                <td colspan="4" class="text-center text-muted py-3">Aucun mouvement validé sur cette période.</td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -258,8 +258,8 @@
                     <table class="table table-sm align-middle mb-0">
                         <thead>
                             <tr>
-                                <th>Methode</th>
-                                <th class="text-end">Entrees</th>
+                                <th>Méthode</th>
+                                <th class="text-end">Entrées</th>
                                 <th class="text-end">Sorties</th>
                                 <th class="text-end">Net</th>
                             </tr>
@@ -274,7 +274,7 @@
                             </tr>
                             {% empty %}
                             <tr>
-                                <td colspan="4" class="text-center text-muted py-3">Aucun moyen de paiement sur cette periode.</td>
+                                <td colspan="4" class="text-center text-muted py-3">Aucun moyen de paiement sur cette période.</td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -551,17 +551,17 @@
                     <div class="card-body">
                         <form id="customReportForm">
                             <div class="mb-3">
-                                <label class="form-label">Type de donnees</label>
+                                <label class="form-label">Type de données</label>
                                 <select class="form-select" id="reportDataType" multiple size="6">
                                     {% for item in custom_report.available_types %}
                                     <option value="{{ item.key }}" {% if item.key in custom_report.selected_types %}selected{% endif %}>{{ item.label }}</option>
                                     {% endfor %}
                                 </select>
-                                <small class="text-muted">Maintenez Ctrl pour selection multiple</small>
+                                <small class="text-muted">Maintenez Ctrl pour sélection multiple</small>
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label">Periode</label>
+                                <label class="form-label">Période</label>
                                 <div class="row">
                                     <div class="col-6">
                                         <input type="date" class="form-control" id="customDateFrom" value="{{ date_from }}">
@@ -575,11 +575,11 @@
                             <div class="mb-3">
                                 <label class="form-label">Gym</label>
                                 <input type="text" class="form-control" value="{{ gym.name }}" disabled>
-                                <small class="text-muted">Le rapport reste strictement limite au gym actif.</small>
+                                <small class="text-muted">Le rapport reste strictement limité au gym actif.</small>
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label">Colonnes a afficher</label>
+                                <label class="form-label">Colonnes à afficher</label>
                                 <div class="vstack gap-2">
                                     {% for column in custom_report.available_columns %}
                                     <div class="form-check">
@@ -600,7 +600,7 @@
                             </div>
 
                             <button type="button" class="btn btn-primary w-100" onclick="generateCustomReport()">
-                                <span class="material-icons me-2">bar_chart</span>Generer le rapport
+                                <span class="material-icons me-2">bar_chart</span>Générer le rapport
                             </button>
                         </form>
                     </div>
@@ -612,7 +612,7 @@
                     <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
                         <h5 class="card-title d-flex align-items-center gap-2 mb-0">
                             <span class="material-icons">preview</span>
-                            Apercu du rapport personnalise
+                            Aperçu du rapport personnalisé
                         </h5>
                         <div class="d-flex gap-2">
                             <button class="btn btn-sm btn-light-brand" onclick="exportCustomReport('xlsx')">
@@ -646,8 +646,8 @@
                                         <td colspan="{{ custom_report.headers|length }}" class="text-center py-5">
                                             <div class="d-flex flex-column align-items-center justify-content-center">
                                                 <span class="material-icons empty-state-icon">preview</span>
-                                                <p class="mt-3 mb-1 fw-semibold text-muted">Aucune donnee pour cette selection</p>
-                                                <small class="text-muted">Changez la periode ou ajoutez d'autres types de donnees.</small>
+                                                <p class="mt-3 mb-1 fw-semibold text-muted">Aucune donnée pour cette sélection</p>
+                                                <small class="text-muted">Changez la période ou ajoutez d'autres types de données.</small>
                                             </div>
                                         </td>
                                     </tr>
@@ -658,7 +658,7 @@
                     </div>
 
                     <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <p class="fs-12 text-muted mb-0">Affichage {{ custom_report.preview_count }} sur {{ custom_report.total_count }} resultat{{ custom_report.total_count|pluralize }}</p>
+                        <p class="fs-12 text-muted mb-0">Affichage {{ custom_report.preview_count }} sur {{ custom_report.total_count }} résultat{{ custom_report.total_count|pluralize }}</p>
                         <span class="badge bg-light text-primary">Regroupement : {{ custom_report.grouping_label }}</span>
                     </div>
                 </div>
@@ -671,7 +671,7 @@
                     <div class="d-flex align-items-center gap-3">
                         <span class="material-icons text-primary" style="font-size:32px;">receipt</span>
                         <div>
-                            <h6 class="mb-1">Rapport de tresorerie</h6>
+                            <h6 class="mb-1">Rapport de trésorerie</h6>
                             <p class="fs-12 text-muted mb-2">Transactions + caisses</p>
                             <a href="javascript:void(0);" class="btn btn-sm btn-light-brand" onclick="loadTemplate('tresorerie')">
                                 <span class="material-icons me-1" style="font-size:16px;">visibility</span>Charger
@@ -686,7 +686,7 @@
                     <div class="d-flex align-items-center gap-3">
                         <span class="material-icons text-primary" style="font-size:32px;">group</span>
                         <div>
-                            <h6 class="mb-1">Suivi des adhesions</h6>
+                            <h6 class="mb-1">Suivi des adhésions</h6>
                             <p class="fs-12 text-muted mb-2">Membres + abonnements</p>
                             <a href="javascript:void(0);" class="btn btn-sm btn-light-brand" onclick="loadTemplate('adhesions')">
                                 <span class="material-icons me-1" style="font-size:16px;">visibility</span>Charger
@@ -701,8 +701,8 @@
                     <div class="d-flex align-items-center gap-3">
                         <span class="material-icons text-primary" style="font-size:32px;">insights</span>
                         <div>
-                            <h6 class="mb-1">Rapport de frequentation</h6>
-                            <p class="fs-12 text-muted mb-2">Acces + historique</p>
+                            <h6 class="mb-1">Rapport de fréquentation</h6>
+                            <p class="fs-12 text-muted mb-2">Accès + historique</p>
                             <a href="javascript:void(0);" class="btn btn-sm btn-light-brand" onclick="loadTemplate('frequentation')">
                                 <span class="material-icons me-1" style="font-size:16px;">visibility</span>Charger
                             </a>
@@ -719,9 +719,9 @@
                         <div>
                             <h5 class="card-title d-flex align-items-center gap-2 mb-1">
                                 <span class="material-icons">badge</span>
-                                Synthese RH - {{ payroll_report_label }}
+                                Synthèse RH - {{ payroll_report_label }}
                             </h5>
-                            <small class="text-muted">Le calcul integre les retenues salarie et les cotisations employeur du module RH.</small>
+                            <small class="text-muted">Le calcul intègre les retenues salarié et les cotisations employeur du module RH.</small>
                         </div>
                         <span class="badge bg-light text-primary">{{ payroll_report.rows|length }} bulletin{{ payroll_report.rows|length|pluralize }}</span>
                     </div>
@@ -735,13 +735,13 @@
                             </div>
                             <div class="col-lg-3 col-md-6">
                                 <div class="report-stat-card p-3">
-                                    <div class="fs-12 text-muted">Deja paye</div>
+                                    <div class="fs-12 text-muted">Déjà payé</div>
                                     <h4 class="mb-0 fw-bold text-success">{{ payroll_report.paid_salaries }} CDF</h4>
                                 </div>
                             </div>
                             <div class="col-lg-3 col-md-6">
                                 <div class="report-stat-card p-3">
-                                    <div class="fs-12 text-muted">Reste a payer</div>
+                                    <div class="fs-12 text-muted">Reste à payer</div>
                                     <h4 class="mb-0 fw-bold text-danger">{{ payroll_report.pending_salaries }} CDF</h4>
                                 </div>
                             </div>
@@ -757,9 +757,9 @@
                             <table class="table table-hover mb-0">
                                 <thead class="table-light">
                                     <tr>
-                                        <th>Employe</th>
+                                        <th>Employé</th>
                                         <th>Brut</th>
-                                        <th>Retenues salarie</th>
+                                        <th>Retenues salarié</th>
                                         <th>Cotis. employeur</th>
                                         <th>Net</th>
                                         <th>Statut</th>
@@ -780,8 +780,8 @@
                                         <td colspan="6" class="text-center py-5">
                                             <div class="d-flex flex-column align-items-center justify-content-center">
                                                 <span class="material-icons empty-state-icon">badge</span>
-                                                <p class="mt-3 mb-1 fw-semibold text-muted">Aucune donnee de paie pour cette periode</p>
-                                                <small class="text-muted">Les bulletins RH apparaitront ici des qu'ils existent pour le mois selectionne.</small>
+                                                <p class="mt-3 mb-1 fw-semibold text-muted">Aucune donnée de paie pour cette période</p>
+                                                <small class="text-muted">Les bulletins RH apparaîtront ici dès qu'ils existent pour le mois sélectionné.</small>
                                             </div>
                                         </td>
                                     </tr>
@@ -1046,10 +1046,10 @@ function renderAccountingCategoryChart() {
     new Chart(canvas, {
         type: "bar",
         data: {
-            labels: hasData ? labels : ["Aucune donnee"],
+            labels: hasData ? labels : ["Aucune donnée"],
             datasets: [
                 {
-                    label: "Entrees",
+                    label: "Entrées",
                     data: hasData ? entries : [0],
                     backgroundColor: hasData ? "rgba(23, 198, 102, 0.78)" : "#e5e7eb",
                     borderRadius: 8,
@@ -1102,7 +1102,7 @@ function renderAccountingMethodChart() {
     new Chart(canvas, {
         type: "doughnut",
         data: {
-            labels: hasData ? labels : ["Aucune entree"],
+            labels: hasData ? labels : ["Aucune entrée"],
             datasets: [{
                 data: hasData ? values : [1],
                 backgroundColor: hasData
@@ -1254,7 +1254,7 @@ function exportCustomReport(format) {
 
 function saveReportTemplate() {
     if (typeof Swal !== "undefined") {
-        Swal.fire("Modele", "La sauvegarde de modeles sera branchee dans une prochaine etape.", "info");
+        Swal.fire("Modèle", "La sauvegarde de modèles sera branchée dans une prochaine étape.", "info");
     }
 }
 

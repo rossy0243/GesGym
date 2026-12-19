@@ -199,7 +199,7 @@ class ProductCurrencyTests(TestCase):
         )
         self.proteine_usd = Product.objects.create(
             gym=self.gym,
-            name="Proteine",
+            name="Protéine",
             price=Decimal("30.00"),
             currency=Product.CURRENCY_USD,
             quantity=5,
@@ -330,7 +330,7 @@ class ProductAuditTests(TestCase):
         session["current_gym_id"] = self.gym.id
         session.save()
 
-    def _creer(self, nom="Eau minerale", quantite=12):
+    def _creer(self, nom="Eau minérale", quantite=12):
         return self.client.post(
             reverse("products:create"),
             {"name": nom, "price": "1.50", "quantity": quantite, "currency": "USD"},
@@ -350,7 +350,7 @@ class ProductAuditTests(TestCase):
 
         trace = SensitiveActivityLog.objects.get(action="products.product_created")
         self.assertEqual(trace.actor, self.gerant)
-        self.assertEqual(trace.target_label, "Eau minerale")
+        self.assertEqual(trace.target_label, "Eau minérale")
 
     def test_the_trace_keeps_the_initial_stock(self):
         # Sans lui, un stock initial genereux serait indistinguable d'une

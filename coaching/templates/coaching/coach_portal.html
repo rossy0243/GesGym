@@ -470,7 +470,7 @@
                 <button type="button" class="refresh-button" onclick="window.location.reload()">
                     Actualiser
                 </button>
-                <a class="logout-button" href="{% url 'compte:logout' %}" onclick="return confirm('Se deconnecter de votre session ?');">Deconnexion</a>
+                <a class="logout-button" href="{% url 'compte:logout' %}" onclick="return confirm('Se déconnecter de votre session ?');">Déconnexion</a>
             </div>
         </header>
 
@@ -507,8 +507,8 @@
                         <strong>{{ recent_members_count }}</strong>
                     </div>
                     <div class="coach-card-metric">
-                        <small>Telephone</small>
-                        <strong>{{ coach.phone|default:"Non renseigne" }}</strong>
+                        <small>Téléphone</small>
+                        <strong>{{ coach.phone|default:"Non renseigné" }}</strong>
                     </div>
                 </div>
             </div>
@@ -518,36 +518,36 @@
             <section class="content-panel">
                 <div class="section-heading">
                     <div>
-                        <p class="eyebrow">Priorites</p>
+                        <p class="eyebrow">Priorités</p>
                         <h2>Ce qui compte aujourd'hui</h2>
                     </div>
                 </div>
 
                 <div class="summary-grid">
                     <article class="summary-card">
-                        <span>Membres a suivre</span>
+                        <span>Membres à suivre</span>
                         <strong>{{ members_count }}</strong>
-                        <small>Ton portefeuille actif visible immediatement.</small>
+                        <small>Ton portefeuille actif visible immédiatement.</small>
                     </article>
                     <article class="summary-card">
-                        <span>Groupes a animer</span>
+                        <span>Groupes à animer</span>
                         <strong>{{ programs_count }}</strong>
-                        <small>Programmes collectifs en cours ou a surveiller.</small>
+                        <small>Programmes collectifs en cours ou à surveiller.</small>
                     </article>
                     <article class="summary-card">
                         <span>Relances du jour</span>
                         <strong>{{ due_follow_ups_count }}</strong>
-                        <small>Membres a recontacter ou points de suivi a reprendre.</small>
+                        <small>Membres à recontacter ou points de suivi à reprendre.</small>
                     </article>
                     <article class="summary-card">
                         <span>Premier contact en retard</span>
                         <strong>{{ first_contact_overdue_count }}</strong>
-                        <small>Nouveaux membres sans premier suivi apres 3 jours.</small>
+                        <small>Nouveaux membres sans premier suivi après 3 jours.</small>
                     </article>
                     <article class="summary-card">
                         <span>Feedbacks sensibles</span>
                         <strong>{{ sensitive_feedback_count }}</strong>
-                        <small>Avis faibles ou demandes de recontact a traiter.</small>
+                        <small>Avis faibles ou demandes de recontact à traiter.</small>
                     </article>
                 </div>
 
@@ -573,8 +573,8 @@
                 {% if priority_members %}
                     <div class="section-heading">
                         <div>
-                            <p class="eyebrow">A traiter</p>
-                            <h2>Priorites du jour</h2>
+                            <p class="eyebrow">À traiter</p>
+                            <h2>Priorités du jour</h2>
                         </div>
                     </div>
                     <div class="stack" style="margin-bottom:16px;">
@@ -583,7 +583,7 @@
                                 <div class="card-head">
                                     <div>
                                         <strong>{{ member.first_name }} {{ member.last_name }}</strong>
-                                        <p>{{ member.phone|default:"Telephone non renseigne" }}</p>
+                                        <p>{{ member.phone|default:"Téléphone non renseigné" }}</p>
                                     </div>
                                     {% if not member.latest_follow_up_at %}
                                         <span class="tag warn">Premier contact</span>
@@ -608,7 +608,7 @@
                     <div class="section-heading">
                         <div>
                             <p class="eyebrow">File de travail</p>
-                            <h2>A traiter maintenant</h2>
+                            <h2>À traiter maintenant</h2>
                         </div>
                     </div>
                     <div class="stack" style="margin-bottom:16px;">
@@ -637,7 +637,7 @@
                 {% if sensitive_feedbacks %}
                     <div class="section-heading">
                         <div>
-                            <p class="eyebrow">Qualite</p>
+                            <p class="eyebrow">Qualité</p>
                             <h2>Feedbacks sensibles</h2>
                         </div>
                     </div>
@@ -650,7 +650,7 @@
                                         <p>{{ feedback.overall_rating }}/5{% if feedback.group_program %} - {{ feedback.group_program.name }}{% endif %}</p>
                                     </div>
                                     {% if feedback.wants_contact %}
-                                        <span class="tag warn">A rappeler</span>
+                                        <span class="tag warn">À rappeler</span>
                                     {% else %}
                                         <span class="tag warn">Avis faible</span>
                                     {% endif %}
@@ -676,7 +676,7 @@
                             <div class="card-head">
                                 <div>
                                     <strong>{{ member.first_name }} {{ member.last_name }}</strong>
-                                    <p>{{ member.phone|default:"Telephone non renseigne" }}</p>
+                                    <p>{{ member.phone|default:"Téléphone non renseigné" }}</p>
                                 </div>
                                 {% if member.id in recent_member_ids %}
                                     <span class="tag warn">Nouveau</span>
@@ -687,7 +687,7 @@
                                 {% endif %}
                             </div>
                             <div class="detail-list">
-                                <div><strong>Email :</strong> {{ member.email|default:"Non renseigne" }}</div>
+                                <div><strong>Email :</strong> {{ member.email|default:"Non renseigné" }}</div>
                                 <div><strong>Formule :</strong> {{ member.subscription_type|default:"Aucune formule visible" }}</div>
                                 <div>
                                     <a href="{% url 'coaching:coach_member_detail' member.id %}" style="font-weight:800; color: var(--accent-dark); text-decoration:none;">
@@ -697,7 +697,7 @@
                             </div>
                         </article>
                     {% empty %}
-                        <div class="empty-state">Aucun membre n'est encore rattache a ce coach.</div>
+                        <div class="empty-state">Aucun membre n'est encore rattaché à ce coach.</div>
                     {% endfor %}
                 </div>
             </section>
@@ -717,7 +717,7 @@
                             <div class="card-head">
                                 <div>
                                     <strong>{{ member.first_name }} {{ member.last_name }}</strong>
-                                    <p>{{ member.phone|default:"Telephone non renseigne" }}</p>
+                                    <p>{{ member.phone|default:"Téléphone non renseigné" }}</p>
                                 </div>
                                 {% if member.id in recent_member_ids %}
                                     <span class="tag warn">Nouveau</span>
@@ -728,7 +728,7 @@
                                 {% endif %}
                             </div>
                             <div class="detail-list">
-                                <div><strong>Email :</strong> {{ member.email|default:"Non renseigne" }}</div>
+                                <div><strong>Email :</strong> {{ member.email|default:"Non renseigné" }}</div>
                                 <div><strong>Formule :</strong> {{ member.subscription_type|default:"-" }}</div>
                                 <div><strong>Dernier suivi :</strong> {{ member.latest_follow_up_at|date:"d/m/Y H:i"|default:"Aucun suivi" }}</div>
                                 <div>
@@ -759,7 +759,7 @@
                             <div class="card-head">
                                 <div>
                                     <strong>{{ program.name }}</strong>
-                                    <p>{{ program.objective|default:"Objectif a definir" }}</p>
+                                    <p>{{ program.objective|default:"Objectif à définir" }}</p>
                                 </div>
                                 <span class="tag">{{ program.participants_total }}/{{ program.capacity }}</span>
                             </div>
@@ -769,7 +769,7 @@
                             </div>
                         </article>
                     {% empty %}
-                        <div class="empty-state">Aucun programme groupe ne t'est encore attribue.</div>
+                        <div class="empty-state">Aucun programme groupe ne t'est encore attribué.</div>
                     {% endfor %}
                 </div>
             </section>

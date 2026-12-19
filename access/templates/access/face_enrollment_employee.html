@@ -181,7 +181,7 @@
                 </form>
                 {% endif %}
                 {% comment %} La sortie de secours : liberer le visage qu'une fiche
-                   retient, pour pouvoir le capturer ici. Reserve au proprietaire :
+                   retient, pour pouvoir le capturer ici. Réservé au proprietaire :
                    elle retire un visage a quelqu'un d'autre. {% endcomment %}
                 {% if peut_liberer %}
                 <form method="post" action="{% url 'access:staff_release_face' employee.id %}"

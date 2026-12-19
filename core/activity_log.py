@@ -20,12 +20,12 @@ from organizations.models import SensitiveActivityLog
 # Regroupement par module : un gerant cherche « ce qui touche a la paie »,
 # pas une action technique precise dont il ignore le nom.
 ACTION_GROUPS = (
-    ("employee", "Employes et acces", ("employee.", "rh.employee", "settings.")),
+    ("employee", "Employés et accès", ("employee.", "rh.employee", "settings.")),
     ("member", "Membres", ("member.",)),
     ("money", "Caisse et paiements", ("pos.", "subscription.")),
     ("stock", "Produits et machines", ("products.", "machines.")),
     ("coaching", "Coaching", ("coaching.", "coach_specialty.")),
-    ("access", "Controle d'acces", ("access.",)),
+    ("access", "Contrôle d'accès", ("access.",)),
     ("notification", "Messages", ("notification.",)),
     ("organization", "Organisation", ("organization.",)),
 )
@@ -122,7 +122,7 @@ def build_csv(logs):
     buffer = io.StringIO()
     writer = csv.writer(buffer, delimiter=";")
     writer.writerow(
-        ["Date", "Heure", "Action", "Type de cible", "Cible", "Salle", "Acteur", "Details"]
+        ["Date", "Heure", "Action", "Type de cible", "Cible", "Salle", "Acteur", "Détails"]
     )
 
     for entry in logs:
@@ -141,7 +141,7 @@ def build_csv(logs):
                 entry.target_type or "",
                 entry.target_label or "",
                 entry.gym.name if entry.gym_id else "Organisation",
-                entry.actor.username if entry.actor_id else "Systeme",
+                entry.actor.username if entry.actor_id else "Système",
                 lisible,
             ]
         )
