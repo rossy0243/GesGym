@@ -32,7 +32,7 @@ def validate_device_host(valeur):
     motif = r"^(?=.{1,253}$)([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$"
     if not re.match(motif, brut):
         raise ValidationError(
-            "Indiquez une adresse IPv4 (192.168.1.87) ou un nom d'hote "
+            "Indiquez une adresse IPv4 (192.168.1.87) ou un nom d'hôte "
             "(lecteur-kinshasa.exemple.com)."
         )
 
@@ -71,7 +71,7 @@ class AccessDevice(models.Model):
     host = models.CharField(
         max_length=253,
         validators=[validate_device_host],
-        verbose_name="Adresse ou nom d'hote",
+        verbose_name="Adresse ou nom d'hôte",
     )
     port = models.PositiveIntegerField(default=80)
     use_https = models.BooleanField(default=False)
@@ -106,7 +106,7 @@ class AccessDevice(models.Model):
     SENS_ENTREE = "entree"
     SENS_SORTIE = "sortie"
     SENS_CHOICES = (
-        (SENS_ENTREE, "Entree"),
+        (SENS_ENTREE, "Entrée"),
         (SENS_SORTIE, "Sortie"),
     )
     sens = models.CharField(
@@ -115,16 +115,16 @@ class AccessDevice(models.Model):
         default=SENS_ENTREE,
         verbose_name="Sens du passage",
         help_text=(
-            "Les passages lus par ce lecteur comptent comme des entrees, ou "
+            "Les passages lus par ce lecteur comptent comme des entrées, ou "
             "comme des sorties."
         ),
     )
 
     open_on_granted = models.BooleanField(
         default=True,
-        verbose_name="Ouvrir la porte sur acces autorise",
+        verbose_name="Ouvrir la porte sur accès autorisé",
         help_text=(
-            "Declenche le relais de ce lecteur quand un QR code valide est "
+            "Déclenche le relais de ce lecteur quand un QR code valide est "
             "reconnu par l'application."
         ),
     )
@@ -146,8 +146,8 @@ class AccessDevice(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = "Lecteur d'acces"
-        verbose_name_plural = "Lecteurs d'acces"
+        verbose_name = "Lecteur d'accès"
+        verbose_name_plural = "Lecteurs d'accès"
         ordering = ["name"]
         constraints = [
             models.UniqueConstraint(
@@ -292,7 +292,7 @@ class AccessLog(models.Model):
     is_return = models.BooleanField(
         default=False,
         verbose_name="Retour dans la salle",
-        help_text="Passage suivant une entree deja accordee le meme jour.",
+        help_text="Passage suivant une entrée déjà accordée le même jour.",
     )
 
     # Numero de l'evenement dans la memoire du lecteur. Sert au rattrapage
@@ -306,14 +306,14 @@ class AccessLog(models.Model):
         null=True,
         blank=True,
         related_name="access_logs",
-        verbose_name="Invitation utilisee",
+        verbose_name="Invitation utilisée",
     )
 
     device_event_id = models.CharField(
         max_length=64,
         blank=True,
         default="",
-        verbose_name="Numero d'evenement du lecteur",
+        verbose_name="Numéro d'événement du lecteur",
     )
 
     denial_reason = models.CharField(
@@ -335,7 +335,7 @@ class AccessLog(models.Model):
     SENS_ENTREE = "entree"
     SENS_SORTIE = "sortie"
     SENS_CHOICES = (
-        (SENS_ENTREE, "Entree"),
+        (SENS_ENTREE, "Entrée"),
         (SENS_SORTIE, "Sortie"),
     )
     sens = models.CharField(
@@ -353,7 +353,7 @@ class AccessLog(models.Model):
         null=True,
         blank=True,
         related_name="access_logs",
-        verbose_name="Employe",
+        verbose_name="Employé",
     )
 
     # Une fiche creee directement sur le terminal, hors application : le
@@ -409,10 +409,10 @@ class AccessLog(models.Model):
             self.gym = self.member.gym
 
         if self.member_id and self.gym_id and self.member.gym_id != self.gym_id:
-            raise ValidationError("Le membre n'appartient pas a ce gym.")
+            raise ValidationError("Le membre n'appartient pas à ce gym.")
 
         if self.employee_id and self.gym_id and self.employee.gym_id != self.gym_id:
-            raise ValidationError("L'employe n'appartient pas a ce gym.")
+            raise ValidationError("L'employé n'appartient pas à ce gym.")
 
     def save(self, *args, **kwargs):
         if self.member_id and not self.gym_id:

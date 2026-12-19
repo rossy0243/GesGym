@@ -203,7 +203,7 @@ def device_create(request):
         device.save()
     except IntegrityError:
         return JsonResponse(
-            {"error": "Un lecteur est deja enregistre sur cette adresse IP."},
+            {"error": "Un lecteur est déjà enregistré sur cette adresse IP."},
             status=400,
         )
 
@@ -271,10 +271,10 @@ def device_open_door(request, device_id):
         device_used=f"{device.name} (ouverture manuelle)",
         access_granted=True,
         scanned_by=request.user,
-        denial_reason="Ouverture commandee depuis l'application",
+        denial_reason="Ouverture commandée depuis l'application",
     )
 
-    return JsonResponse({"ok": True, "message": "Commande d'ouverture envoyee."})
+    return JsonResponse({"ok": True, "message": "Commande d'ouverture envoyée."})
 
 
 @login_required
@@ -334,7 +334,7 @@ def device_update(request, device_id):
         device.save()
     except IntegrityError:
         return JsonResponse(
-            {"error": "Un lecteur est deja enregistre sur cette adresse."},
+            {"error": "Un lecteur est déjà enregistré sur cette adresse."},
             status=400,
         )
 
@@ -423,7 +423,7 @@ def device_webhook(request, token):
     identifie le lecteur, le materiel ne sachant pas gerer de session.
     """
     if request.method not in ("POST", "PUT"):
-        return JsonResponse({"error": "Methode non autorisee."}, status=405)
+        return JsonResponse({"error": "Méthode non autorisée."}, status=405)
 
     try:
         device = AccessDevice.objects.select_related("gym").get(
@@ -450,12 +450,12 @@ def device_webhook(request, token):
 
     if credential:
         logger.info(
-            "Evenement lecteur '%s' | identifiant=%r | mode=%r",
+            "Événement lecteur '%s' | identifiant=%r | mode=%r",
             device.name, credential, parsed["verify_mode"],
         )
     elif not battement:
         logger.info(
-            "Evenement lecteur '%s' non reconnu | content-type=%s | mode=%r | brut=%s",
+            "Événement lecteur '%s' non reconnu | content-type=%s | mode=%r | brut=%s",
             device.name,
             request.META.get("CONTENT_TYPE", ""),
             parsed["verify_mode"],
@@ -574,7 +574,7 @@ def device_webhook(request, token):
     # Pour un visage ou un badge, le lecteur a decide seul et la porte est deja
     # ouverte : l'appel etait redondant. Pire, depuis un serveur qui ne peut
     # pas joindre le lecteur, il expirait au bout de cinq secondes et retardait
-    # d'autant la reponse, jusqu'a ce que le materiel cesse d'attendre et
+    # d'autant la reponse, jusqu'à ce que le materiel cesse d'attendre et
     # reemette son evenement. C'est ce qui remplissait le journal.
     commander_le_relais = access_granted and nature == "qr"
     door_status = door.summarize(
@@ -591,7 +591,7 @@ def device_webhook(request, token):
     })
 
 
-FICHE_TERMINAL_RAISON = "Fiche geree par le terminal"
+FICHE_TERMINAL_RAISON = "Fiche gérée par le terminal"
 PERSONNEL_RAISON = "Personnel de la salle"
 
 # Codes d'evenement d'une authentification acceptee par le lecteur - les memes
@@ -799,6 +799,6 @@ def device_announce(request, device_id):
         "url": url,
         "message": (
             f"{device.name} sait maintenant joindre l'application. "
-            "Les passages remonteront au journal d'acces."
+            "Les passages remonteront au journal d'accès."
         ),
     })

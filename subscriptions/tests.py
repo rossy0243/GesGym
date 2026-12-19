@@ -91,13 +91,13 @@ class SubscriptionTenantSafetyTests(TestCase):
         )
         self.offer_a = SubscriptionOffer.objects.create(
             gym=self.gym_a,
-            name="Acces coach",
+            name="Accès coach",
             category=SubscriptionOffer.CATEGORY_COACHING,
             grants_individual_coaching=True,
         )
         self.offer_b = SubscriptionOffer.objects.create(
             gym=self.gym_b,
-            name="Acces Zumba",
+            name="Accès Zumba",
             category=SubscriptionOffer.CATEGORY_CLASS,
         )
         self.owner = User.objects.create_user(
@@ -221,7 +221,7 @@ class SubscriptionTenantSafetyTests(TestCase):
         self.assertTrue(plan.allows_individual_coaching)
         self.assertFalse(plan.allows_group_coaching)
         self.assertTrue(rights["has_any_access"])
-        self.assertEqual(rights["offers"][0]["name"], "Acces coach")
+        self.assertEqual(rights["offers"][0]["name"], "Accès coach")
 
     def test_plan_form_derives_legacy_coaching_mode_from_selected_offers(self):
         form = SubscriptionPlanForm(
@@ -334,7 +334,7 @@ class SubscriptionTenantSafetyTests(TestCase):
         response = self.client.post(
             reverse("subscriptions:edit_subscription_offer", args=[self.offer_a.id]),
             {
-                "offer-name": "Acces coach elite",
+                "offer-name": "Accès coach elite",
                 "offer-category": SubscriptionOffer.CATEGORY_COACHING,
                 "offer-description": "Version renforcee",
                 "offer-grants_group_coaching": "on",
@@ -345,7 +345,7 @@ class SubscriptionTenantSafetyTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.offer_a.refresh_from_db()
-        self.assertEqual(self.offer_a.name, "Acces coach elite")
+        self.assertEqual(self.offer_a.name, "Accès coach elite")
         self.assertFalse(self.offer_a.grants_individual_coaching)
         self.assertTrue(self.offer_a.grants_group_coaching)
 
@@ -356,7 +356,7 @@ class SubscriptionTenantSafetyTests(TestCase):
         session.save()
         group_offer = SubscriptionOffer.objects.create(
             gym=self.gym_a,
-            name="Acces groupe",
+            name="Accès groupe",
             category=SubscriptionOffer.CATEGORY_CLASS,
             grants_group_coaching=True,
         )
@@ -368,7 +368,7 @@ class SubscriptionTenantSafetyTests(TestCase):
                 "name": "Mensuel optimise",
                 "duration_days": 60,
                 "price": 150,
-                "description": "Formule mise a jour",
+                "description": "Formule mise à jour",
                 "offers": [str(group_offer.id)],
                 "coaching_mode": SubscriptionPlan.COACHING_MODE_NONE,
                 "coaching_level": SubscriptionPlan.COACHING_LEVEL_STANDARD,
@@ -413,7 +413,7 @@ class SubscriptionTenantSafetyTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         messages = [message.message for message in get_messages(response.wsgi_request)]
-        self.assertTrue(any("Abonnement enregistre avec succes et paiement POS cree" in message for message in messages))
+        self.assertTrue(any("Abonnement enregistré avec succès et paiement POS créé" in message for message in messages))
         subscription = MemberSubscription.objects.get(member=self.member_a, plan=self.plan_a)
         payment = Payment.objects.get(subscription=subscription)
         self.assertTrue(subscription.auto_renew)
@@ -750,20 +750,20 @@ class PlanNameCollisionTests(TestCase):
             slug="gym-noms", subdomain="gym-noms",
         )
 
-    def _formulaire(self, nom="Etudiant", instance=None):
+    def _formulaire(self, nom="Étudiant", instance=None):
         return SubscriptionPlanForm(
             data={
                 "name": nom,
                 "duration_days": 30,
                 "price": "60",
-                "description": "Destinee aux etudiants",
+                "description": "Destinee aux étudiants",
                 "is_active": "on",
             },
             instance=instance,
             gym=self.gym,
         )
 
-    def _formule(self, nom="Etudiant", active=True):
+    def _formule(self, nom="Étudiant", active=True):
         return SubscriptionPlan.objects.create(
             gym=self.gym, name=nom, duration_days=30, price=50,
             is_active=active,
@@ -794,11 +794,11 @@ class PlanNameCollisionTests(TestCase):
     def test_the_message_names_the_blocking_plan(self):
         # Sans son nom ni son numero, on cherche a l'aveugle une formule qu'on
         # ne voit pas dans la liste.
-        jumelle = self._formule(nom="Etudiant", active=False)
+        jumelle = self._formule(nom="Étudiant", active=False)
 
         message = self._formulaire().errors["name"][0]
 
-        self.assertIn("Etudiant", message)
+        self.assertIn("Étudiant", message)
         self.assertIn(str(jumelle.id), message)
 
     def test_the_database_refusal_reads_differently(self):
@@ -808,9 +808,9 @@ class PlanNameCollisionTests(TestCase):
         chemin = Path(settings.BASE_DIR) / "subscriptions" / "views.py"
         vues = chemin.read_text(encoding="utf-8")
 
-        self.assertIn("La base a refuse ce nom", vues)
+        self.assertIn("La base a refusé ce nom", vues)
         self.assertNotIn(
-            "Une formule avec ce nom existe deja dans ce gym", vues
+            "Une formule avec ce nom existe déjà dans ce gym", vues
         )
 
     def test_the_two_messages_differ(self):
@@ -840,7 +840,7 @@ class PlanNameCollisionTests(TestCase):
     def test_a_free_name_is_accepted(self):
         self._formule(nom="Mensuel")
 
-        self.assertTrue(self._formulaire(nom="Etudiant").is_valid())
+        self.assertTrue(self._formulaire(nom="Étudiant").is_valid())
 
     def test_the_same_name_in_another_gym_is_free(self):
         voisine = Gym.objects.create(
@@ -848,7 +848,7 @@ class PlanNameCollisionTests(TestCase):
             slug="gym-noms-voisine", subdomain="gym-noms-voisine",
         )
         SubscriptionPlan.objects.create(
-            gym=voisine, name="Etudiant", duration_days=30, price=50
+            gym=voisine, name="Étudiant", duration_days=30, price=50
         )
 
         self.assertTrue(self._formulaire().is_valid())
@@ -895,7 +895,7 @@ class PlanCreationFailureTests(TestCase):
         session["current_gym_id"] = self.gym.id
         session.save()
 
-    def _creer(self, nom="Etudiant", **extra):
+    def _creer(self, nom="Étudiant", **extra):
         # Les champs d'invitation sont envoyes vides, comme le fait le vrai
         # formulaire. Les omettre laisserait Django appliquer le defaut du
         # modele et masquerait toute erreur de nettoyage : un champ vide n'est
@@ -904,7 +904,7 @@ class PlanCreationFailureTests(TestCase):
             "name": nom,
             "duration_days": 30,
             "price": "60",
-            "description": "Destinee aux etudiants",
+            "description": "Destinee aux étudiants",
             "is_active": "on",
             "guest_invites_per_month": "",
             "guest_sessions_per_invite": "",
@@ -921,7 +921,7 @@ class PlanCreationFailureTests(TestCase):
 
         self.assertEqual(reponse.status_code, 200)
         self.assertTrue(
-            SubscriptionPlan.objects.filter(gym=self.gym, name="Etudiant").exists()
+            SubscriptionPlan.objects.filter(gym=self.gym, name="Étudiant").exists()
         )
 
     def test_empty_invitation_fields_fall_back_to_the_defaults(self):
@@ -930,14 +930,14 @@ class PlanCreationFailureTests(TestCase):
         # en annoncant un nom deja pris, ce qui n'avait rien a voir.
         self._creer()
 
-        plan = SubscriptionPlan.objects.get(gym=self.gym, name="Etudiant")
+        plan = SubscriptionPlan.objects.get(gym=self.gym, name="Étudiant")
         self.assertEqual(plan.guest_invites_per_month, 0)
         self.assertEqual(plan.guest_sessions_per_invite, 1)
 
     def test_invitation_quotas_are_kept_when_given(self):
         self._creer(guest_invites_per_month="2", guest_sessions_per_invite="3")
 
-        plan = SubscriptionPlan.objects.get(gym=self.gym, name="Etudiant")
+        plan = SubscriptionPlan.objects.get(gym=self.gym, name="Étudiant")
         self.assertEqual(plan.guest_invites_per_month, 2)
         self.assertEqual(plan.guest_sessions_per_invite, 3)
 
@@ -950,8 +950,8 @@ class PlanCreationFailureTests(TestCase):
 
         self.assertEqual(reponse.status_code, 400)
         message = reponse.json()["errors"]["name"][0]
-        self.assertIn("porte deja ce nom", message)
-        self.assertNotIn("La base a refuse", message)
+        self.assertIn("porte déjà ce nom", message)
+        self.assertNotIn("La base a refusé", message)
 
     def test_a_database_refusal_is_written_to_the_log(self):
         # Sans cette trace, une atteinte a l'integrite qui n'a rien a voir avec
@@ -966,7 +966,7 @@ class PlanCreationFailureTests(TestCase):
 
         self.assertEqual(reponse.status_code, 400)
         trace = chr(10).join(journal.output)
-        self.assertIn("refusee par la base", trace)
+        self.assertIn("refusée par la base", trace)
         self.assertIn("gym_id", trace)
 
 
@@ -1012,7 +1012,7 @@ class SubscriptionCorrectionTests(TestCase):
             is_active=True,
         )
 
-    def _corriger(self, debut=None, motif="Erreur de saisie a l'accueil", par=None):
+    def _corriger(self, debut=None, motif="Erreur de saisie à l'accueil", par=None):
         return corrections.corriger(
             self.abonnement,
             debut or timezone.localdate(),
@@ -1078,7 +1078,7 @@ class SubscriptionCorrectionTests(TestCase):
         with self.assertRaises(ValidationError) as capture:
             self._corriger(debut=self.faux_debut)
 
-        self.assertIn("rien a corriger", str(capture.exception))
+        self.assertIn("rien à corriger", str(capture.exception))
 
     def test_a_subscription_can_be_corrected_as_often_as_needed(self):
         # Le plafond de deux protegeait contre un gerant qui deplacerait une
@@ -1115,7 +1115,7 @@ class SubscriptionCorrectionTests(TestCase):
         self.assertEqual(corrections.en_attente(self.gym).count(), 1)
 
     def test_an_owners_own_correction_needs_no_acknowledgement(self):
-        # Il n'a pas a s'accuser reception a lui-meme.
+        # Il n'a pas a s'accuser reception a lui-même.
         corrections.corriger(
             self.abonnement, timezone.localdate(), "Je corrige moi-meme",
             self.proprietaire, acquitte=True,
@@ -1232,7 +1232,7 @@ class SubscriptionCorrectionViewTests(TestCase):
             reverse("members:member_detail", args=[self.member.id])
         ).json()
 
-    def _corriger(self, debut=None, motif="Date saisie a l envers"):
+    def _corriger(self, debut=None, motif="Date saisie à l envers"):
         return self.client.post(
             reverse("subscriptions:correct_subscription", args=[self.abonnement.id]),
             {
@@ -1305,7 +1305,7 @@ class SubscriptionCorrectionViewTests(TestCase):
         historique = self._fiche()["subscriptions"]
         self.assertEqual([ligne["id"] for ligne in historique], [self.abonnement.id])
 
-    # --- La correction elle-meme -------------------------------------------------
+    # --- La correction elle-même -------------------------------------------------
 
     def test_a_manager_can_no_longer_correct(self):
         self._connecter(self.gerant)
@@ -1336,7 +1336,7 @@ class SubscriptionCorrectionViewTests(TestCase):
         self.assertEqual(self.abonnement.start_date, self.faux_debut)
 
     def test_the_owners_correction_is_acknowledged_at_once(self):
-        # Il n'a pas a s'accuser reception a lui-meme : rien n'arrive au bandeau.
+        # Il n'a pas a s'accuser reception a lui-même : rien n'arrive au bandeau.
         self._corriger()
 
         self.assertEqual(corrections.en_attente(self.gym).count(), 0)
@@ -1586,7 +1586,7 @@ class GuestInvitationVisibilityTests(TestCase):
     def test_one_guest_and_one_session_is_said_in_the_singular(self):
         self.assertEqual(
             self.plan.guest_invitation_label,
-            "Invitation : 1 invite / 30 jours (1 seance)",
+            "Invitation : 1 invité / 30 jours (1 séance)",
         )
 
     def test_several_guests_and_sessions_are_said_in_the_plural(self):
@@ -1595,7 +1595,7 @@ class GuestInvitationVisibilityTests(TestCase):
 
         self.assertEqual(
             self.plan.guest_invitation_label,
-            "Invitation : 3 invites / 30 jours (2 seances)",
+            "Invitation : 3 invités / 30 jours (2 séances)",
         )
 
     def test_the_window_is_thirty_days_not_a_calendar_month(self):
@@ -1613,13 +1613,13 @@ class GuestInvitationVisibilityTests(TestCase):
 
         self.assertEqual(
             self.plan.advantage_labels,
-            ["Sauna", "Invitation : 1 invite / 30 jours (1 seance)"],
+            ["Sauna", "Invitation : 1 invité / 30 jours (1 séance)"],
         )
 
     def test_a_plan_without_offers_still_announces_its_invitation(self):
         self.assertEqual(
             self.plan.advantage_labels,
-            ["Invitation : 1 invite / 30 jours (1 seance)"],
+            ["Invitation : 1 invité / 30 jours (1 séance)"],
         )
 
     def test_an_inactive_offer_stays_out(self):
@@ -1639,7 +1639,7 @@ class GuestInvitationVisibilityTests(TestCase):
     def test_the_plan_list_shows_it(self):
         reponse = self.client.get(reverse("subscriptions:subscription_plan_list"))
 
-        self.assertContains(reponse, "Invitation : 1 invite / 30 jours (1 seance)")
+        self.assertContains(reponse, "Invitation : 1 invité / 30 jours (1 séance)")
 
     def test_the_cashier_screen_flags_the_plan(self):
         module, _ = Module.objects.get_or_create(code="POS", defaults={"name": "POS"})
@@ -1668,7 +1668,7 @@ class GuestInvitationVisibilityTests(TestCase):
         ).json()
 
         self.assertIn(
-            "Invitation : 1 invite / 30 jours (1 seance)",
+            "Invitation : 1 invité / 30 jours (1 séance)",
             fiche["subscription_offers"],
         )
 
@@ -1678,7 +1678,7 @@ class GuestInvitationVisibilityTests(TestCase):
         formules = {f["name"]: f for f in landing_plans(self.organization)}
 
         self.assertIn(
-            "Invitation : 1 invite / 30 jours (1 seance)",
+            "Invitation : 1 invité / 30 jours (1 séance)",
             formules["Premium"]["offers"],
         )
         self.assertEqual(formules["Basique"]["offers"], [])
@@ -1849,7 +1849,7 @@ class SubscriptionKitTests(TestCase):
         mouvement = StockMovement.objects.filter(
             product=self.serviette, movement_type="out"
         ).latest("created_at")
-        self.assertTrue(mouvement.reason.startswith("Avantage abonne"))
+        self.assertTrue(mouvement.reason.startswith("Avantage abonné"))
 
     def test_cannot_give_more_than_the_balance(self):
         self._vendre()
@@ -2273,7 +2273,7 @@ class DailyBenefitTests(SubscriptionKitTests):
         mouvement = StockMovement.objects.filter(
             product=self.eau, movement_type="out"
         ).latest("created_at")
-        self.assertTrue(mouvement.reason.startswith("Avantage quotidien abonne"))
+        self.assertTrue(mouvement.reason.startswith("Avantage quotidien abonné"))
 
     def test_the_daily_bottle_leaves_the_kit_balance_alone(self):
         # La meme bouteille offerte au kit et chaque jour : deux droits separes.
@@ -2322,7 +2322,7 @@ class DailyBenefitTests(SubscriptionKitTests):
         # Reprendre le kit d'une vente annulee ne fait rien sortir du stock.
         abonnement, _ = self._vendre()
 
-        avantages.reprendre_kit(abonnement, motif="Vente annulee")
+        avantages.reprendre_kit(abonnement, motif="Vente annulée")
 
         self.assertEqual(
             avantages.offerts_sur_periode(
@@ -2349,7 +2349,7 @@ class DailyBenefitTests(SubscriptionKitTests):
 
         self.assertTrue(premier.json()["success"])
         self.assertEqual(second.status_code, 400)
-        self.assertIn("deja remis", second.json()["error"])
+        self.assertIn("déjà remis", second.json()["error"])
         self.eau.refresh_from_db()
         self.assertEqual(self.eau.quantity, 9)
 
@@ -3023,7 +3023,7 @@ class DoubleActivationTests(TestCase):
         # pas a un formulaire en erreur qui pousserait a ressaisir.
         self.assertEqual(response.redirect_chain[-1][0], reverse("members:member_list"))
         textes = [str(m) for m in response.context["messages"]]
-        self.assertTrue(any("vient deja d'etre enregistre" in t for t in textes))
+        self.assertTrue(any("vient déjà d'être enregistré" in t for t in textes))
 
     def _poster_caisse(self):
         return self.client.post(

@@ -90,7 +90,7 @@ PERIOD_LABELS = {
     "year": "Année",
 }
 
-MONTH_LABELS = ["", "Jan", "Fev", "Mar", "Avr", "Mai", "Juin", "Juil", "Aout", "Sep", "Oct", "Nov", "Dec"]
+MONTH_LABELS = ["", "Janv", "Févr", "Mars", "Avr", "Mai", "Juin", "Juil", "Août", "Sept", "Oct", "Nov", "Déc"]
 
 
 def _to_json(value):
@@ -201,7 +201,7 @@ TRANCHES_EXPIRATION = (
     ("Aujourd'hui ou demain", 0, 1),
     ("Dans 2 a 7 jours", 2, 7),
     ("Dans 8 a 15 jours", 8, 15),
-    ("Au-dela de 15 jours", 16, None),
+    ("Au-delà de 15 jours", 16, None),
 )
 
 
@@ -233,7 +233,7 @@ def _expirations_par_tranche(gym, today):
             "nombre": lignes.count(),
             "depuis": depuis,
             "jusqu_a": jusqu_a,
-            # Au-dela de quinze jours, rien n'est urgent : la teinte le dit.
+            # Au-delà de quinze jours, rien n'est urgent : la teinte le dit.
             "urgent": jusqu_a is not None and jusqu_a <= 1,
             "a_surveiller": jusqu_a is not None and jusqu_a > 1,
         })
@@ -274,7 +274,7 @@ def _build_dashboard_chart_data(
             "values": [int(tranche["nombre"]) for tranche in tranches_expiration],
         },
         "access": {
-            "labels": ["Autorises", "Refuses"],
+            "labels": ["Autorisés", "Refuses"],
             "values": [visits_period, denied_period],
         },
     }
@@ -468,14 +468,14 @@ def _tableau_de_caisse(gym, today):
         # comptes a part - les melanger ici ferait passer de l'argent rendu
         # pour une recette.
         # Un remboursement rend une recette : il se deduit de ce qui a ete
-        # gagne, sans passer pour une depense.
+        # gagne, sans passer pour une dépense.
         entrees = _somme(session.id, "in", hors=hors_recette) - _somme(
             session.id, "out", categories=Payment.CATEGORIES_CONTRE_RECETTE
         )
         retours = _somme(session.id, "in", categories={"expense_refund"})
         apports = _somme(session.id, "in", categories={"cash_injection"})
         # Depense reellement : une sortie de 50 000 dont 20 000 sont revenus a
-        # coute 30 000. Une correction de vente n'est pas une depense : elle
+        # coute 30 000. Une correction de vente n'est pas une dépense : elle
         # retire une recette jamais versee, elle n'achete rien.
         sorties = (
             _somme(session.id, "out", hors=Payment.CATEGORIES_HORS_DECAISSEMENT) - retours
@@ -570,7 +570,7 @@ def _tableau_de_caisse(gym, today):
 
 def _nom_utilisateur(utilisateur):
     if not utilisateur:
-        return "Compte supprime"
+        return "Compte supprimé"
     return utilisateur.get_full_name() or utilisateur.username
 
 
@@ -638,7 +638,7 @@ def _refus_repetes(gym, today, seuil=3):
     personne dans la journee racontent autre chose - un abonnement expire que
     personne ne lui a signale, ou quelqu'un qui insiste.
 
-    Compter les refus du jour et crier au-dela d'un seuil aurait sonne tous
+    Compter les refus du jour et crier au-delà d'un seuil aurait sonne tous
     les soirs dans une salle frequentee, et jamais dans une salle calme. Ce
     qui se repete est anormal partout.
     """
@@ -696,7 +696,7 @@ def _alertes_urgentes(caisse, refus_repetes, expirations_48h, machines_hs,
             "ton": "urgent",
             "titre": f"{fiche.nom or fiche.employee_no} : visage encore sur {fiche.device.name}",
             "detail": (
-                "Retrait demande, mais le lecteur ne l'a pas confirme : "
+                "Retrait demandé, mais le lecteur ne l'a pas confirmé : "
                 "cette personne peut encore entrer."
             ),
             "url": (
@@ -710,16 +710,16 @@ def _alertes_urgentes(caisse, refus_repetes, expirations_48h, machines_hs,
     if caisse["oubliee_depuis_hier"]:
         alertes.append({
             "ton": "urgent",
-            "titre": f'{caisse["oubliee_depuis_hier"]} caisse non clôturee',
-            "detail": "Ouverte la veille : son solde theorique court toujours.",
+            "titre": f'{caisse["oubliee_depuis_hier"]} caisse non clôturée',
+            "detail": "Ouverte la veille : son solde théorique court toujours.",
             "url": reverse("pos:register_history"),
         })
 
     if caisse["a_un_ecart"]:
         alertes.append({
             "ton": "urgent",
-            "titre": "Ecart de caisse",
-            "detail": "Le montant compte ne correspond pas au solde theorique.",
+            "titre": "Écart de caisse",
+            "detail": "Le montant compté ne correspond pas au solde théorique.",
             "url": reverse("pos:register_history"),
         })
 
@@ -730,8 +730,8 @@ def _alertes_urgentes(caisse, refus_repetes, expirations_48h, machines_hs,
         # deux fois lui ferait chercher un geste deja demande ailleurs.
         alertes.append({
             "ton": "attention",
-            "titre": f'{caisse["a_contre_signer"]} clôture a contre-signer',
-            "detail": "Le tiroir a ete compte, mais personne d'autre ne l'a verifie.",
+            "titre": f'{caisse["a_contre_signer"]} clôture à contre-signer',
+            "detail": "Le tiroir a été compté, mais personne d'autre ne l'a vérifié.",
             "url": reverse("pos:register_history"),
         })
 
@@ -739,7 +739,7 @@ def _alertes_urgentes(caisse, refus_repetes, expirations_48h, machines_hs,
         alertes.append({
             "ton": "attention",
             "titre": f'{personne["nom"]} refuse {personne["tentatives"]} fois',
-            "detail": "Abonnement echu, ou quelqu'un qui insiste.",
+            "detail": "Abonnement échu, ou quelqu'un qui insiste.",
             "url": reverse("access:acces_dashboard"),
         })
 
@@ -752,11 +752,11 @@ def _alertes_urgentes(caisse, refus_repetes, expirations_48h, machines_hs,
             "titre": (
                 f"{expirations_48h} abonnement"
                 f"{'s' if expirations_48h > 1 else ''} arrive"
-                f"{'nt' if expirations_48h > 1 else ''} a echeance sous 48 h"
+                f"{'nt' if expirations_48h > 1 else ''} à échéance sous 48 h"
             ),
             "detail": (
-                "Passe ce delai, l'acces des membres concernes sera "
-                "automatiquement bloque. Ouvrez la liste pour les appeler ou "
+                "Passé ce délai, l'accès des membres concernés sera "
+                "automatiquement bloqué. Ouvrez la liste pour les appeler ou "
                 "les relancer."
             ),
             "url": f'{reverse("members:member_list")}?status=expiring&expiring_days=2',
@@ -774,14 +774,14 @@ def _alertes_urgentes(caisse, refus_repetes, expirations_48h, machines_hs,
         alertes.append({
             "ton": "urgent",
             "titre": f"{stock_epuise} produit(s) en rupture",
-            "detail": "Plus rien a vendre au comptoir.",
+            "detail": "Plus rien à vendre au comptoir.",
             "url": reverse("products:list"),
         })
     elif stock_bas:
         alertes.append({
             "ton": "attention",
             "titre": f"{stock_bas} produit(s) sous le seuil",
-            "detail": "A reapprovisionner avant la rupture.",
+            "detail": "À réapprovisionner avant la rupture.",
             "url": reverse("products:list"),
         })
 
@@ -1083,7 +1083,7 @@ def _get_period_window(period_key, reference_date):
         "start_date": start_date,
         "end_date": end_date,
         # La derniere date qui a eu lieu : les graphiques n'en dessinent pas
-        # au-dela, et une semaine a venir n'apparait pas a zero.
+        # au-delà, et une semaine a venir n'apparait pas a zero.
         "effective_end": effective_end,
         "previous_start": previous_start,
         "previous_end": previous_end,
@@ -1137,10 +1137,10 @@ def _build_trend(current_value, previous_value, hausse_favorable=True):
     # la valeur de repli quand la periode precedente est vide.
     if not previous_value and current_value:
         display = "nouveau"
-        basis = "Rien sur la periode precedente"
+        basis = "Rien sur la période précédente"
     else:
         display = f"{prefix}{percent:.1f}%"
-        basis = f"Periode precedente : {previous_value}"
+        basis = f"Période précédente : {previous_value}"
 
     return {
         "delta": delta,
@@ -1171,7 +1171,7 @@ def _build_peak_hour(access_logs):
 
     if not peak or peak["hour"] is None:
         return {
-            "label": "Aucune donnee",
+            "label": "Aucune donnée",
             "count": 0,
             "has_data": False,
         }
@@ -1430,7 +1430,7 @@ def select_gym(request):
             if not has_role(request, DASHBOARD_ROLES):
                 return redirect(role_home_route(request))
             return redirect('core:gym_dashboard', gym_id=gym.id)
-        messages.error(request, "Acces refuse a cette salle.")
+        messages.error(request, "Accès refusé à cette salle.")
         return redirect('core:select_gym')
 
     context = {
@@ -1455,7 +1455,7 @@ def switch_gym(request, gym_id):
         is_active=True,
     ).first()
     if not gym:
-        messages.error(request, "Acces refuse a ce gym.")
+        messages.error(request, "Accès refusé à ce gym.")
         return redirect('core:select_gym')
 
     request.session['current_gym_id'] = gym.id
@@ -1529,7 +1529,7 @@ def _settings_redirect(tab):
 
 def _handle_landing_faq(request, organization, action):
     """
-    Questions frequentes du site public : ajout, correction, retrait.
+    Questions fréquentes du site public : ajout, correction, retrait.
 
     Renvoie une redirection quand l'action aboutit, None pour laisser la page
     se reafficher avec le message d'erreur.
@@ -1538,7 +1538,7 @@ def _handle_landing_faq(request, organization, action):
         question = (request.POST.get("question") or "").strip()
         answer = (request.POST.get("answer") or "").strip()
         if not question or not answer:
-            messages.error(request, "Une question frequente demande un intitule et une reponse.")
+            messages.error(request, "Une question fréquente demande un intitulé et une réponse.")
             return None
 
         derniere = (
@@ -1557,7 +1557,7 @@ def _handle_landing_faq(request, organization, action):
             request, "organization.faq_created", "LandingFaq", faq.question,
             metadata={"faq_id": faq.id},
         )
-        messages.success(request, "Question ajoutee a la page d'accueil.")
+        messages.success(request, "Question ajoutée à la page d'accueil.")
         return _settings_redirect("organization")
 
     faq = LandingFaq.objects.filter(
@@ -1573,7 +1573,7 @@ def _handle_landing_faq(request, organization, action):
         log_sensitive_action(
             request, "organization.faq_deleted", "LandingFaq", intitule,
         )
-        messages.success(request, "Question retiree.")
+        messages.success(request, "Question retirée.")
         return _settings_redirect("organization")
 
     if action == "faq_toggle":
@@ -1585,7 +1585,7 @@ def _handle_landing_faq(request, organization, action):
         )
         messages.success(
             request,
-            "Question affichee sur le site." if faq.is_active else "Question masquee.",
+            "Question affichée sur le site." if faq.is_active else "Question masquée.",
         )
         return _settings_redirect("organization")
 
@@ -1593,7 +1593,7 @@ def _handle_landing_faq(request, organization, action):
     question = (request.POST.get("question") or "").strip()
     answer = (request.POST.get("answer") or "").strip()
     if not question or not answer:
-        messages.error(request, "Une question frequente demande un intitule et une reponse.")
+        messages.error(request, "Une question fréquente demande un intitulé et une réponse.")
         return None
 
     faq.question = question
@@ -1607,14 +1607,14 @@ def _handle_landing_faq(request, organization, action):
         request, "organization.faq_updated", "LandingFaq", faq.question,
         metadata={"faq_id": faq.id},
     )
-    messages.success(request, "Question mise a jour.")
+    messages.success(request, "Question mise à jour.")
     return _settings_redirect("organization")
 
 
 @login_required
 def settings_dashboard(request):
     if not _settings_allowed(request):
-        return HttpResponseForbidden("Acces non autorise")
+        return HttpResponseForbidden("Accès non autorisé")
 
     organization = request.organization
     gym = request.gym
@@ -1664,14 +1664,14 @@ def settings_dashboard(request):
             return _refuse_settings_action(
                 request,
                 "employee_edit_open",
-                "Ce compte a un niveau d'acces superieur au votre : sa fiche ne vous est pas ouverte.",
+                "Ce compte a un niveau d'accès supérieur au vôtre : sa fiche ne vous est pas ouverte.",
                 target=employee_edit_role.user.username,
                 target_role=employee_edit_role.role,
             )
         if _scoped_identity_change_blocked(employee_edit_role.user, employee_edit_role):
             messages.error(
                 request,
-                "Ce compte est partage avec un autre profil actif. La modification globale est bloquee.",
+                "Ce compte est partagé avec un autre profil actif. La modification globale est bloquée.",
             )
             return _settings_redirect("employees")
         employee_edit_form = InternalEmployeeProfileForm(
@@ -1693,14 +1693,14 @@ def settings_dashboard(request):
         ):
             return _refuse_settings_action(
                 request, action,
-                "Vous ne pouvez pas gerer le personnel.",
+                "Vous ne pouvez pas gérer le personnel.",
                 target=organization.name,
             )
 
         if action == "organization":
             # L'identite de l'organisation (nom, logo) reste au proprietaire.
             # La vitrine publique est ouverte au commercial : le formulaire
-            # ecarte lui-meme les champs qu'il n'a pas le droit de toucher.
+            # ecarte lui-même les champs qu'il n'a pas le droit de toucher.
             if not (can_manage_organization or can_manage_landing):
                 return _refuse_settings_action(
                     request, "organization", "Vous ne pouvez pas modifier l'organisation.",
@@ -1723,7 +1723,7 @@ def settings_dashboard(request):
                     organization.name,
                     metadata={"champs_modifies": modifies},
                 )
-                messages.success(request, "Informations de l'organisation mises a jour.")
+                messages.success(request, "Informations de l'organisation mises à jour.")
                 return _settings_redirect("organization")
 
         elif action in {"faq_create", "faq_update", "faq_delete", "faq_toggle"}:
@@ -1741,7 +1741,7 @@ def settings_dashboard(request):
             if not can_manage_gym_contact:
                 return _refuse_settings_action(
                     request, "gym_contact",
-                    "Vous ne pouvez pas modifier les coordonnees de la salle.",
+                    "Vous ne pouvez pas modifier les coordonnées de la salle.",
                     target=gym.name if gym else "",
                 )
             active_tab = "salle"
@@ -1757,7 +1757,7 @@ def settings_dashboard(request):
                     metadata={"champs_modifies": modifies},
                 )
                 messages.success(
-                    request, "Coordonnees de la salle mises a jour."
+                    request, "Coordonnées de la salle mises à jour."
                 )
                 return _settings_redirect("salle")
 
@@ -1786,7 +1786,7 @@ def settings_dashboard(request):
                         "apres": maintenance_form.cleaned_data["maintenance_alert_lead_days"],
                     },
                 )
-                messages.success(request, "Delai de prevenance des maintenances mis a jour.")
+                messages.success(request, "Délai de prévenance des maintenances mis à jour.")
                 return _settings_redirect("salle")
 
         elif action == "employee_create":
@@ -1831,11 +1831,11 @@ def settings_dashboard(request):
                 )
                 messages.success(
                     request,
-                    f"Employe cree : {username}. Mot de passe temporaire : {temporary_password}. "
-                    "Changement obligatoire a la premiere connexion.",
+                    f"Employé créé : {username}. Mot de passe temporaire : {temporary_password}. "
+                    "Changement obligatoire à la première connexion.",
                 )
                 request.session["settings_employee_credentials"] = {
-                    "title": "Identifiants du nouvel employe",
+                    "title": "Identifiants du nouvel employé",
                     "username": username,
                     "password": temporary_password,
                 }
@@ -1850,19 +1850,19 @@ def settings_dashboard(request):
             )
             if role.role == "owner":
                 return _refuse_settings_action(
-                    request, action, "Le compte proprietaire ne se modifie pas depuis les parametres.",
+                    request, action, "Le compte propriétaire ne se modifie pas depuis les paramètres.",
                     target=role.user.username,
                 )
             if role.role not in allowed_employee_roles:
                 return _refuse_settings_action(
                     request, action,
-                    "Ce compte a un niveau d'acces superieur au votre : vous ne pouvez pas le modifier.",
+                    "Ce compte a un niveau d'accès supérieur au vôtre : vous ne pouvez pas le modifier.",
                     target=role.user.username, target_role=role.role,
                 )
             if _scoped_identity_change_blocked(role.user, role):
                 messages.error(
                     request,
-                    "Ce compte est partage avec un autre profil actif. La modification globale est bloquee.",
+                    "Ce compte est partagé avec un autre profil actif. La modification globale est bloquée.",
                 )
                 return _settings_redirect("employees")
 
@@ -1900,7 +1900,7 @@ def settings_dashboard(request):
                     metadata={"role": role.role, "employee_id": role.user_id},
                     gym=role.gym,
                 )
-                messages.success(request, f"Profil employe mis a jour : {role.user.username}.")
+                messages.success(request, f"Profil employé mis à jour : {role.user.username}.")
                 return _settings_redirect("employees")
 
         elif action in ["employee_activate", "employee_deactivate", "employee_reset_password"]:
@@ -1912,13 +1912,13 @@ def settings_dashboard(request):
             )
             if role.role == "owner":
                 return _refuse_settings_action(
-                    request, action, "Le compte proprietaire ne se modifie pas depuis les parametres.",
+                    request, action, "Le compte propriétaire ne se modifie pas depuis les paramètres.",
                     target=role.user.username,
                 )
             if role.role not in allowed_employee_roles:
                 return _refuse_settings_action(
                     request, action,
-                    "Ce compte a un niveau d'acces superieur au votre : vous ne pouvez pas le modifier.",
+                    "Ce compte a un niveau d'accès supérieur au vôtre : vous ne pouvez pas le modifier.",
                     target=role.user.username, target_role=role.role,
                 )
 
@@ -1926,7 +1926,7 @@ def settings_dashboard(request):
                 if _scoped_identity_change_blocked(role.user, role):
                     messages.error(
                         request,
-                        "Ce compte est partage avec un autre acces actif. Utilisez une reinitialisation globale supervisee.",
+                        "Ce compte est partagé avec un autre accès actif. Utilisez une réinitialisation globale supervisée.",
                     )
                     return _settings_redirect("employees")
                 temporary_password = generate_temporary_password()
@@ -1943,8 +1943,8 @@ def settings_dashboard(request):
                 )
                 messages.success(
                     request,
-                    f"Mot de passe reinitialise pour {role.user.username} : {temporary_password}. "
-                    "Changement obligatoire a la premiere connexion.",
+                    f"Mot de passe réinitialisé pour {role.user.username} : {temporary_password}. "
+                    "Changement obligatoire à la première connexion.",
                 )
                 request.session["settings_employee_credentials"] = {
                     "title": "Nouveau mot de passe temporaire",
@@ -1954,7 +1954,7 @@ def settings_dashboard(request):
                 return _settings_redirect("employees")
 
             if role.user_id == request.user.id:
-                messages.error(request, "Vous ne pouvez pas vous desactiver vous-meme.")
+                messages.error(request, "Vous ne pouvez pas vous désactiver vous-même.")
                 return _settings_redirect("employees")
 
             should_activate = action == "employee_activate"
@@ -1975,8 +1975,8 @@ def settings_dashboard(request):
                 metadata={"employee_id": role.user_id, "role": role.role},
                 gym=role.gym,
             )
-            status_label = "active" if should_activate else "desactive"
-            messages.success(request, f"Employe {role.user.username} {status_label}.")
+            status_label = "activé" if should_activate else "désactivé"
+            messages.success(request, f"Employé {role.user.username} {status_label}.")
             return _settings_redirect("employees")
 
         elif action == "employee_delete":
@@ -1988,17 +1988,17 @@ def settings_dashboard(request):
             )
             if role.role == "owner":
                 return _refuse_settings_action(
-                    request, action, "Le compte proprietaire ne se supprime pas depuis les parametres.",
+                    request, action, "Le compte propriétaire ne se supprime pas depuis les paramètres.",
                     target=role.user.username,
                 )
             if role.role not in allowed_employee_roles:
                 return _refuse_settings_action(
                     request, action,
-                    "Ce compte a un niveau d'acces superieur au votre : vous ne pouvez pas le modifier.",
+                    "Ce compte a un niveau d'accès supérieur au vôtre : vous ne pouvez pas le modifier.",
                     target=role.user.username, target_role=role.role,
                 )
             if role.user_id == request.user.id:
-                messages.error(request, "Vous ne pouvez pas supprimer votre propre profil d'acces.")
+                messages.error(request, "Vous ne pouvez pas supprimer votre propre profil d'accès.")
                 return _settings_redirect("employees")
 
             user = role.user
@@ -2018,7 +2018,7 @@ def settings_dashboard(request):
                 metadata={"employee_id": user.id},
                 gym=gym_for_log,
             )
-            messages.success(request, f"Profil employe supprime : {user.username}.")
+            messages.success(request, f"Profil employé supprimé : {user.username}.")
             return _settings_redirect("employees")
 
         elif action == "specialty_create":
@@ -2041,7 +2041,7 @@ def settings_dashboard(request):
                     specialty.name,
                     gym=gym,
                 )
-                messages.success(request, f"Specialite coach enregistree : {specialty.name}")
+                messages.success(request, f"Spécialité coach enregistrée : {specialty.name}")
                 return _settings_redirect("specialties")
 
         elif action in ["specialty_activate", "specialty_deactivate"]:
@@ -2056,7 +2056,7 @@ def settings_dashboard(request):
                 specialty.name,
                 gym=gym,
             )
-            messages.success(request, f"Specialite {specialty.name} mise a jour.")
+            messages.success(request, f"Spécialité {specialty.name} mise à jour.")
             return _settings_redirect("specialties")
 
     employee_roles = (
@@ -2129,7 +2129,7 @@ def activity_log_export(request):
     voit, sans quoi un controle sur piece serait impossible a rejouer.
     """
     if not has_role(request, SETTINGS_ROLES):
-        return HttpResponseForbidden("Acces non autorise")
+        return HttpResponseForbidden("Accès non autorisé")
 
     organization = getattr(request, "organization", None)
     gym = getattr(request, "gym", None)
@@ -2185,7 +2185,7 @@ def gym_dashboard(request, gym_id):
     # Non-Owner : utiliser request.role du middleware
     elif hasattr(request, 'role') and request.role:
         if not getattr(request, "gym", None) or request.gym.id != gym.id:
-            return HttpResponseForbidden("Acces non autorise")
+            return HttpResponseForbidden("Accès non autorisé")
         # Vérifier que l'utilisateur a bien un rôle dans ce gym
         user_role_obj = UserGymRole.objects.filter(
             user=request.user, 
@@ -2208,7 +2208,7 @@ def gym_dashboard(request, gym_id):
         user_role = user_role_obj.role
 
     if user_role not in DASHBOARD_ROLES:
-        return HttpResponseForbidden("Acces non autorise")
+        return HttpResponseForbidden("Accès non autorisé")
     
     today = now().date()
     view = request.GET.get("view", "dashboard")
@@ -2462,7 +2462,7 @@ def gym_dashboard(request, gym_id):
     ).count()
     plan_labels = [plan["plan__name"] or "Sans nom" for plan in plans_stats]
     plan_values = [plan["total"] for plan in plans_stats]
-    status_chart_labels = ["Actifs", "Expires", "Suspendus"]
+    status_chart_labels = ["Actifs", "Expirés", "Suspendus"]
     status_chart_values = [active_members, expired_members, suspended_members]
     dashboard_chart_data = _build_dashboard_chart_data(
         revenue_rows=revenue_rows,
@@ -2766,7 +2766,7 @@ def _legacy_reports_dashboard(request):
 
     user_role = current_role(request)
     if not has_role(request, REPORT_ROLES):
-        return HttpResponseForbidden("Acces non autorise")
+        return HttpResponseForbidden("Accès non autorisé")
 
     today = now().date()
     section = request.GET.get("section", "journalier")
@@ -2935,7 +2935,7 @@ def reports_dashboard(request):
 
     user_role = current_role(request)
     if not has_role(request, REPORT_ROLES):
-        return HttpResponseForbidden("Acces non autorise")
+        return HttpResponseForbidden("Accès non autorisé")
 
     section = get_report_section(request.GET)
     default_period_by_section = {
@@ -3071,13 +3071,13 @@ def accounting_report_export(request):
         return redirect("core:select_gym")
 
     if not has_role(request, REPORT_ROLES):
-        return HttpResponseForbidden("Acces non autorise")
+        return HttpResponseForbidden("Accès non autorisé")
 
     export_format = request.GET.get("format", "xlsx").lower()
     if export_format == "excel":
         export_format = "xlsx"
     if export_format not in ["csv", "xlsx"]:
-        return HttpResponseBadRequest("Format d'export non supporte.")
+        return HttpResponseBadRequest("Format d'export non pris en charge.")
 
     section = get_report_section(request.GET)
     default_period_by_section = {
@@ -3160,7 +3160,7 @@ def health_details(request):
 def _salle_effacable(request):
     """La salle courante, si l'utilisateur a le droit d'y toucher."""
     if not has_role(request, SETTINGS_ORGANIZATION_ROLES):
-        return None, HttpResponseForbidden("Acces reserve au proprietaire")
+        return None, HttpResponseForbidden("Accès réservé au propriétaire")
 
     gym = getattr(request, "gym", None)
     if not gym:
@@ -3223,12 +3223,12 @@ def gym_purge(request):
     try:
         charge = json.loads(request.body or "{}")
     except json.JSONDecodeError:
-        return HttpResponseBadRequest("Requete illisible")
+        return HttpResponseBadRequest("Requête illisible")
 
     nom_saisi = (charge.get("nom_salle") or "").strip()
     if nom_saisi != gym.name:
         return JsonResponse(
-            {"error": "Le nom saisi ne correspond pas a celui de la salle."},
+            {"error": "Le nom saisi ne correspond pas à celui de la salle."},
             status=400,
         )
 
@@ -3270,7 +3270,7 @@ SUPPORTS_QR = {
         "fichier": "qr-site",
     },
     "preinscription": {
-        "libelle": "Preinscription",
+        "libelle": "Préinscription",
         "fichier": "qr-preinscription",
     },
 }
@@ -3306,7 +3306,7 @@ def marketing_qr_download(request, support):
     contenu = _contenu_du_qr(request, support)
     if not contenu:
         return HttpResponseBadRequest(
-            "Aucun lien de preinscription actif pour cette salle."
+            "Aucun lien de préinscription actif pour cette salle."
         )
 
     fichier = SUPPORTS_QR[support]["fichier"]
@@ -3496,14 +3496,14 @@ def _recherche_paiements(gym, requete, limite):
     lignes = []
     for paiement in trouves[:limite]:
         if paiement.type == "out":
-            qui = "Decaissement"
+            qui = "Décaissement"
         elif paiement.member:
             qui = f"{paiement.member.first_name} {paiement.member.last_name}".strip()
         else:
             qui = "Vente au comptoir"
 
         # La session de caisse, quand il y en a une : elle montre la ligne
-        # elle-meme, au milieu des autres mouvements du meme tiroir.
+        # elle-même, au milieu des autres mouvements du meme tiroir.
         if paiement.cash_register_id:
             url = reverse("pos:register_detail", args=[paiement.cash_register_id])
         else:

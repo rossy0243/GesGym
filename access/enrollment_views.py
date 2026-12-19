@@ -1,5 +1,5 @@
 """
-Enrolement du visage d'un membre, capture faite par le lecteur lui-meme.
+Enrolement du visage d'un membre, capture faite par le lecteur lui-même.
 
 Le parcours tient en trois temps, et l'ecran les enonce a l'operateur :
 
@@ -175,15 +175,15 @@ def face_confirm(request, member_id):
     if resultat["sans_abonnement"]:
         messages.warning(
             request,
-            f"Visage enrole pour {member.first_name} {member.last_name}. "
-            "Aucun abonnement en cours : le lecteur le reconnaitra mais "
-            "n'ouvrira pas tant qu'un abonnement n'est pas encaisse.",
+            f"Visage enrôlé pour {member.first_name} {member.last_name}. "
+            "Aucun abonnement en cours : le lecteur le reconnaîtra mais "
+            "n'ouvrira pas tant qu'un abonnement n'est pas encaissé.",
         )
     else:
         fin = member.active_subscription.end_date.strftime("%d/%m/%Y")
         messages.success(
             request,
-            f"Visage enrole. {member.first_name} {member.last_name} entre par "
+            f"Visage enrôlé. {member.first_name} {member.last_name} entre par "
             f"reconnaissance faciale jusqu'au {fin}.",
         )
 
@@ -230,7 +230,7 @@ def face_remove(request, member_id):
 # Enrolement du personnel
 # ---------------------------------------------------------------------------
 #
-# Meme parcours que pour un membre, depuis la fiche RH. Reserve au proprietaire
+# Meme parcours que pour un membre, depuis la fiche RH. Réservé au proprietaire
 # et au gerant : inscrire quelqu'un qui entre a toute heure, sans abonnement,
 # n'est pas un geste d'accueil.
 
@@ -239,7 +239,7 @@ CLE_SESSION_PERSONNEL = "enrolement_visage_personnel"
 # Ce que le lecteur repond quand le visage est deja sur une autre fiche. Le
 # texte vient de enrollment.REFUS_VISAGE : on s'y raccroche pour ajouter la
 # marche a suivre, propre a l'ecran du personnel.
-MOTIF_VISAGE_DEJA_PRIS = "deja enregistre sous une autre fiche"
+MOTIF_VISAGE_DEJA_PRIS = "déjà enregistré sous une autre fiche"
 
 
 def _employe_de(request, employee_id):
@@ -307,14 +307,14 @@ def staff_face_capture(request, employee_id):
 
     if not employe.is_active:
         return JsonResponse(
-            {"ok": False, "error": f"{employe.name} est desactive dans le module RH."},
+            {"ok": False, "error": f"{employe.name} est désactivé dans le module RH."},
             status=400,
         )
 
     lecteur = _lecteur_de(request, request.POST.get("device_id"))
     if lecteur is None:
         return JsonResponse(
-            {"ok": False, "error": "Choisissez le lecteur devant lequel se trouve l'employe."},
+            {"ok": False, "error": "Choisissez le lecteur devant lequel se trouve l'employé."},
             status=400,
         )
 
@@ -385,7 +385,7 @@ def staff_face_confirm(request, employee_id):
     )
     messages.success(
         request,
-        f"Visage enrole. {employe.name} entre par reconnaissance faciale, a "
+        f"Visage enrôlé. {employe.name} entre par reconnaissance faciale, à "
         "toute heure, tant que sa fiche RH est active.",
     )
     return redirect("access:staff_face_enrollment", employee_id=employe.id)
@@ -458,21 +458,21 @@ def staff_switch_from_member(request, employee_id):
 
     messages.success(
         request,
-        f"La fiche membre de {nom_membre} est desactivee ; son historique est conserve.",
+        f"La fiche membre de {nom_membre} est désactivée ; son historique est conservé.",
     )
     if resultat["non_retirees"]:
         # C'est ce qui produit ensuite "ce visage existe deja" sans qu'on sache
         # ou le chercher : autant le dire tout de suite, et dire quoi faire.
         messages.warning(
             request,
-            "Le lecteur n'a pas confirme la suppression de l'ancienne fiche "
+            "Le lecteur n'a pas confirmé la suppression de l'ancienne fiche "
             + " ".join(resultat["non_retirees"])
-            + ". Si la capture est refusee (« visage deja enregistre »), ouvrez "
-            "« Fiches presentes sur le lecteur » et liberez la fiche qui le porte.",
+            + ". Si la capture est refusée (« visage déjà enregistré »), ouvrez "
+            "« Fiches présentes sur le lecteur » et libérez la fiche qui le porte.",
         )
     if resultat["echecs"]:
         messages.warning(
-            request, "Le lecteur n'a pas tout accepte. " + " ".join(resultat["echecs"])
+            request, "Le lecteur n'a pas tout accepté. " + " ".join(resultat["echecs"])
         )
     elif not resultat["photo"]:
         messages.warning(
@@ -482,7 +482,7 @@ def staff_switch_from_member(request, employee_id):
         )
     elif resultat["lecteurs"]:
         messages.success(
-            request, f"Visage repris : {employe.name} entre desormais comme personnel."
+            request, f"Visage repris : {employe.name} entre désormais comme personnel."
         )
 
     return redirect("access:staff_face_enrollment", employee_id=employe.id)
@@ -500,7 +500,7 @@ def staff_release_face(request, employee_id):
     qui le porte n'est plus utile - membre parti, essai, enrolement rate - il
     faut pouvoir la liberer sans passer par l'ecran du terminal.
 
-    Reserve au proprietaire : c'est le seul geste de cet ecran qui retire un
+    Réservé au proprietaire : c'est le seul geste de cet ecran qui retire un
     visage a quelqu'un d'autre, souvent un membre. Le gerant lit les fiches,
     rattache et bascule, mais ne supprime pas.
     """
@@ -534,9 +534,9 @@ def staff_release_face(request, employee_id):
     )
     messages.success(
         request,
-        f"Fiche n° {numero} supprimee de {lecteur.name}"
+        f"Fiche n° {numero} supprimée de {lecteur.name}"
         + (f" ({porteur})." if porteur else ".")
-        + " Le visage est libere : vous pouvez le capturer.",
+        + " Le visage est libéré : vous pouvez le capturer.",
     )
     return redirect("access:staff_face_enrollment", employee_id=employe.id)
 
@@ -577,9 +577,9 @@ def staff_adopt_terminal_record(request, employee_id):
     )
     messages.success(
         request,
-        f"Fiche n° {numero} du terminal ({nom_terminal or 'sans nom'}) rattachee a "
-        f"{employe.name} : il entre avec le meme visage, et ses passages sont "
-        "journalises a son nom.",
+        f"Fiche n° {numero} du terminal ({nom_terminal or 'sans nom'}) rattachée a "
+        f"{employe.name} : il entre avec le même visage, et ses passages sont "
+        "journalisés à son nom.",
     )
     return redirect("access:staff_face_enrollment", employee_id=employe.id)
 
@@ -616,11 +616,11 @@ def staff_removal_retry(request, record_id):
     )
 
     if confirme:
-        messages.success(request, f"Visage de {nom} retire de {lecteur}.")
+        messages.success(request, f"Visage de {nom} retiré de {lecteur}.")
     else:
         messages.error(
             request,
-            f"{lecteur} n'a toujours pas confirme le retrait de {nom} : "
+            f"{lecteur} n'a toujours pas confirmé le retrait de {nom} : "
             f"{fiche.derniere_erreur}",
         )
 
@@ -635,7 +635,7 @@ def staff_removal_retry(request, record_id):
 @role_required(ACCESS_DEVICE_ROLES)
 def device_messages(request, device_id):
     """
-    Reglage des messages affiches sur l'ecran du lecteur.
+    Reglage des messages affichés sur l'ecran du lecteur.
 
     Le code couleur de cet ecran sert a l'operateur : il distingue d'un coup
     d'oeil l'accueil, le refus et l'inconnu. L'ecran du lecteur, lui, affiche
@@ -671,7 +671,7 @@ def device_messages(request, device_id):
             )
             if actif:
                 messages.success(
-                    request, f"Messages enregistres sur {device.name}."
+                    request, f"Messages enregistrés sur {device.name}."
                 )
             else:
                 messages.info(

@@ -18,10 +18,10 @@ class InAppMessageForm(forms.Form):
     TARGET_WITHOUT_SUBSCRIPTION = "without_subscription"
 
     TARGET_CHOICES = (
-        (TARGET_INDIVIDUAL, "Un membre precis"),
+        (TARGET_INDIVIDUAL, "Un membre précis"),
         (TARGET_ALL, "Tous les membres"),
         (TARGET_ACTIVE, "Membres actifs"),
-        (TARGET_EXPIRED, "Membres expires"),
+        (TARGET_EXPIRED, "Membres expirés"),
         (TARGET_EXPIRING_SOON, "Expiration dans 7 jours"),
         (TARGET_SUSPENDED, "Membres suspendus"),
         (TARGET_WITHOUT_SUBSCRIPTION, "Sans abonnement"),
@@ -47,7 +47,7 @@ class InAppMessageForm(forms.Form):
         widget=forms.TextInput(
             attrs={
                 "class": "form-control",
-                "placeholder": "Ex: Votre abonnement expire bientot",
+                "placeholder": "Ex: Votre abonnement expire bientôt",
             }
         ),
     )
@@ -57,7 +57,7 @@ class InAppMessageForm(forms.Form):
             attrs={
                 "class": "form-control",
                 "rows": 5,
-                "placeholder": "Ecrivez le message visible dans l'espace membre...",
+                "placeholder": "Écrivez le message visible dans l'espace membre...",
             }
         ),
     )

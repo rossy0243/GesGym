@@ -30,15 +30,15 @@ def verifier_carte_obligatoire(*, gym, matricule, carte_valide_jusquau, a_la_dat
     if not (matricule or "").strip():
         manquants.append("le matricule")
     if not carte_valide_jusquau:
-        manquants.append("la date de validite de la carte")
+        manquants.append("la date de validité de la carte")
     if manquants:
         raise ValidationError(
-            "La salle exige " + " et ".join(manquants) + " pour les etudiants."
+            "La salle exige " + " et ".join(manquants) + " pour les étudiants."
         )
     if a_la_date and carte_valide_jusquau < a_la_date:
         raise ValidationError(
-            f"La carte d'etudiant a expire le {carte_valide_jusquau:%d/%m/%Y}. "
-            "Saisissez la date de validite de la nouvelle carte."
+            f"La carte d'étudiant a expiré le {carte_valide_jusquau:%d/%m/%Y}. "
+            "Saisissez la date de validité de la nouvelle carte."
         )
 
 
@@ -81,11 +81,11 @@ def universite_pour_vente(*, gym, member, plan, universite_id):
                 pk=int(universite_id), gym=gym, est_active=True
             )
         except (Universite.DoesNotExist, TypeError, ValueError):
-            raise ValidationError("L'universite choisie n'existe pas ou n'est plus proposee.")
+            raise ValidationError("L'université choisie n'existe pas ou n'est plus proposée.")
 
     if universite is None and not ProfilEtudiant.objects.filter(member=member).exists():
         raise ValidationError(
-            f"« {plan.name} » est une formule etudiant : choisissez l'universite "
+            f"« {plan.name} » est une formule étudiant : choisissez l'université "
             "du membre avant d'encaisser."
         )
     return universite
@@ -106,7 +106,7 @@ def lire_date_carte(valeur):
     except ValueError:
         jour = None
     if jour is None:
-        raise ValidationError("La date de validite de la carte est illisible.")
+        raise ValidationError("La date de validité de la carte est illisible.")
     return jour
 
 
@@ -123,7 +123,7 @@ def rattacher(*, member, universite, par=None, carte_verifiee=False,
     transmis : une vente qui ne les demande pas n'efface pas ce qui est connu.
     """
     if universite.gym_id != member.gym_id:
-        raise ValidationError("L'universite n'appartient pas a la salle du membre.")
+        raise ValidationError("L'université n'appartient pas à la salle du membre.")
 
     profil = ProfilEtudiant.objects.select_for_update().filter(member=member).first()
     if profil is None:

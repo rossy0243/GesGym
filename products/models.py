@@ -25,7 +25,7 @@ class Product(models.Model):
     CURRENCY_USD = "USD"
     CURRENCY_CDF = "CDF"
     CURRENCY_CHOICES = (
-        (CURRENCY_USD, "USD (Dollar americain)"),
+        (CURRENCY_USD, "USD (Dollar américain)"),
         (CURRENCY_CDF, "CDF (Franc congolais)"),
     )
 
@@ -58,9 +58,9 @@ class Product(models.Model):
     def clean(self):
         super().clean()
         if self.price is not None and self.price < 0:
-            raise ValidationError({"price": "Le prix ne peut pas etre negatif."})
+            raise ValidationError({"price": "Le prix ne peut pas être négatif."})
         if self.quantity is not None and self.quantity < 0:
-            raise ValidationError({"quantity": "La quantite ne peut pas etre negative."})
+            raise ValidationError({"quantity": "La quantité ne peut pas être négative."})
 
     def save(self, *args, **kwargs):
         self.full_clean()
@@ -92,7 +92,7 @@ class Product(models.Model):
     def update_stock(self, quantity, movement_type, reason=None):
         """Met à jour le stock et crée un mouvement"""
         if quantity <= 0:
-            raise ValueError("La quantite doit etre superieure a zero.")
+            raise ValueError("La quantité doit être supérieure à zéro.")
         if movement_type not in dict(StockMovement.MOVEMENT_TYPE):
             raise ValueError("Type de mouvement invalide.")
 
@@ -169,7 +169,7 @@ class StockMovement(models.Model):
         if self.product_id and self.gym_id and self.product.gym_id != self.gym_id:
             raise ValidationError({"product": "Le produit doit appartenir au gym du mouvement."})
         if self.quantity is not None and self.quantity <= 0:
-            raise ValidationError({"quantity": "La quantite doit etre superieure a zero."})
+            raise ValidationError({"quantity": "La quantité doit être supérieure à zéro."})
 
     def save(self, *args, **kwargs):
         self.full_clean()

@@ -105,7 +105,7 @@
                                 aria-live="assertive"
                                 aria-atomic="true"
                                 {% comment %}
-                                Les messages marques "persistent" restent affiches jusqu'a
+                                Les messages marques "persistent" restent affiches jusqu'à
                                 fermeture manuelle : ils portent une information qu'on ne peut
                                 pas retrouver ensuite, comme un mot de passe temporaire.
                                 {% endcomment %}
@@ -141,7 +141,7 @@
                             {% if maintenance_banner.overdue_count %}
                             {{ maintenance_banner.overdue_count }} maintenance(s) en retard
                             {% if maintenance_banner.upcoming_count %}
-                            et {{ maintenance_banner.upcoming_count }} a venir
+                            et {{ maintenance_banner.upcoming_count }} à venir
                             {% endif %}
                             {% else %}
                             {{ maintenance_banner.total }} maintenance(s) dans les {{ maintenance_banner.lead_days }} prochains jours
@@ -150,9 +150,9 @@
                         <div class="small">
                             Plus urgente : <strong>{{ maintenance_banner.most_urgent.machine.name }}</strong> —
                             {% if maintenance_banner.most_urgent.is_overdue %}
-                            echeance depassee le {{ maintenance_banner.most_urgent.due_on|date:"d/m/Y" }}.
+                            échéance dépassée le {{ maintenance_banner.most_urgent.due_on|date:"d/m/Y" }}.
                             {% else %}
-                            prevue le {{ maintenance_banner.most_urgent.due_on|date:"d/m/Y" }}
+                            prévue le {{ maintenance_banner.most_urgent.due_on|date:"d/m/Y" }}
                             (dans {{ maintenance_banner.most_urgent.days_left }} jour(s)).
                             {% endif %}
                         </div>
@@ -174,9 +174,9 @@
                     <div class="flex-grow-1">
                         <div class="fw-semibold">
                             {% if register_acknowledgements_banner.total == 1 %}
-                            Une caisse a ete clôturee par un gerant
+                            Une caisse a été clôturée par un gérant
                             {% else %}
-                            {{ register_acknowledgements_banner.total }} caisses ont ete clôturees par un gerant
+                            {{ register_acknowledgements_banner.total }} caisses ont été clôturées par un gérant
                             {% endif %}
                         </div>
                         {% for registre in register_acknowledgements_banner.registres %}
@@ -184,12 +184,12 @@
                                 <span>
                                     <strong>{{ registre.closed_by.get_full_name|default:registre.closed_by.username }}</strong>
                                     &middot; {{ registre.session_code }}
-                                    &middot; clôturee le {{ registre.closed_at|date:"d/m/Y H:i" }}
+                                    &middot; clôturée le {{ registre.closed_at|date:"d/m/Y H:i" }}
                                     &middot; compte {{ registre.closing_amount|floatformat:0 }} CDF
                                     {% if registre.difference %}
-                                        &middot; <strong class="ton-urgent">ecart {{ registre.difference|floatformat:0 }} CDF</strong>
+                                        &middot; <strong class="ton-urgent">écart {{ registre.difference|floatformat:0 }} CDF</strong>
                                     {% else %}
-                                        &middot; sans ecart
+                                        &middot; sans écart
                                     {% endif %}
                                 </span>
                                 <form method="post"
@@ -200,7 +200,7 @@
                                     {% if registre.difference %}
                                         <input type="text" name="validation_note" class="form-control form-control-sm"
                                                maxlength="255" required style="min-width:220px;"
-                                               placeholder="Ce qui explique l'ecart">
+                                               placeholder="Ce qui explique l'écart">
                                     {% endif %}
                                     <button type="submit" class="btn btn-sm btn-outline-dark">
                                         J'ai vu
@@ -224,9 +224,9 @@
                     <div class="flex-grow-1">
                         <div class="fw-semibold">
                             {% if subscription_corrections_banner.total == 1 %}
-                            Une periode d'abonnement a ete corrigee
+                            Une période d'abonnement a été corrigée
                             {% else %}
-                            {{ subscription_corrections_banner.total }} periodes d'abonnement ont ete corrigees
+                            {{ subscription_corrections_banner.total }} périodes d'abonnement ont été corrigées
                             {% endif %}
                         </div>
                         {% for correction in subscription_corrections_banner.corrections %}
@@ -266,17 +266,17 @@
                     <div class="flex-grow-1">
                         <div class="fw-semibold">
                             {% if device_offline_banner.total == 1 %}
-                            Le lecteur « {{ device_offline_banner.plus_ancien.name }} » ne repond plus
+                            Le lecteur « {{ device_offline_banner.plus_ancien.name }} » ne répond plus
                             {% else %}
-                            {{ device_offline_banner.total }} lecteurs ne repondent plus
+                            {{ device_offline_banner.total }} lecteurs ne répondent plus
                             {% endif %}
                         </div>
                         <div class="small">
                             Sans nouvelles depuis {{ device_offline_banner.heures }} heure(s).
                             La porte continue de fonctionner, mais les passages ne sont plus
-                            journalises et les abonnements encaisses ne parviennent pas au lecteur.
+                            journalisés et les abonnements encaisses ne parviennent pas au lecteur.
                             {% if device_offline_banner.erreur %}
-                            <span class="d-block">Derniere erreur : {{ device_offline_banner.erreur }}</span>
+                            <span class="d-block">Dernière erreur : {{ device_offline_banner.erreur }}</span>
                             {% endif %}
                         </div>
                     </div>

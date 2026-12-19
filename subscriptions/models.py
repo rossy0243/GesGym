@@ -16,7 +16,7 @@ class SubscriptionOffer(models.Model):
     CATEGORY_OTHER = "other"
 
     CATEGORY_CHOICES = (
-        (CATEGORY_ACCESS, "Acces"),
+        (CATEGORY_ACCESS, "Accès"),
         (CATEGORY_COACHING, "Coaching"),
         (CATEGORY_CLASS, "Cours"),
         (CATEGORY_OTHER, "Autre"),
@@ -127,13 +127,13 @@ class SubscriptionPlan(models.Model):
         verbose_name="Invitations par mois d'abonnement",
         help_text=(
             "Nombre de personnes qu'un membre peut inviter par tranche de "
-            "30 jours d'abonnement. Zero desactive les invitations."
+            "30 jours d'abonnement. Zéro désactive les invitations."
         ),
     )
     guest_sessions_per_invite = models.PositiveIntegerField(
         default=1,
-        verbose_name="Seances offertes a chaque invite",
-        help_text="Nombre de passages accordes a une personne invitee.",
+        verbose_name="Séances offertes à chaque invité",
+        help_text="Nombre de passages accordés à une personne invitée.",
     )
 
     is_active = models.BooleanField(default=True)
@@ -185,14 +185,14 @@ class SubscriptionPlan(models.Model):
             return ""
 
         personnes = (
-            "1 invite" if self.guest_invites_per_month == 1
-            else f"{self.guest_invites_per_month} invites"
+            "1 invité" if self.guest_invites_per_month == 1
+            else f"{self.guest_invites_per_month} invités"
         )
         # La tranche est de 30 jours, pas d'un mois calendaire : un abonnement
         # pris le 29 ne doit pas donner deux jours de droit d'invitation.
         passages = (
-            "1 seance" if self.guest_sessions_per_invite == 1
-            else f"{self.guest_sessions_per_invite} seances"
+            "1 séance" if self.guest_sessions_per_invite == 1
+            else f"{self.guest_sessions_per_invite} séances"
         )
         return f"Invitation : {personnes} / 30 jours ({passages})"
 
@@ -275,14 +275,14 @@ class MemberSubscription(models.Model):
     # vente reste dans sa journee, et ce qui a ete rendu au membre se lit dans
     # la caisse, a la date du remboursement. Ces champs disent seulement qui a
     # arrete l'abonnement, quand, et pourquoi.
-    cancelled_at = models.DateTimeField(null=True, blank=True, verbose_name="Annule le")
+    cancelled_at = models.DateTimeField(null=True, blank=True, verbose_name="Annulé le")
     cancelled_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
         related_name="subscriptions_cancelled",
-        verbose_name="Annule par",
+        verbose_name="Annulé par",
     )
     cancellation_reason = models.CharField(
         max_length=255, blank=True, default="", verbose_name="Motif d'annulation"
@@ -315,7 +315,7 @@ class MemberSubscription(models.Model):
             raise ValidationError("La formule n'appartient pas au gym de cet abonnement.")
 
         if self.member_id and self.plan_id and self.member.gym_id != self.plan.gym_id:
-            raise ValidationError("Le membre et la formule doivent appartenir au meme gym.")
+            raise ValidationError("Le membre et la formule doivent appartenir au même gym.")
 
         if self.start_date and self.end_date and self.start_date > self.end_date:
             raise ValidationError("La date de fin ne peut pas précéder la date de début.")
@@ -335,7 +335,7 @@ class MemberSubscription(models.Model):
 
             if chevauche:
                 raise ValidationError(
-                    "Ce membre a deja un abonnement actif sur cette periode."
+                    "Ce membre a déjà un abonnement actif sur cette période."
                 )
             
     def save(self, *args, **kwargs):
@@ -428,8 +428,8 @@ class SubscriptionRequest(models.Model):
         (STATUS_PENDING, "En attente"),
         (STATUS_AWAITING_PAYMENT, "Paiement en cours"),
         (STATUS_PAID, "Payee"),
-        (STATUS_CANCELLED, "Annulee"),
-        (STATUS_FAILED, "Echec"),
+        (STATUS_CANCELLED, "Annulée"),
+        (STATUS_FAILED, "Échec"),
     )
 
     gym = models.ForeignKey(
@@ -493,7 +493,7 @@ class SubscriptionRequest(models.Model):
         if self.plan_id and self.gym_id and self.plan.gym_id != self.gym_id:
             raise ValidationError("La formule n'appartient pas au gym de la demande.")
         if self.price_usd is not None and self.price_usd < 0:
-            raise ValidationError({"price_usd": "Le prix ne peut pas etre negatif."})
+            raise ValidationError({"price_usd": "Le prix ne peut pas être négatif."})
 
     def save(self, *args, **kwargs):
         if self.member_id and not self.gym_id:
@@ -520,8 +520,8 @@ class SubscriptionCorrection(models.Model):
     que le proprietaire veut pouvoir relire.
     """
 
-    # Au-dela, une periode corrigee ne raconte plus une faute de frappe : c'est
-    # le geste lui-meme qu'il faut examiner, pas la date.
+    # Au-delà, une periode corrigee ne raconte plus une faute de frappe : c'est
+    # le geste lui-même qu'il faut examiner, pas la date.
 
     gym = models.ForeignKey(
         Gym,
@@ -555,15 +555,15 @@ class SubscriptionCorrection(models.Model):
         verbose_name="Nouvelle formule",
     )
 
-    previous_start = models.DateField(verbose_name="Ancien debut")
+    previous_start = models.DateField(verbose_name="Ancien début")
     previous_end = models.DateField(verbose_name="Ancienne fin")
-    new_start = models.DateField(verbose_name="Nouveau debut")
+    new_start = models.DateField(verbose_name="Nouveau début")
     new_end = models.DateField(verbose_name="Nouvelle fin")
 
     reason = models.CharField(
         max_length=255,
         verbose_name="Motif",
-        help_text="Ce que le proprietaire lira dans son bandeau.",
+        help_text="Ce que le propriétaire lira dans son bandeau.",
     )
 
     corrected_by = models.ForeignKey(
@@ -619,7 +619,7 @@ class OfferItem(models.Model):
     FREQUENCY_DAILY = "jour"
 
     FREQUENCY_CHOICES = (
-        (FREQUENCY_PAYMENT, "A chaque paiement"),
+        (FREQUENCY_PAYMENT, "À chaque paiement"),
         (FREQUENCY_DAILY, "Chaque jour"),
     )
 
@@ -650,9 +650,9 @@ class OfferItem(models.Model):
     def clean(self):
         super().clean()
         if self.quantity is not None and self.quantity < 1:
-            raise ValidationError({"quantity": "Un article du kit compte au moins une unite."})
+            raise ValidationError({"quantity": "Un article du kit compte au moins une unité."})
         if self.offer_id and self.product_id and self.offer.gym_id != self.product.gym_id:
-            raise ValidationError({"product": "L'article doit appartenir a la salle de l'offre."})
+            raise ValidationError({"product": "L'article doit appartenir à la salle de l'offre."})
 
     def save(self, *args, **kwargs):
         self.full_clean()
@@ -684,7 +684,7 @@ class BenefitMovement(models.Model):
     KIND_REMISE_JOUR = "remise_jour"
 
     KIND_CHOICES = (
-        (KIND_CREDIT, "Credit a la vente"),
+        (KIND_CREDIT, "Crédit à la vente"),
         (KIND_REMISE, "Remise au comptoir"),
         (KIND_REMISE_JOUR, "Remise quotidienne"),
         (KIND_ANNULATION, "Annulation d'une remise"),

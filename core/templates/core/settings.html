@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block page_titre %}Parametres{% endblock %}
+{% block page_titre %}Paramètres{% endblock %}
 
 {% block content %}
 
@@ -10,7 +10,7 @@
         <div class="page-header-title d-flex align-items-center gap-2">
             <span class="material-icons text-primary" style="font-size:28px;">settings</span>
             <div>
-                <h5 class="mb-0">Parametres</h5>
+                <h5 class="mb-0">Paramètres</h5>
                 <small class="text-muted">{{ organization.name }} - {{ gym.name }}</small>
             </div>
         </div>
@@ -175,10 +175,10 @@
     </button>
     {% endif %}
     <button type="button" class="btn btn-light settings-tab" data-tab-target="employees">
-        <span class="material-icons me-1" style="font-size:18px;">badge</span>Utilisateurs & roles
+        <span class="material-icons me-1" style="font-size:18px;">badge</span>Utilisateurs & rôles
     </button>
     <button type="button" class="btn btn-light settings-tab" data-tab-target="specialties">
-        <span class="material-icons me-1" style="font-size:18px;">sports</span>Specialites coach
+        <span class="material-icons me-1" style="font-size:18px;">sports</span>Spécialités coach
     </button>
     <button type="button" class="btn btn-light settings-tab" data-tab-target="salle">
         <span class="material-icons me-1" style="font-size:18px;">storefront</span>Ma salle
@@ -194,11 +194,11 @@
 <div id="settings-salle" class="settings-section">
     <div class="settings-card mb-4">
         <div class="card-header">
-            <h5 class="card-title mb-1">Coordonnees de {{ gym.name }}</h5>
+            <h5 class="card-title mb-1">Coordonnées de {{ gym.name }}</h5>
             <small class="text-muted">
-                Ce que le membre lit dans son espace pour savoir ou il est inscrit.
-                Un champ laisse vide reprend la coordonnee de l'organisation ;
-                les horaires, eux, sont propres a cette salle.
+                Ce que le membre lit dans son espace pour savoir où il est inscrit.
+                Un champ laissé vide reprend la coordonnée de l'organisation ;
+                les horaires, eux, sont propres à cette salle.
             </small>
         </div>
         <div class="card-body">
@@ -254,8 +254,8 @@
         <div class="card-header">
             <h5 class="card-title mb-1">Alerte de maintenance</h5>
             <small class="text-muted">
-                Le logiciel signale une maintenance a venir a partir de ce delai.
-                L'echeance de chaque machine part de sa derniere intervention, ou de sa date d'achat.
+                Le logiciel signale une maintenance à venir à partir de ce délai.
+                L'échéance de chaque machine part de sa dernière intervention, ou de sa date d'achat.
             </small>
         </div>
         <div class="card-body">
@@ -281,7 +281,7 @@
 
     <div class="settings-card">
         <div class="card-header">
-            <h5 class="card-title mb-1">Echeances a venir</h5>
+            <h5 class="card-title mb-1">Échéances à venir</h5>
             <small class="text-muted">
                 {% if maintenance_alerts %}
                 {{ maintenance_alerts.total }} machine(s) dans les {{ maintenance_alerts.lead_days }} prochains jours.
@@ -297,8 +297,8 @@
                     <thead>
                         <tr>
                             <th>Machine</th>
-                            <th>Echeance</th>
-                            <th>Delai</th>
+                            <th>Échéance</th>
+                            <th>Délai</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -320,7 +320,7 @@
             </div>
             {% else %}
             <p class="text-muted mb-0">
-                Renseignez l'intervalle de maintenance d'une machine pour la voir apparaitre ici.
+                Renseignez l'intervalle de maintenance d'une machine pour la voir apparaître ici.
             </p>
             {% endif %}
         </div>
@@ -333,21 +333,21 @@
             <span class="material-icons">warning</span>
             Zone dangereuse
         </h5>
-        <small class="text-muted">Reserve au proprietaire de l'organisation.</small>
+        <small class="text-muted">Réservé au propriétaire de l'organisation.</small>
     </div>
     <div class="card-body">
         <p class="mb-2">
-            <strong>Remettre cette salle a zero</strong> efface definitivement les membres,
+            <strong>Remettre cette salle à zéro</strong> efface définitivement les membres,
             leurs abonnements, les paiements, les passages et l'historique du personnel.
         </p>
         <p class="text-muted small mb-3">
             La configuration reste en place : formules, catalogue produits, machines,
-            employes, coachs, lecteurs et acces du personnel. La salle est utilisable
-            immediatement apres, comme au premier jour.
+            employés, coachs, lecteurs et accès du personnel. La salle est utilisable
+            immédiatement après, comme au premier jour.
         </p>
         <button type="button" class="btn btn-outline-danger" onclick="ouvrirRemiseAZero()">
             <span class="material-icons me-2" style="font-size:18px;">delete_forever</span>
-            Remettre cette salle a zero
+            Remettre cette salle à zéro
         </button>
     </div>
 </div>
@@ -359,8 +359,8 @@
     <div class="settings-card">
         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div>
-                <h5 class="card-title mb-1">Gerer l'organisation</h5>
-                <small class="text-muted">Ces informations seront reprises dans les rapports, cartes et recus.</small>
+                <h5 class="card-title mb-1">Gérer l'organisation</h5>
+                <small class="text-muted">Ces informations seront reprises dans les rapports, cartes et reçus.</small>
             </div>
             {% if organization_brand_logo_url %}
             <img src="{{ organization_brand_logo_url }}" class="settings-logo-preview" alt="Logo">
@@ -407,7 +407,7 @@
                     <h6 class="fw-semibold mb-1">Pied de page du site public</h6>
                     <small class="text-muted d-block mb-3">
                         Ce que lisent les visiteurs de la page d'accueil. L'adresse, le
-                        telephone et l'e-mail ci-dessus y figurent aussi.
+                        téléphone et l'e-mail ci-dessus y figurent aussi.
                     </small>
 
                     <div class="row g-3">
@@ -461,8 +461,8 @@
                     <hr class="my-4">
                     <h6 class="fw-semibold mb-1">Accroches de la page d'accueil</h6>
                     <small class="text-muted d-block mb-3">
-                        Le texte de presentation. Laisse vide, chaque champ garde le
-                        texte d'origine plutot que d'afficher un vide.
+                        Le texte de présentation. Laissé vide, chaque champ garde le
+                        texte d'origine plutôt que d'afficher un vide.
                     </small>
 
                     <div class="row g-3">
@@ -531,7 +531,7 @@
                     <hr class="my-4">
                     <h6 class="fw-semibold mb-1">Photos de la salle</h6>
                     <small class="text-muted d-block mb-3">
-                        Sans photo televersee, la page conserve les images livrees.
+                        Sans photo téléversée, la page conserve les images livrées.
                     </small>
 
                     <div class="row g-3">
@@ -559,10 +559,10 @@
 
     <div class="settings-card mt-4">
         <div class="card-header">
-            <h5 class="card-title mb-1">Questions frequentes du site</h5>
+            <h5 class="card-title mb-1">Questions fréquentes du site</h5>
             <small class="text-muted">
-                Affichees sur la page d'accueil et lues par les moteurs de recherche.
-                Tant qu'aucune question n'est enregistree, la page garde les trois
+                Affichées sur la page d'accueil et lues par les moteurs de recherche.
+                Tant qu'aucune question n'est enregistrée, la page garde les trois
                 questions d'origine.
             </small>
         </div>
@@ -576,7 +576,7 @@
                            maxlength="255" placeholder="Proposez-vous des cours collectifs ?" required>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label fw-semibold" for="faqNouvelleReponse">Reponse</label>
+                    <label class="form-label fw-semibold" for="faqNouvelleReponse">Réponse</label>
                     <textarea id="faqNouvelleReponse" name="answer" class="form-control" rows="2"
                               placeholder="Oui, tous les jours de la semaine." required></textarea>
                 </div>
@@ -598,9 +598,9 @@
                 <div class="border rounded-3 p-3 {% if not faq.is_active %}bg-light{% endif %}">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         {% if faq.is_active %}
-                        <span class="badge bg-success">Affichee sur le site</span>
+                        <span class="badge bg-success">Affichée sur le site</span>
                         {% else %}
-                        <span class="badge bg-secondary">Masquee</span>
+                        <span class="badge bg-secondary">Masquée</span>
                         {% endif %}
 
                         <div class="d-flex gap-1">
@@ -613,7 +613,7 @@
                                 </button>
                             </form>
                             <form method="post"
-                                  onsubmit="return confirm('Retirer definitivement cette question du site ?');">
+                                  onsubmit="return confirm('Retirer définitivement cette question du site ?');">
                                 {% csrf_token %}
                                 <input type="hidden" name="action" value="faq_delete">
                                 <input type="hidden" name="faq_id" value="{{ faq.id }}">
@@ -644,7 +644,7 @@
                         </div>
                         <div class="col-12">
                             <label class="form-label small text-muted mb-1"
-                                   for="faqAnswer{{ faq.id }}">Reponse</label>
+                                   for="faqAnswer{{ faq.id }}">Réponse</label>
                             <textarea id="faqAnswer{{ faq.id }}" name="answer" rows="2"
                                       class="form-control form-control-sm" required>{{ faq.answer }}</textarea>
                         </div>
@@ -659,8 +659,8 @@
             </div>
             {% else %}
             <p class="text-muted mb-0">
-                Aucune question enregistree : le site affiche les trois questions livrees
-                par defaut. Ajoutez-en une pour les remplacer.
+                Aucune question enregistrée : le site affiche les trois questions livrées
+                par défaut. Ajoutez-en une pour les remplacer.
             </p>
             {% endif %}
         </div>
@@ -674,13 +674,13 @@
             <div class="settings-card h-100">
                 <div class="card-header">
                     <h5 class="card-title mb-1">
-                        {% if employee_edit_form %}Modifier un employe interne{% else %}Creer un employe interne{% endif %}
+                        {% if employee_edit_form %}Modifier un employé interne{% else %}Créer un employé interne{% endif %}
                     </h5>
                     <small class="text-muted">
                         {% if employee_edit_form %}
-                        Mise a jour du profil et de l'acces de {{ employee_edit_role.user.username }}.
+                        Mise à jour du profil et de l'accès de {{ employee_edit_role.user.username }}.
                         {% else %}
-                        Generation automatique du username et d'un mot de passe temporaire unique.
+                        Génération automatique du username et d'un mot de passe temporaire unique.
                         {% endif %}
                     </small>
                 </div>
@@ -689,11 +689,11 @@
                         <div class="settings-muted-box p-3 mb-3">
                             <div class="small text-muted">
                                 {% if can_manage_organization %}
-                                Le role Owner n'est pas disponible ici. Vous pouvez gerer les employes de toutes les salles de l'organisation.
+                                Le rôle Owner n'est pas disponible ici. Vous pouvez gérer les employés de toutes les salles de l'organisation.
                                 {% else %}
-                                Vous pouvez gerer les employes internes de votre salle active. La creation d'un autre manager est reservee a l'Owner.
+                                Vous pouvez gérer les employés internes de votre salle active. La création d'un autre manager est réservée à l'Owner.
                                 {% endif %}
-                                Un mot de passe temporaire unique sera genere et devra etre change a la premiere connexion.
+                                Un mot de passe temporaire unique sera généré et devra être changé à la première connexion.
                             </div>
                         </div>
 
@@ -703,7 +703,7 @@
                                 <span class="material-icons text-warning" style="font-size:22px;">key</span>
                                 <div class="w-100">
                                     <div class="fw-semibold mb-2">{{ employee_credentials.title }}</div>
-                                    <div class="small text-muted mb-2">A communiquer a l'employe maintenant. Le mot de passe ne sera plus affiche apres fermeture ou rechargement.</div>
+                                    <div class="small text-muted mb-2">À communiquer à l'employé maintenant. Le mot de passe ne sera plus affiché après fermeture ou rechargement.</div>
                                     <div class="settings-muted-box p-2 mb-2 bg-white">
                                         <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
                                             <div>
@@ -799,7 +799,7 @@
                             {% endfor %}
 
                             <button type="submit" class="btn btn-primary w-100">
-                                <span class="material-icons me-2" style="font-size:18px;">person_add</span>Creer l'employe
+                                <span class="material-icons me-2" style="font-size:18px;">person_add</span>Créer l'employé
                             </button>
                             {% endif %}
                         </form>
@@ -814,9 +814,9 @@
                     <h5 class="card-title mb-1">Utilisateurs internes</h5>
                     <small class="text-muted">
                         {% if can_manage_organization %}
-                        Activation/desactivation = restriction d'acces au site pour les employes de l'organisation.
+                        Activation/désactivation = restriction d'accès au site pour les employés de l'organisation.
                         {% else %}
-                        Activation/desactivation = restriction d'acces au site pour les employes de votre salle.
+                        Activation/désactivation = restriction d'accès au site pour les employés de votre salle.
                         {% endif %}
                     </small>
                 </div>
@@ -825,10 +825,10 @@
                         <table class="table table-hover align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Employe</th>
+                                    <th>Employé</th>
                                     <th>Username</th>
                                     <th>Gym</th>
-                                    <th>Role</th>
+                                    <th>Rôle</th>
                                     <th>Statut</th>
                                     <th class="text-end">Actions</th>
                                 </tr>
@@ -872,7 +872,7 @@
                                                     <input type="hidden" name="role_id" value="{{ role.id }}">
                                                     <input type="hidden" name="action" value="employee_deactivate">
                                                     <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                        Desactiver
+                                                        Désactiver
                                                     </button>
                                                 </form>
                                                 {% endif %}
@@ -888,7 +888,7 @@
                                             {% endif %}
 
                                             {% if role.user_id != request.user.id %}
-                                            <form method="post" onsubmit="return confirm('Supprimer ce profil employe de cette salle ?');">
+                                            <form method="post" onsubmit="return confirm('Supprimer ce profil employé de cette salle ?');">
                                                 {% csrf_token %}
                                                 <input type="hidden" name="role_id" value="{{ role.id }}">
                                                 <input type="hidden" name="action" value="employee_delete">
@@ -905,7 +905,7 @@
                                     <td colspan="6">
                                         <div class="settings-empty">
                                             <span class="material-icons">badge</span>
-                                            <div>Aucun employe interne cree pour cette organisation.</div>
+                                            <div>Aucun employé interne créé pour cette organisation.</div>
                                         </div>
                                     </td>
                                 </tr>
@@ -924,8 +924,8 @@
         <div class="col-lg-4">
             <div class="settings-card h-100">
                 <div class="card-header">
-                    <h5 class="card-title mb-1">Ajouter une specialite coach</h5>
-                    <small class="text-muted">Liste utilisee dans le formulaire de creation des coaches.</small>
+                    <h5 class="card-title mb-1">Ajouter une spécialité coach</h5>
+                    <small class="text-muted">Liste utilisée dans le formulaire de création des coachs.</small>
                 </div>
                 <div class="card-body">
                     <div class="settings-form-scroll">
@@ -949,15 +949,15 @@
         <div class="col-lg-8">
             <div class="settings-card h-100">
                 <div class="card-header">
-                    <h5 class="card-title mb-1">Specialites disponibles pour {{ gym.name }}</h5>
-                    <small class="text-muted">Desactiver une specialite la retire des nouveaux formulaires sans modifier les anciens coaches.</small>
+                    <h5 class="card-title mb-1">Spécialités disponibles pour {{ gym.name }}</h5>
+                    <small class="text-muted">Désactiver une spécialité la retire des nouveaux formulaires sans modifier les anciens coachs.</small>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive settings-scroll-area">
                         <table class="table table-hover align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Specialite</th>
+                                    <th>Spécialité</th>
                                     <th>Statut</th>
                                     <th class="text-end">Action</th>
                                 </tr>
@@ -979,7 +979,7 @@
                                             <input type="hidden" name="specialty_id" value="{{ specialty.id }}">
                                             <input type="hidden" name="action" value="{% if specialty.is_active %}specialty_deactivate{% else %}specialty_activate{% endif %}">
                                             <button type="submit" class="btn btn-sm {% if specialty.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
-                                                {% if specialty.is_active %}Desactiver{% else %}Activer{% endif %}
+                                                {% if specialty.is_active %}Désactiver{% else %}Activer{% endif %}
                                             </button>
                                         </form>
                                     </td>
@@ -989,7 +989,7 @@
                                     <td colspan="3">
                                         <div class="settings-empty">
                                             <span class="material-icons">sports</span>
-                                            <div>Aucune specialite creee pour ce gym.</div>
+                                            <div>Aucune spécialité créée pour ce gym.</div>
                                         </div>
                                     </td>
                                 </tr>
@@ -1008,7 +1008,7 @@
         <div class="card-header">
             <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
                 <div>
-                    <h5 class="card-title mb-1">Journal d'activite sensible</h5>
+                    <h5 class="card-title mb-1">Journal d'activité sensible</h5>
                     <small class="text-muted">
                         {{ activity_total }} action{{ activity_total|pluralize }} du
                         {{ log_filters.date_from|date:"d/m/Y" }} au {{ log_filters.date_to|date:"d/m/Y" }}.
@@ -1017,7 +1017,7 @@
                 <a class="btn btn-light-brand btn-sm"
                    href="{% url 'core:activity_log_export' %}?{{ log_query_string }}">
                     <span class="material-icons me-1" style="font-size:16px;">download</span>
-                    Exporter la periode
+                    Exporter la période
                 </a>
             </div>
         </div>
@@ -1055,7 +1055,7 @@
                         <input type="text" class="form-control" name="log_q"
                                value="{{ log_filters.search }}" placeholder="Cible ou action">
                         <button class="btn btn-primary" type="submit">Filtrer</button>
-                        <a class="btn btn-light" href="{% url 'core:settings' %}?tab=activity">Reinitialiser</a>
+                        <a class="btn btn-light" href="{% url 'core:settings' %}?tab=activity">Réinitialiser</a>
                     </div>
                 </div>
             </form>
@@ -1083,14 +1083,14 @@
                                 <small class="text-muted">{{ log.target_type|default:"-" }}</small>
                             </td>
                             <td>{{ log.gym.name|default:"Organisation" }}</td>
-                            <td>{{ log.actor.username|default:"Systeme" }}</td>
+                            <td>{{ log.actor.username|default:"Système" }}</td>
                         </tr>
                         {% empty %}
                         <tr>
                             <td colspan="5">
                                 <div class="settings-empty">
                                     <span class="material-icons">shield</span>
-                                    <div>Aucune action ne correspond a ces criteres sur la periode choisie.</div>
+                                    <div>Aucune action ne correspond à ces critères sur la période choisie.</div>
                                 </div>
                             </td>
                         </tr>
@@ -1108,7 +1108,7 @@
                     {% if activity_page.has_previous %}
                     <a class="btn btn-sm btn-light"
                        href="?{{ log_query_string }}&log_page={{ activity_page.previous_page_number }}#settings-activity">
-                        Precedent
+                        Précédent
                     </a>
                     {% endif %}
                     {% if activity_page.has_next %}
@@ -1135,7 +1135,7 @@
             <div class="modal-header border-danger">
                 <h5 class="modal-title text-danger d-flex align-items-center gap-2">
                     <span class="material-icons">delete_forever</span>
-                    Remettre {{ gym.name }} a zero
+                    Remettre {{ gym.name }} à zéro
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
             </div>
@@ -1143,30 +1143,30 @@
                 <div id="purgeErreur" class="alert alert-danger d-none"></div>
 
                 <div class="alert alert-danger">
-                    <strong>Cette action est irreversible.</strong>
-                    Aucun bouton ne permet de revenir en arriere, et l'application
+                    <strong>Cette action est irréversible.</strong>
+                    Aucun bouton ne permet de revenir en arrière, et l'application
                     ne conserve aucune copie de son cote.
                 </div>
 
-                <h6 class="fw-semibold">Ce qui sera efface</h6>
+                <h6 class="fw-semibold">Ce qui sera effacé</h6>
                 <div id="purgeEfface" class="mb-3">
                     <span class="spinner-border spinner-border-sm me-2"></span>Lecture en cours...
                 </div>
 
-                <h6 class="fw-semibold">Ce qui sera conserve</h6>
+                <h6 class="fw-semibold">Ce qui sera conservé</h6>
                 <div id="purgeConserve" class="mb-4 text-muted small"></div>
 
                 <hr>
 
                 <p class="fw-semibold mb-2">1. Emportez une copie</p>
                 <p class="text-muted small">
-                    Telechargez la sauvegarde avant d'effacer. C'est votre seul recours
-                    si ce geste etait une erreur.
+                    Téléchargez la sauvegarde avant d'effacer. C'est votre seul recours
+                    si ce geste était une erreur.
                 </p>
                 <button type="button" class="btn btn-light mb-4" id="btnPurgeSauvegarde"
                         onclick="telechargerSauvegarde(this)">
                     <span class="material-icons me-2" style="font-size:18px;">download</span>
-                    Telecharger la sauvegarde
+                    Télécharger la sauvegarde
                 </button>
 
                 <p class="fw-semibold mb-2">2. Confirmez que vous savez ce que vous faites</p>
@@ -1187,7 +1187,7 @@
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
                 <button type="button" class="btn btn-danger" id="btnPurgeConfirmer" disabled
                         onclick="confirmerRemiseAZero(this)">
-                    Effacer definitivement
+                    Effacer définitivement
                 </button>
             </div>
         </div>
@@ -1233,11 +1233,11 @@ function ouvrirRemiseAZero() {
             efface.innerHTML = donnees.efface.length
                 ? '<ul class="mb-0">' + donnees.efface.map(l =>
                     `<li><strong>${l.nombre}</strong> ${l.libelle}</li>`).join("") + "</ul>"
-                : '<p class="text-muted mb-0">Cette salle ne contient aucune donnee a effacer.</p>';
+                : '<p class="text-muted mb-0">Cette salle ne contient aucune donnée à effacer.</p>';
 
             document.getElementById("purgeConserve").innerHTML = donnees.conserve.length
                 ? donnees.conserve.map(l => `${l.nombre} ${l.libelle}`).join(" &middot; ")
-                : "Rien de configure pour l'instant.";
+                : "Rien de configuré pour l'instant.";
         })
         .catch(() => {
             efface.innerHTML = '<p class="text-danger mb-0">Lecture impossible.</p>';
@@ -1254,7 +1254,7 @@ function verifierPurge() {
 function telechargerSauvegarde(bouton) {
     const contenu = bouton.innerHTML;
     bouton.disabled = true;
-    bouton.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Preparation...';
+    bouton.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Préparation...';
 
     fetch("/parametres/salle/remise-a-zero/sauvegarde/", {
         method: "POST",
@@ -1274,14 +1274,14 @@ function telechargerSauvegarde(bouton) {
 
             purgeSauvegardeFaite = true;
             bouton.disabled = false;
-            bouton.innerHTML = '<span class="material-icons me-2" style="font-size:18px;">check</span>Sauvegarde telechargee';
+            bouton.innerHTML = '<span class="material-icons me-2" style="font-size:18px;">check</span>Sauvegarde téléchargée';
             bouton.classList.replace("btn-light", "btn-success");
             verifierPurge();
         })
         .catch(() => {
             bouton.disabled = false;
             bouton.innerHTML = contenu;
-            afficherErreurPurge("La sauvegarde n'a pas pu etre produite. Effacement bloque.");
+            afficherErreurPurge("La sauvegarde n'a pas pu être produite. Effacement bloqué.");
         });
 }
 
@@ -1292,8 +1292,8 @@ function afficherErreurPurge(texte) {
 }
 
 function confirmerRemiseAZero(bouton) {
-    if (!confirm("Dernier avertissement : les donnees de " + PURGE_NOM_SALLE
-                 + " vont etre effacees definitivement. Continuer ?")) {
+    if (!confirm("Dernier avertissement : les données de " + PURGE_NOM_SALLE
+                 + " vont être effacées définitivement. Continuer ?")) {
         return;
     }
 
@@ -1315,17 +1315,17 @@ function confirmerRemiseAZero(bouton) {
         .then(({ ok, donnees }) => {
             if (!ok) {
                 bouton.disabled = false;
-                bouton.innerHTML = "Effacer definitivement";
-                afficherErreurPurge(donnees.error || "Effacement refuse.");
+                bouton.innerHTML = "Effacer définitivement";
+                afficherErreurPurge(donnees.error || "Effacement refusé.");
                 return;
             }
-            alert("Salle remise a zero : " + donnees.total + " enregistrements supprimes.");
+            alert("Salle remise à zéro : " + donnees.total + " enregistrements supprimés.");
             window.location.reload();
         })
         .catch(() => {
             bouton.disabled = false;
-            bouton.innerHTML = "Effacer definitivement";
-            afficherErreurPurge("Erreur reseau. Rien n'a ete efface.");
+            bouton.innerHTML = "Effacer définitivement";
+            afficherErreurPurge("Erreur réseau. Rien n'a été effacé.");
         });
 }
 

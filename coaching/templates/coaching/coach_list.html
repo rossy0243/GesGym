@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block page_titre %}Coaches{% endblock %}
+{% block page_titre %}Coachs{% endblock %}
 
 {% block content %}
 
@@ -10,7 +10,7 @@
         <div class="page-header-title d-flex align-items-center gap-2">
             <span class="material-icons text-primary" style="font-size:28px;">fitness_center</span>
             <div>
-                <h5 class="mb-0">Coaches</h5>
+                <h5 class="mb-0">Coachs</h5>
                 <small class="text-muted">{{ gym.name }}</small>
             </div>
         </div>
@@ -168,7 +168,7 @@
                 <div>
                     <div class="fs-12 text-muted">Premium sans coach</div>
                     <h4 class="mb-0">{{ coaching_eligible_without_coach_count }}</h4>
-                    <small class="text-muted">à répartir entre les coaches</small>
+                    <small class="text-muted">à répartir entre les coachs</small>
                 </div>
             </div>
         </div>
@@ -198,7 +198,7 @@
                 <div>
                     <div class="fs-12 text-muted">Relances en retard</div>
                     <h4 class="mb-0">{{ overdue_follow_ups_count }}</h4>
-                    <small class="text-muted">actions manager a surveiller</small>
+                    <small class="text-muted">actions manager à surveiller</small>
                 </div>
             </div>
         </div>
@@ -215,7 +215,7 @@
                 <div>
                     <div class="fs-12 text-muted">Premier contact en retard</div>
                     <h4 class="mb-0">{{ first_contact_overdue_count }}</h4>
-                    <small class="text-muted">membres assignes sans premier suivi apres 3 jours</small>
+                    <small class="text-muted">membres assignés sans premier suivi après 3 jours</small>
                 </div>
             </div>
         </div>
@@ -230,7 +230,7 @@
                 <div>
                     <div class="fs-12 text-muted">Suivis anciens</div>
                     <h4 class="mb-0">{{ stale_follow_up_members_count }}</h4>
-                    <small class="text-muted">membres sans suivi recent depuis 14 jours</small>
+                    <small class="text-muted">membres sans suivi récent depuis 14 jours</small>
                 </div>
             </div>
         </div>
@@ -281,7 +281,7 @@
                        name="search"
                        class="form-control"
                        value="{{ search }}"
-                       placeholder="Nom, telephone ou specialite">
+                       placeholder="Nom, téléphone ou spécialité">
             </div>
 
             <div class="col-md-3">
@@ -295,7 +295,7 @@
 
             <div class="col-md-4 d-flex gap-2">
                 <button type="submit" class="btn btn-primary w-100">Filtrer</button>
-                <a href="{% url 'coaching:list' %}" class="btn btn-light-brand w-100">Reinitialiser</a>
+                <a href="{% url 'coaching:list' %}" class="btn btn-light-brand w-100">Réinitialiser</a>
             </div>
         </form>
     </div>
@@ -307,13 +307,13 @@
             <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap">
                 <div>
                     <h6 class="mb-1">Nouveau workflow de pilotage</h6>
-                    <p class="text-muted mb-0">La vue manager permet maintenant de verifier la repartition et le vrai niveau de suivi avant d'ouvrir une fiche coach.</p>
+                    <p class="text-muted mb-0">La vue manager permet maintenant de vérifier la répartition et le vrai niveau de suivi avant d'ouvrir une fiche coach.</p>
                 </div>
                 <span class="badge text-bg-light border">Sprint 5</span>
             </div>
             <ol class="mt-3 mb-0 text-muted ps-3">
-                <li>Verifier les membres Premium sans coach, sans suivi et les relances en retard.</li>
-                <li>Identifier le coach disponible ou le coach qui decroche.</li>
+                <li>Vérifier les membres Premium sans coach, sans suivi et les relances en retard.</li>
+                <li>Identifier le coach disponible ou le coach qui décroche.</li>
                 <li>Ouvrir la fiche coach pour redistribuer, recadrer ou suivre.</li>
             </ol>
         </div>
@@ -323,11 +323,11 @@
         <div class="insight-card p-4">
             <h6 class="mb-3">Points d'attention</h6>
             <ul class="insight-list">
-                <li>{{ assigned_members_count }} membres sont deja affectes a un coach.</li>
-                <li>{{ members_without_follow_up_count }} membres affectes n'ont encore aucun suivi trace.</li>
-                <li>{{ first_contact_overdue_count }} premiers contacts sont deja en retard.</li>
-                <li>{{ stale_follow_up_members_count }} membres n'ont pas ete suivis recemment.</li>
-                <li>{{ recent_follow_ups_count }} suivis ont ete enregistres sur la periode.</li>
+                <li>{{ assigned_members_count }} membres sont déjà affectés à un coach.</li>
+                <li>{{ members_without_follow_up_count }} membres affectés n'ont encore aucun suivi tracé.</li>
+                <li>{{ first_contact_overdue_count }} premiers contacts sont déjà en retard.</li>
+                <li>{{ stale_follow_up_members_count }} membres n'ont pas été suivis récemment.</li>
+                <li>{{ recent_follow_ups_count }} suivis ont été enregistrés sur la période.</li>
                 <li>{{ contact_requested_count }} avis demandent un recontact rapide.</li>
                 <li>{{ low_feedback_count }} avis ont une note globale de 2/5 ou moins.</li>
                 <li>{{ inactive_coaches }} coach(s) sont inactifs.</li>
@@ -341,7 +341,7 @@
 <div class="row g-4 mb-4">
     <div class="col-lg-6">
         <div class="insight-card p-4">
-            <h6 class="mb-3">File manager a traiter</h6>
+            <h6 class="mb-3">File manager à traiter</h6>
             <div class="d-grid gap-3">
                 {% for item in manager_priority_queue %}
                     <div class="d-flex justify-content-between align-items-start gap-3 border rounded-4 p-3">
@@ -355,7 +355,7 @@
                         </span>
                     </div>
                 {% empty %}
-                    <small class="text-muted">Aucune priorite manager n'est actuellement remontee.</small>
+                    <small class="text-muted">Aucune priorité manager n'est actuellement remontée.</small>
                 {% endfor %}
             </div>
         </div>
@@ -377,12 +377,12 @@
                         <div class="text-end">
                             <span class="badge text-bg-danger">{{ feedback.overall_rating }}/5</span>
                             {% if feedback.wants_contact %}
-                                <div class="mt-2"><span class="badge text-bg-danger">A rappeler</span></div>
+                                <div class="mt-2"><span class="badge text-bg-danger">À rappeler</span></div>
                             {% endif %}
                         </div>
                     </div>
                 {% empty %}
-                    <small class="text-muted">Aucun feedback sensible n'est actuellement remonte.</small>
+                    <small class="text-muted">Aucun feedback sensible n'est actuellement remonté.</small>
                 {% endfor %}
             </div>
         </div>
@@ -390,7 +390,7 @@
 
     <div class="col-lg-6">
         <div class="insight-card p-4">
-            <h6 class="mb-3">Feedbacks recents</h6>
+            <h6 class="mb-3">Feedbacks récents</h6>
             <div class="d-grid gap-3">
                 {% for feedback in recent_feedbacks %}
                     <div class="d-flex justify-content-between align-items-start gap-3 border rounded-4 p-3">
@@ -404,12 +404,12 @@
                         <div class="text-end">
                             <span class="badge text-bg-light border">{{ feedback.overall_rating }}/5</span>
                             {% if feedback.wants_contact %}
-                                <div class="mt-2"><span class="badge text-bg-danger">A rappeler</span></div>
+                                <div class="mt-2"><span class="badge text-bg-danger">À rappeler</span></div>
                             {% endif %}
                         </div>
                     </div>
                 {% empty %}
-                    <small class="text-muted">Aucun feedback membre n'a encore ete enregistre.</small>
+                    <small class="text-muted">Aucun feedback membre n'a encore été enregistré.</small>
                 {% endfor %}
             </div>
         </div>
@@ -417,7 +417,7 @@
 
     <div class="col-lg-6">
         <div class="insight-card p-4">
-            <h6 class="mb-3">Coachs les plus exposes</h6>
+            <h6 class="mb-3">Coachs les plus exposés</h6>
             <div class="d-grid gap-3">
                 {% for exposed in most_exposed_coaches %}
                     <div class="d-flex justify-content-between align-items-start gap-3 border rounded-4 p-3">
@@ -430,7 +430,7 @@
                         </div>
                     </div>
                 {% empty %}
-                    <small class="text-muted">Aucun coach n'est encore expose selon les indicateurs actuels.</small>
+                    <small class="text-muted">Aucun coach n'est encore exposé selon les indicateurs actuels.</small>
                 {% endfor %}
             </div>
         </div>
@@ -440,18 +440,18 @@
 <div class="row g-4 mb-4">
     <div class="col-lg-6">
         <div class="insight-card p-4">
-            <h6 class="mb-3">Membres sans suivi trace</h6>
+            <h6 class="mb-3">Membres sans suivi tracé</h6>
             <div class="d-grid gap-3">
                 {% for member in attention_members %}
                     <div class="d-flex justify-content-between align-items-start gap-3 border rounded-4 p-3">
                         <div>
                             <div class="fw-semibold">{{ member.first_name }} {{ member.last_name }}</div>
-                            <small class="text-muted">{{ member.phone|default:"Telephone non renseigne" }}</small>
+                            <small class="text-muted">{{ member.phone|default:"Téléphone non renseigné" }}</small>
                         </div>
-                        <span class="badge text-bg-warning">A lancer</span>
+                        <span class="badge text-bg-warning">À lancer</span>
                     </div>
                 {% empty %}
-                    <small class="text-muted">Tous les membres affectes ont deja au moins un suivi trace.</small>
+                    <small class="text-muted">Tous les membres affectés ont déjà au moins un suivi tracé.</small>
                 {% endfor %}
             </div>
         </div>
@@ -465,9 +465,9 @@
                     <div class="d-flex justify-content-between align-items-start gap-3 border rounded-4 p-3">
                         <div>
                             <div class="fw-semibold">{{ member.first_name }} {{ member.last_name }}</div>
-                            <small class="text-muted">{{ member.phone|default:"Telephone non renseigne" }}</small>
+                            <small class="text-muted">{{ member.phone|default:"Téléphone non renseigné" }}</small>
                         </div>
-                        <span class="badge text-bg-warning">A contacter</span>
+                        <span class="badge text-bg-warning">À contacter</span>
                     </div>
                 {% empty %}
                     <small class="text-muted">Aucun premier contact n'est actuellement en retard.</small>
@@ -488,10 +488,10 @@
                             <div class="fw-semibold">{{ member.first_name }} {{ member.last_name }}</div>
                             <small class="text-muted">Dernier suivi {{ member.last_follow_up_at|date:"d/m/Y H:i" }}</small>
                         </div>
-                        <span class="badge text-bg-warning">A relancer</span>
+                        <span class="badge text-bg-warning">À relancer</span>
                     </div>
                 {% empty %}
-                    <small class="text-muted">Aucun suivi ancien n'est actuellement remonte.</small>
+                    <small class="text-muted">Aucun suivi ancien n'est actuellement remonté.</small>
                 {% endfor %}
             </div>
         </div>
@@ -538,9 +538,9 @@
             </div>
 
             <div class="coach-meta mb-3">
-                <div><strong>Telephone :</strong> {{ coach.phone|default:"-" }}</div>
-                <div><strong>Specialite :</strong> {{ coach.specialty|default:"-" }}</div>
-                <div><strong>Membres assignes :</strong> {{ coach.member_count }}</div>
+                <div><strong>Téléphone :</strong> {{ coach.phone|default:"-" }}</div>
+                <div><strong>Spécialité :</strong> {{ coach.specialty|default:"-" }}</div>
+                <div><strong>Membres assignés :</strong> {{ coach.member_count }}</div>
                 <div><strong>Dernier suivi :</strong> {{ coach.last_follow_up_at|date:"d/m/Y H:i"|default:"Aucun suivi" }}</div>
                 <div><strong>Relances en retard :</strong> {{ coach.overdue_follow_ups }}</div>
                 <div><strong>Premiers contacts en retard :</strong> {{ coach.first_contact_overdue_members }}</div>
@@ -552,7 +552,7 @@
                 {% if coach.member_count >= 10 %}
                     <span class="workload-badge workload-heavy">
                         <span class="material-icons" style="font-size:16px;">priority_high</span>
-                        Charge elevee
+                        Charge élevée
                     </span>
                 {% elif coach.member_count >= 5 %}
                     <span class="workload-badge workload-medium">
@@ -584,8 +584,8 @@
         <div class="card filter-card">
             <div class="card-body text-center py-5">
                 <span class="material-icons empty-state-icon">fitness_center</span>
-                <p class="mt-3 mb-1 fw-semibold text-muted">Aucun coach trouve</p>
-                <small class="text-muted d-block mb-3">Ajoute ton premier coach pour commencer a gerer les affectations.</small>
+                <p class="mt-3 mb-1 fw-semibold text-muted">Aucun coach trouvé</p>
+                <small class="text-muted d-block mb-3">Ajoute ton premier coach pour commencer à gérer les affectations.</small>
                 <a href="{% url 'coaching:create' %}" class="btn btn-primary">
                     Ajouter un coach
                 </a>

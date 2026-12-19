@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
 
-{% block page_titre %}Preinscriptions membres{% endblock %}
+{% block page_titre %}Préinscriptions membres{% endblock %}
 
 {% block content %}
 <div class="page-header mb-3">
     <div class="page-header-left d-flex align-items-center">
         <div class="page-header-title d-flex align-items-center gap-2">
             <span class="material-icons text-primary" style="font-size:28px;">how_to_reg</span>
-            <h5 class="m-b-10 mb-0">Preinscriptions membres</h5>
+            <h5 class="m-b-10 mb-0">Préinscriptions membres</h5>
         </div>
     </div>
     <div class="page-header-right ms-auto">
@@ -30,34 +30,34 @@
             <div class="card-body">
                 <span class="badge bg-warning text-dark mb-2">En attente</span>
                 <h2 class="mb-0 fw-bold">{{ pending_count }}</h2>
-                <small class="text-muted">Demandes a confirmer</small>
+                <small class="text-muted">Demandes à confirmer</small>
             </div>
         </div>
     </div>
     <div class="col-md-3">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
-                <span class="badge bg-success mb-2">Confirmees</span>
+                <span class="badge bg-success mb-2">Confirmées</span>
                 <h2 class="mb-0 fw-bold">{{ confirmed_count }}</h2>
-                <small class="text-muted">Transformees en membres</small>
+                <small class="text-muted">Transformées en membres</small>
             </div>
         </div>
     </div>
     <div class="col-md-3">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
-                <span class="badge bg-secondary mb-2">Annulees</span>
+                <span class="badge bg-secondary mb-2">Annulées</span>
                 <h2 class="mb-0 fw-bold">{{ cancelled_count }}</h2>
-                <small class="text-muted">Demandes refusees manuellement</small>
+                <small class="text-muted">Demandes refusées manuellement</small>
             </div>
         </div>
     </div>
     <div class="col-md-3">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body">
-                <span class="badge bg-dark mb-2">Expirees</span>
+                <span class="badge bg-dark mb-2">Expirées</span>
                 <h2 class="mb-0 fw-bold">{{ expired_count }}</h2>
-                <small class="text-muted">Sans suite apres 7 jours</small>
+                <small class="text-muted">Sans suite après 7 jours</small>
             </div>
         </div>
     </div>
@@ -68,21 +68,21 @@
         <form method="get" class="row align-items-end g-3">
             <div class="col-md-5">
                 <label class="form-label small text-muted">Recherche</label>
-                <input type="text" class="form-control" name="search" value="{{ search }}" placeholder="Nom, telephone, email...">
+                <input type="text" class="form-control" name="search" value="{{ search }}" placeholder="Nom, téléphone, email...">
             </div>
             <div class="col-md-3">
                 <label class="form-label small text-muted">Statut</label>
                 <select class="form-select" name="status">
                     <option value="" {% if status == "" %}selected{% endif %}>Tous</option>
                     <option value="pending" {% if status == "pending" %}selected{% endif %}>En attente</option>
-                    <option value="confirmed" {% if status == "confirmed" %}selected{% endif %}>Confirmees</option>
-                    <option value="cancelled" {% if status == "cancelled" %}selected{% endif %}>Annulees</option>
-                    <option value="expired" {% if status == "expired" %}selected{% endif %}>Expirees</option>
+                    <option value="confirmed" {% if status == "confirmed" %}selected{% endif %}>Confirmées</option>
+                    <option value="cancelled" {% if status == "cancelled" %}selected{% endif %}>Annulées</option>
+                    <option value="expired" {% if status == "expired" %}selected{% endif %}>Expirées</option>
                 </select>
             </div>
             <div class="col-md-4 d-flex gap-2">
                 <button class="btn btn-primary w-100" type="submit">Filtrer</button>
-                <a href="{% url 'members:pre_registration_list' %}" class="btn btn-light-brand w-100">Reinitialiser</a>
+                <a href="{% url 'members:pre_registration_list' %}" class="btn btn-light-brand w-100">Réinitialiser</a>
             </div>
         </form>
     </div>
@@ -92,7 +92,7 @@
     <div class="card-header">
         <h5 class="card-title d-flex align-items-center gap-2 mb-0">
             <span class="material-icons" style="font-size:22px;">pending_actions</span>
-            Demandes recues
+            Demandes reçues
         </h5>
     </div>
     <div class="card-body p-0">
@@ -104,8 +104,8 @@
                         <th>Contact</th>
                         <th>Adresse</th>
                         <th>Statut</th>
-                        <th>Traitee par</th>
-                        <th>Validite</th>
+                        <th>Traitée par</th>
+                        <th>Validité</th>
                         <th class="text-end">Actions</th>
                     </tr>
                 </thead>
@@ -125,11 +125,11 @@
                                 {% if item.status == "pending" %}
                                     <span class="badge bg-warning text-dark">En attente</span>
                                 {% elif item.status == "confirmed" %}
-                                    <span class="badge bg-success">Confirmee</span>
+                                    <span class="badge bg-success">Confirmée</span>
                                 {% elif item.status == "expired" %}
-                                    <span class="badge bg-dark">Expiree</span>
+                                    <span class="badge bg-dark">Expirée</span>
                                 {% else %}
-                                    <span class="badge bg-secondary">Annulee</span>
+                                    <span class="badge bg-secondary">Annulée</span>
                                 {% endif %}
                             </td>
                             <td>
@@ -143,7 +143,7 @@
                                     {% if item.cancelled_at %}
                                     <small class="text-muted">{{ item.cancelled_at|date:"d/m/Y H:i" }}</small>
                                     {% else %}
-                                    <small class="text-muted">Annulee avant le suivi</small>
+                                    <small class="text-muted">Annulée avant le suivi</small>
                                     {% endif %}
                                 {% else %}
                                     <span class="text-muted">-</span>
@@ -178,10 +178,10 @@
                                         <span class="badge bg-light text-dark">Membre #{{ item.member.id }}</span>
                                         {% if item.member.user %}
                                         <form method="post" action="{% url 'members:reset_member_password' item.member.id %}"
-                                              onsubmit="return confirm('Generer un nouveau mot de passe temporaire pour {{ item.full_name|escapejs }} ? L\'ancien cessera de fonctionner.');">
+                                              onsubmit="return confirm('Générer un nouveau mot de passe temporaire pour {{ item.full_name|escapejs }} ? L\'ancien cessera de fonctionner.');">
                                             {% csrf_token %}
                                             <button class="btn btn-sm btn-outline-secondary" type="submit"
-                                                    title="Utile si les identifiants ont ete perdus ou l'e-mail non recu">
+                                                    title="Utile si les identifiants ont été perdus ou l'e-mail non reçu">
                                                 <span class="material-icons me-1" style="font-size:16px;">key</span>
                                                 Renvoyer les identifiants
                                             </button>
@@ -199,7 +199,7 @@
                         <tr>
                             <td colspan="7" class="text-center py-5">
                                 <span class="material-icons text-muted" style="font-size:56px;">inbox</span>
-                                <p class="mt-2 mb-0 text-muted">Aucune preinscription trouvee</p>
+                                <p class="mt-2 mb-0 text-muted">Aucune préinscription trouvée</p>
                             </td>
                         </tr>
                     {% endfor %}
@@ -253,14 +253,14 @@
             <div class="modal-header">
                 <h5 class="modal-title">
                     <span class="material-icons me-2">link</span>
-                    Lien de preinscription
+                    Lien de préinscription
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <p class="text-muted">
                     Partagez ce lien avec les futurs membres de {{ request.gym.name }}.
-                    Chaque demande creee via ce lien expire apres 7 jours si elle n'est pas confirmee.
+                    Chaque demande créée via ce lien expire après 7 jours si elle n'est pas confirmée.
                 </p>
                 <label class="form-label">Lien public</label>
                 <div class="input-group">
@@ -328,21 +328,21 @@
                 {% if can_member_status_admin %}
                 <hr class="my-4">
                 <div class="alert alert-warning py-2 px-3 small mb-2">
-                    <strong>Attention aux affiches deja posees.</strong>
-                    Regenerer le lien rend inutilisable tout QR code de preinscription
-                    deja imprime : il faudra les remplacer.
+                    <strong>Attention aux affiches déjà posées.</strong>
+                    Régénérer le lien rend inutilisable tout QR code de préinscription
+                    déjà imprimé : il faudra les remplacer.
                 </div>
                 <p class="text-muted small mb-2">
-                    Si ce lien a ete diffuse par erreur, generez-en un nouveau :
-                    l'ancien cessera immediatement de fonctionner et les demandes
-                    deja recues seront conservees.
+                    Si ce lien a été diffusé par erreur, générez-en un nouveau :
+                    l'ancien cessera immédiatement de fonctionner et les demandes
+                    déjà reçues seront conservées.
                 </p>
                 <form method="post" action="{% url 'members:regenerate_pre_registration_link' %}"
-                      onsubmit="return confirm('Generer un nouveau lien ? L\'ancien cessera aussitot de fonctionner pour tout le monde.');">
+                      onsubmit="return confirm('Générer un nouveau lien ? L\'ancien cessera aussitôt de fonctionner pour tout le monde.');">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-outline-danger btn-sm">
                         <span class="material-icons me-2" style="font-size:16px;">autorenew</span>
-                        Regenerer le lien
+                        Régénérer le lien
                     </button>
                 </form>
                 {% endif %}

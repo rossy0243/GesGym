@@ -51,7 +51,7 @@ PLAGE_APPLICATION = 1_000_000
 
 # Plage du personnel, au-dessus de celle des membres. Les membres occupent les
 # numeros de PLAGE_APPLICATION (exclu) a PLAGE_PERSONNEL (inclus) : un million
-# de fiches, bien au-dela des 1500 visages que tient le lecteur.
+# de fiches, bien au-delà des 1500 visages que tient le lecteur.
 #
 # Borner la plage des membres est indispensable : sans borne, un employe serait
 # pris pour un membre inconnu, et la purge de la synchronisation retirerait son
@@ -168,17 +168,17 @@ def capturer_visage(device):
         return client.capture_face()
     except hikvision.HikvisionUnreachable as exc:
         raise EnrollmentError(
-            f"Lecteur injoignable ({device.host}). Verifiez qu'il est allume "
-            "et sur le meme reseau."
+            f"Lecteur injoignable ({device.host}). Vérifiez qu'il est allumé "
+            "et sur le même réseau."
         ) from exc
     except hikvision.HikvisionAuthError as exc:
         raise EnrollmentError(
-            "Le lecteur refuse les identifiants enregistres."
+            "Le lecteur refuse les identifiants enregistrés."
         ) from exc
     except hikvision.HikvisionError as exc:
         raise EnrollmentError(
-            "Aucun visage capture. Demandez a la personne de se placer face au "
-            f"lecteur, a hauteur d'ecran, puis recommencez. ({exc})"
+            "Aucun visage capturé. Demandez à la personne de se placer face au "
+            f"lecteur, à hauteur d'écran, puis recommencez. ({exc})"
         ) from exc
 
 
@@ -189,30 +189,30 @@ def capturer_visage(device):
 REFUS_VISAGE = (
     (
         "alreadyExistThisFace",
-        "Ce visage est deja enregistre sous une autre fiche du lecteur. Le "
-        "terminal refuse d'attacher un meme visage a deux identites. "
-        "Verifiez que cette personne n'est pas deja enrolee, sous un autre "
-        "membre ou sous une fiche creee a la main sur le terminal.",
+        "Ce visage est déjà enregistré sous une autre fiche du lecteur. Le "
+        "terminal refuse d'attacher un même visage à deux identités. "
+        "Vérifiez que cette personne n'est pas déjà enrôlée, sous un autre "
+        "membre ou sous une fiche créée à la main sur le terminal.",
     ),
     (
         "lowScoreOfFaceQuality",
-        "Le visage est lisible mais de trop mauvaise qualite. Eclairez le "
+        "Le visage est lisible mais de trop mauvaise qualité. Éclairez le "
         "visage de face, sans contre-jour, et recommencez.",
     ),
     (
         "faceQuality",
-        "Le visage est lisible mais de trop mauvaise qualite. Eclairez le "
+        "Le visage est lisible mais de trop mauvaise qualité. Éclairez le "
         "visage de face, sans contre-jour, et recommencez.",
     ),
     (
         "noFace",
-        "Le lecteur ne distingue aucun visage sur l'image. Demandez a la "
-        "personne de se placer face au lecteur, a hauteur d'ecran.",
+        "Le lecteur ne distingue aucun visage sur l'image. Demandez à la "
+        "personne de se placer face au lecteur, à hauteur d'écran.",
     ),
     (
         "analysisPic",
-        "Le lecteur ne distingue aucun visage sur l'image. Demandez a la "
-        "personne de se placer face au lecteur, a hauteur d'ecran.",
+        "Le lecteur ne distingue aucun visage sur l'image. Demandez à la "
+        "personne de se placer face au lecteur, à hauteur d'écran.",
     ),
 )
 
@@ -253,7 +253,7 @@ def inscrire_membre(device, member, image_bytes=None):
     except hikvision.HikvisionUnreachable as exc:
         raise EnrollmentError(f"Lecteur injoignable ({device.host}).") from exc
     except hikvision.HikvisionError as exc:
-        raise EnrollmentError(f"Le lecteur a refuse la fiche : {exc}") from exc
+        raise EnrollmentError(f"Le lecteur a refusé la fiche : {exc}") from exc
 
     if image_bytes:
         _envoyer_visage(client, numero, image_bytes)
@@ -271,10 +271,10 @@ def _envoyer_visage(client, numero, image_bytes):
         # La fiche est posee ; seul le visage manque. On le dit sans
         # laisser croire que rien n'a marche.
         cause = _cause_du_refus(exc) or (
-            f"le lecteur l'a refuse sans motif reconnu. ({exc})"
+            f"le lecteur l'a refusé sans motif reconnu. ({exc})"
         )
         raise EnrollmentError(
-            f"La fiche est enregistree mais le visage a ete refuse : {cause}"
+            f"La fiche est enregistrée mais le visage a été refusé : {cause}"
         ) from exc
 
 
@@ -294,13 +294,13 @@ def inscrire_employe(device, employee, image_bytes=None):
     """
     if not employee.is_active:
         raise EnrollmentError(
-            f"{employee.name} est desactive dans le module RH : il ne peut pas "
-            "etre inscrit sur le lecteur."
+            f"{employee.name} est désactivé dans le module RH : il ne peut pas "
+            "être inscrit sur le lecteur."
         )
 
     client = hikvision.HikvisionClient.from_device(device, timeout=25)
     numero = numero_personnel(employee)
-    nom = (employee.name or "").strip() or f"Employe {employee.id}"
+    nom = (employee.name or "").strip() or f"Employé {employee.id}"
 
     try:
         client.upsert_user(
@@ -313,7 +313,7 @@ def inscrire_employe(device, employee, image_bytes=None):
     except hikvision.HikvisionUnreachable as exc:
         raise EnrollmentError(f"Lecteur injoignable ({device.host}).") from exc
     except hikvision.HikvisionError as exc:
-        raise EnrollmentError(f"Le lecteur a refuse la fiche : {exc}") from exc
+        raise EnrollmentError(f"Le lecteur a refusé la fiche : {exc}") from exc
 
     if image_bytes:
         _envoyer_visage(client, numero, image_bytes)
@@ -331,7 +331,7 @@ def retirer_membre(device, member):
     except hikvision.HikvisionUnreachable as exc:
         raise EnrollmentError(f"Lecteur injoignable ({device.host}).") from exc
     except hikvision.HikvisionError as exc:
-        raise EnrollmentError(f"Le lecteur a refuse le retrait : {exc}") from exc
+        raise EnrollmentError(f"Le lecteur a refusé le retrait : {exc}") from exc
 
 
 def retirer_employe(device, employee):
@@ -365,7 +365,7 @@ def retirer_fiche(device, numero):
         except hikvision.HikvisionUnreachable:
             raise
         except hikvision.HikvisionError as exc:
-            logger.info("%s de %s sur %s refuse : %s", quoi, numero, device.name, exc)
+            logger.info("%s de %s sur %s refusé : %s", quoi, numero, device.name, exc)
 
     try:
         _tolerer(lambda: client.delete_face(numero), "Retrait du visage")
@@ -375,18 +375,18 @@ def retirer_fiche(device, numero):
             return
 
         # La fiche est toujours la : l'autre commande, puis on verifie encore.
-        _tolerer(lambda: client.delete_user_detail(numero), "Retrait (seconde methode)")
+        _tolerer(lambda: client.delete_user_detail(numero), "Retrait (seconde méthode)")
         if not client.user_exists(numero):
             return
     except hikvision.HikvisionUnreachable as exc:
         raise EnrollmentError(f"Lecteur injoignable ({device.host}).") from exc
     except hikvision.HikvisionError as exc:
-        raise EnrollmentError(f"Le lecteur a refuse le retrait : {exc}") from exc
+        raise EnrollmentError(f"Le lecteur a refusé le retrait : {exc}") from exc
 
     raise EnrollmentError(
-        f"La fiche {numero} est toujours presente sur {device.name} apres "
-        "suppression. Le lecteur l'a peut-etre verrouillee : supprimez-la "
-        "depuis son ecran (Gestion des personnes), puis revenez ici."
+        f"La fiche {numero} est toujours présente sur {device.name} après "
+        "suppression. Le lecteur l'a peut-être verrouillée : supprimez-la "
+        "depuis son écran (Gestion des personnes), puis revenez ici."
     )
 
 
@@ -443,7 +443,7 @@ def adresse_serveur_vue_du_lecteur(device):
         return sonde.getsockname()[0]
     except OSError as exc:
         raise EnrollmentError(
-            f"Impossible de determiner par quelle adresse le lecteur "
+            f"Impossible de déterminer par quelle adresse le lecteur "
             f"({device.host}) verrait ce serveur : {exc}"
         ) from exc
     finally:
@@ -476,7 +476,7 @@ def declarer_url(device, url, emplacement=EMPLACEMENT_LOCAL):
     except hikvision.HikvisionUnreachable as exc:
         raise EnrollmentError(f"Lecteur injoignable ({device.host}).") from exc
     except hikvision.HikvisionError as exc:
-        raise EnrollmentError(f"Le lecteur a refuse la declaration : {exc}") from exc
+        raise EnrollmentError(f"Le lecteur a refusé la déclaration : {exc}") from exc
 
     device.last_seen_at = timezone.now()
     device.last_error = ""
@@ -501,7 +501,7 @@ def declarer_application(device, port_serveur, adresse=None):
 
 
 # ---------------------------------------------------------------------------
-# Messages affiches sur l'ecran du lecteur
+# Messages affichés sur l'ecran du lecteur
 # ---------------------------------------------------------------------------
 #
 # Le terminal affiche une phrase courte selon l'issue de la lecture. Elle est
@@ -514,20 +514,20 @@ def declarer_application(device, port_serveur, adresse=None):
 MESSAGES_LECTEUR = (
     (
         "authenticationSuccess",
-        "Acces accorde",
+        "Accès accordé",
         "Ce que lit le membre reconnu, dont l'abonnement est valide.",
         "succes",
     ),
     (
         "authenticationFailed",
-        "Acces refuse",
-        "Membre reconnu, mais abonnement expire, suspendu ou hors plage horaire.",
+        "Accès refusé",
+        "Membre reconnu, mais abonnement expiré, suspendu ou hors plage horaire.",
         "refus",
     ),
     (
         "stranger",
         "Visage inconnu",
-        "Personne non enrolee sur ce lecteur : visiteur, prospect, passant.",
+        "Personne non enrôlée sur ce lecteur : visiteur, prospect, passant.",
         "inconnu",
     ),
 )
@@ -543,7 +543,7 @@ def lire_messages(device):
     except hikvision.HikvisionUnreachable as exc:
         raise EnrollmentError(f"Lecteur injoignable ({device.host}).") from exc
     except hikvision.HikvisionError as exc:
-        raise EnrollmentError(f"Le lecteur n'a pas repondu : {exc}") from exc
+        raise EnrollmentError(f"Le lecteur n'a pas répondu : {exc}") from exc
 
 
 def ecrire_messages(device, enabled, messages):
@@ -557,8 +557,8 @@ def ecrire_messages(device, enabled, messages):
         contenu = (messages.get(cle) or "").strip()
         if len(contenu) > LONGUEUR_MESSAGE_MAX:
             raise EnrollmentError(
-                f"« {libelle} » depasse {LONGUEUR_MESSAGE_MAX} caracteres "
-                f"({len(contenu)}). L'ecran du lecteur ne peut pas l'afficher."
+                f"« {libelle} » dépasse {LONGUEUR_MESSAGE_MAX} caractères "
+                f"({len(contenu)}). L'écran du lecteur ne peut pas l'afficher."
             )
 
     client = hikvision.HikvisionClient.from_device(device, timeout=20)
@@ -567,7 +567,7 @@ def ecrire_messages(device, enabled, messages):
     except hikvision.HikvisionUnreachable as exc:
         raise EnrollmentError(f"Lecteur injoignable ({device.host}).") from exc
     except hikvision.HikvisionError as exc:
-        raise EnrollmentError(f"Le lecteur a refuse les messages : {exc}") from exc
+        raise EnrollmentError(f"Le lecteur a refusé les messages : {exc}") from exc
 
     device.last_seen_at = timezone.now()
     device.last_error = ""

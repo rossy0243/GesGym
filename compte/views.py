@@ -52,7 +52,7 @@ def _resolve_login_success_url(request):
         logout(request)
         messages.error(
             request,
-            "Aucun acces actif n'est associe a ces identifiants."
+            "Aucun accès actif n'est associé à ces identifiants."
         )
         return reverse_lazy("compte:login")
 
@@ -76,7 +76,7 @@ def _welcome_context_for_user(request):
         organization = gym.organization
 
     is_owner = bool(user.owned_organization_id)
-    subtitle = "Proprietaire"
+    subtitle = "Propriétaire"
     if not is_owner and gym:
         subtitle = gym.name
     elif not is_owner and role:
@@ -213,7 +213,7 @@ def create_user_by_owner(request):
     user_role = UserGymRole.objects.filter(user=request.user, gym=gym, is_active=True).first()
 
     if not user_role or user_role.role != "owner":
-        messages.error(request, "Vous n'avez pas les permissions necessaires")
+        messages.error(request, "Vous n'avez pas les permissions nécessaires")
         return redirect("core:dashboard_redirect")
 
     if request.method == "POST":
@@ -244,7 +244,7 @@ def create_user_by_owner(request):
 
             messages.success(
                 request,
-                f"Utilisateur '{username}' cree avec succes. Un mot de passe temporaire fort a ete genere et devra etre change a la premiere connexion."
+                f"Utilisateur '{username}' créé avec succès. Un mot de passe temporaire fort a été généré et devra être changé à la première connexion."
             )
             return redirect("compte:user_list")
     else:
@@ -280,19 +280,19 @@ def reset_password(request, user_id):
     user_role = UserGymRole.objects.filter(user=request.user, gym=gym, is_active=True).first()
 
     if not user_role or user_role.role != "owner":
-        messages.error(request, "Permission non accordee")
+        messages.error(request, "Permission non accordée")
         return redirect("core:dashboard_redirect")
 
     target_user = get_object_or_404(User, id=user_id)
 
     target_role = UserGymRole.objects.filter(user=target_user, gym=gym).first()
     if not target_role:
-        messages.error(request, "Utilisateur non trouve dans ce gym")
+        messages.error(request, "Utilisateur non trouvé dans ce gym")
         return redirect("compte:user_list")
     if _scoped_identity_change_blocked(target_user, target_role):
         messages.error(
             request,
-            "Ce compte est partage avec un autre acces actif. Utilisez une reinitialisation globale supervisee.",
+            "Ce compte est partagé avec un autre accès actif. Utilisez une réinitialisation globale supervisée.",
         )
         return redirect("compte:user_list")
 
@@ -302,7 +302,7 @@ def reset_password(request, user_id):
 
     messages.success(
         request,
-        f"Mot de passe reinitialise pour {target_user.username}. Un nouveau mot de passe temporaire fort a ete genere et devra etre change a la prochaine connexion."
+        f"Mot de passe réinitialisé pour {target_user.username}. Un nouveau mot de passe temporaire fort a été généré et devra être changé à la prochaine connexion."
     )
     return redirect("compte:user_list")
 
@@ -314,18 +314,18 @@ def deactivate_user(request, user_id):
     user_role = UserGymRole.objects.filter(user=request.user, gym=gym, is_active=True).first()
 
     if not user_role or user_role.role != "owner":
-        messages.error(request, "Permission non accordee")
+        messages.error(request, "Permission non accordée")
         return redirect("core:dashboard_redirect")
 
     target_user = get_object_or_404(User, id=user_id)
 
     if target_user.id == request.user.id:
-        messages.error(request, "Vous ne pouvez pas vous desactiver vous-meme")
+        messages.error(request, "Vous ne pouvez pas vous désactiver vous-même")
         return redirect("compte:user_list")
 
     target_role = UserGymRole.objects.filter(user=target_user, gym=gym).first()
     if not target_role:
-        messages.error(request, "Utilisateur non trouve dans ce gym")
+        messages.error(request, "Utilisateur non trouvé dans ce gym")
         return redirect("compte:user_list")
 
     target_role.is_active = False
@@ -346,14 +346,14 @@ def activate_user(request, user_id):
     user_role = UserGymRole.objects.filter(user=request.user, gym=gym, is_active=True).first()
 
     if not user_role or user_role.role != "owner":
-        messages.error(request, "Permission non accordee")
+        messages.error(request, "Permission non accordée")
         return redirect("core:dashboard_redirect")
 
     target_user = get_object_or_404(User, id=user_id)
     target_role = UserGymRole.objects.filter(user=target_user, gym=gym).first()
 
     if not target_role:
-        messages.error(request, "Utilisateur non trouve dans ce gym")
+        messages.error(request, "Utilisateur non trouvé dans ce gym")
         return redirect("compte:user_list")
 
     target_role.is_active = True

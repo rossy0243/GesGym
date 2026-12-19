@@ -12,12 +12,12 @@ def validate_safe_image_upload(uploaded_file):
         return
 
     if uploaded_file.size and uploaded_file.size > MAX_IMAGE_UPLOAD_SIZE:
-        raise ValidationError("L'image ne doit pas depasser 3 Mo.")
+        raise ValidationError("L'image ne doit pas dépasser 3 Mo.")
 
     extension = Path(uploaded_file.name or "").suffix.lower()
     if extension not in ALLOWED_IMAGE_EXTENSIONS:
-        raise ValidationError("Format image non autorise. Utilisez JPG, PNG, WEBP ou GIF.")
+        raise ValidationError("Format image non autorisé. Utilisez JPG, PNG, WEBP ou GIF.")
 
     content_type = getattr(uploaded_file, "content_type", "")
     if content_type and not content_type.startswith("image/"):
-        raise ValidationError("Le fichier envoye doit etre une image.")
+        raise ValidationError("Le fichier envoyé doit être une image.")

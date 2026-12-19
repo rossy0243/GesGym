@@ -2,10 +2,10 @@
 
 {% block content %}
 <div id="content-main">
-    <h1>Creer un Owner + organisation + gyms</h1>
+    <h1>Créer un Owner + organisation + gyms</h1>
     <p class="help">
-        Ce formulaire cree un client SaaS complet pour la V1 : organisation, Owner, gyms,
-        roles Owner et modules actifs.
+        Ce formulaire crée un client SaaS complet pour la V1 : organisation, Owner, gyms,
+        rôles Owner et modules actifs.
     </p>
 
     <form method="post" novalidate>
@@ -17,7 +17,7 @@
             <div class="form-row">{{ form.first_name.errors }}{{ form.first_name.label_tag }}{{ form.first_name }}</div>
             <div class="form-row">{{ form.last_name.errors }}{{ form.last_name.label_tag }}{{ form.last_name }}</div>
             <div class="form-row">{{ form.email.errors }}{{ form.email.label_tag }}{{ form.email }}</div>
-            <p class="help">Username genere automatiquement. Un mot de passe temporaire fort sera genere et devra etre change a la premiere connexion.</p>
+            <p class="help">Username généré automatiquement. Un mot de passe temporaire fort sera généré et devra être changé à la première connexion.</p>
         </fieldset>
 
         <fieldset class="module aligned">
@@ -34,21 +34,21 @@
         <fieldset class="module aligned">
             <h2>Gyms</h2>
             <div class="form-row">{{ form.gyms.errors }}{{ form.gyms.label_tag }}{{ form.gyms }}</div>
-            <p class="help">Un gym par ligne. Les doublons sont bloques et les slugs/subdomains seront generes automatiquement.</p>
+            <p class="help">Un gym par ligne. Les doublons sont bloqués et les slugs/subdomains seront générés automatiquement.</p>
         </fieldset>
 
         <fieldset class="module aligned">
             <h2>Pack et activation automatique</h2>
             <div class="form-row">{{ form.subscription_pack.errors }}{{ form.subscription_pack.label_tag }}{{ form.subscription_pack }}</div>
             <p class="help">
-                Le pack active automatiquement les modules metier du client.
-                `Pack Club` = Membres, Abonnements, POS, Acces, Notifications, Rapports.
+                Le pack active automatiquement les modules métier du client.
+                `Pack Club` = Membres, Abonnements, POS, Accès, Notifications, Rapports.
                 `Pack Premium` = Pack Club + Produits, RH, Machines, Coaching.
             </p>
         </fieldset>
 
         <div class="submit-row">
-            <input type="submit" class="default" value="Verifier le recapitulatif">
+            <input type="submit" class="default" value="Vérifier le récapitulatif">
             <a class="button cancel-link" href="{% url 'admin:compte_user_changelist' %}">Annuler</a>
         </div>
     </form>

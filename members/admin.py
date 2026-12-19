@@ -50,7 +50,7 @@ class MemberPreRegistrationAdmin(admin.ModelAdmin):
     def full_name(self, obj):
         return obj.full_name
 
-    full_name.short_description = "Preinscrit"
+    full_name.short_description = "Préinscrit"
 
     def organization(self, obj):
         return obj.gym.organization.name if obj.gym_id else "-"

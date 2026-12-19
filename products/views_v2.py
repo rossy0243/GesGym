@@ -124,7 +124,7 @@ def product_create(request):
                 gym=gym,
             )
 
-            messages.success(request, f'Produit "{product.name}" cree avec succes.')
+            messages.success(request, f'Produit "{product.name}" créé avec succès.')
             return redirect("products:detail", product_id=product.id)
     else:
         form = ProductForm()
@@ -171,7 +171,7 @@ def product_update(request, product_id):
                     },
                     gym=request.gym,
                 )
-            messages.success(request, f'Produit "{product.name}" modifie avec succes.')
+            messages.success(request, f'Produit "{product.name}" modifié avec succès.')
             return redirect("products:detail", product_id=product.id)
     else:
         form = ProductForm(instance=product)
@@ -205,7 +205,7 @@ def product_delete(request, product_id):
             metadata={"product_id": product.id, "stock_restant": product.quantity},
             gym=request.gym,
         )
-        messages.success(request, f'Produit "{product.name}" desactive avec succes.')
+        messages.success(request, f'Produit "{product.name}" désactivé avec succès.')
         return rester_sur_la_page(request, "products:list")
 
     return render(
@@ -248,7 +248,7 @@ def stock_movement_create(request, product_id):
                     },
                     gym=request.gym,
                 )
-                messages.success(request, f"Entree de stock enregistree : {product.name} - {quantity}.")
+                messages.success(request, f"Entrée de stock enregistrée : {product.name} - {quantity}.")
                 return redirect("products:detail", product_id=product.id)
             except ValueError as exc:
                 messages.error(request, str(exc))
@@ -259,7 +259,7 @@ def stock_movement_create(request, product_id):
         "gym": request.gym,
         "product": product,
         "form": form,
-        "title": f"Entree de stock - {product.name}",
+        "title": f"Entrée de stock - {product.name}",
     }
     return render(request, "products/stock_movement_form.html", context)
 

@@ -187,7 +187,7 @@ def rattacher_view(request, member_id):
     member = get_object_or_404(Member, pk=member_id, gym=request.gym)
     universite_id = request.POST.get("universite")
     if not (universite_id or "").isdigit():
-        messages.error(request, "Choisissez une universite.")
+        messages.error(request, "Choisissez une université.")
         return _retour(request, "etudiants:liste")
     universite = get_object_or_404(Universite, pk=int(universite_id), gym=request.gym, est_active=True)
 
@@ -230,11 +230,11 @@ def rattacher_view(request, member_id):
     if ancienne_universite and ancienne_universite != universite:
         messages.success(
             request,
-            f"{_nom(member)} passe de {ancienne_universite.libelle} a {universite.libelle}. "
-            "Ses chiffres suivent sa nouvelle universite.",
+            f"{_nom(member)} passe de {ancienne_universite.libelle} à {universite.libelle}. "
+            "Ses chiffres suivent sa nouvelle université.",
         )
     else:
-        messages.success(request, f"{_nom(member)} est rattache(e) a {universite.libelle}.")
+        messages.success(request, f"{_nom(member)} est rattaché(e) à {universite.libelle}.")
     return _retour(request, "etudiants:liste")
 
 
@@ -252,7 +252,7 @@ def verifier_carte_view(request, profil_id):
         _nom(profil.member),
         metadata={"member_id": profil.member_id, "universite_id": profil.universite_id},
     )
-    messages.success(request, f"Carte d'etudiant de {_nom(profil.member)} notee comme verifiee.")
+    messages.success(request, f"Carte d'étudiant de {_nom(profil.member)} notée comme vérifiée.")
     return _retour(request, "etudiants:liste")
 
 
@@ -276,10 +276,10 @@ def reglages_view(request):
             if form.is_valid():
                 universite = form.save()
                 log_sensitive_action(
-                    request, "etudiant.universite_ajoutee", "Universite", universite.libelle,
+                    request, "etudiant.universite_ajoutee", "Université", universite.libelle,
                     metadata={"universite_id": universite.id},
                 )
-                messages.success(request, f"Universite ajoutee : {universite.libelle}.")
+                messages.success(request, f"Université ajoutée : {universite.libelle}.")
                 return redirect("etudiants:reglages")
 
         elif action == "modifier_universite":
@@ -287,7 +287,7 @@ def reglages_view(request):
             modif = UniversiteForm(request.POST, instance=universite, gym=gym)
             if modif.is_valid():
                 modif.save()
-                messages.success(request, f"Universite modifiee : {universite.libelle}.")
+                messages.success(request, f"Université modifiée : {universite.libelle}.")
             else:
                 for erreurs in modif.errors.values():
                     messages.error(request, erreurs[0])
@@ -298,16 +298,16 @@ def reglages_view(request):
             universite.est_active = not universite.est_active
             universite.save()
             log_sensitive_action(
-                request, "etudiant.universite_basculee", "Universite", universite.libelle,
+                request, "etudiant.universite_basculee", "Université", universite.libelle,
                 metadata={"universite_id": universite.id, "est_active": universite.est_active},
             )
             if universite.est_active:
-                messages.success(request, f"{universite.libelle} est de nouveau proposee a la vente.")
+                messages.success(request, f"{universite.libelle} est de nouveau proposée à la vente.")
             else:
                 messages.success(
                     request,
-                    f"{universite.libelle} n'est plus proposee a la vente. Ses etudiants et "
-                    "ses chiffres sont conserves.",
+                    f"{universite.libelle} n'est plus proposée à la vente. Ses étudiants et "
+                    "ses chiffres sont conservés.",
                 )
             return redirect("etudiants:reglages")
 
@@ -323,10 +323,10 @@ def reglages_view(request):
             if reglage.carte_obligatoire:
                 messages.success(
                     request,
-                    "Matricule et carte valide sont maintenant obligatoires pour vendre une formule etudiant.",
+                    "Matricule et carte valide sont maintenant obligatoires pour vendre une formule étudiant.",
                 )
             else:
-                messages.success(request, "Matricule et validite de la carte sont maintenant facultatifs.")
+                messages.success(request, "Matricule et validité de la carte sont maintenant facultatifs.")
             return redirect("etudiants:reglages")
 
         elif action == "formules":
@@ -347,7 +347,7 @@ def reglages_view(request):
                     "retirees": sorted(actuelles - valides),
                 },
             )
-            messages.success(request, "Formules etudiant enregistrees.")
+            messages.success(request, "Formules étudiant enregistrées.")
             return redirect("etudiants:reglages")
 
     formules_etudiant = set(FormuleEtudiant.objects.filter(gym=gym).values_list("plan_id", flat=True))

@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block page_titre %}Detail programme groupe{% endblock %}
+{% block page_titre %}Détail programme groupe{% endblock %}
 
 {% block content %}
 <div class="page-header mb-4">
@@ -34,7 +34,7 @@
                 <div class="small text-muted">
                     <div class="mb-2"><strong>Objectif :</strong> {{ program.objective|default:"-" }}</div>
                     <div class="mb-2"><strong>Coach :</strong> {{ program.coach.name }}</div>
-                    <div class="mb-2"><strong>Capacite :</strong> {{ participants.count }}/{{ program.capacity }}</div>
+                    <div class="mb-2"><strong>Capacité :</strong> {{ participants.count }}/{{ program.capacity }}</div>
                     <div><strong>Places restantes :</strong> {{ program.available_slots }}</div>
                 </div>
             </div>
@@ -53,7 +53,7 @@
                             <thead class="table-light">
                                 <tr>
                                     <th>Membre</th>
-                                    <th>Telephone</th>
+                                    <th>Téléphone</th>
                                 </tr>
                             </thead>
                             <tbody>

@@ -21,7 +21,7 @@ class Notification(models.Model):
         (STATUS_PENDING, "Pending"),
         (STATUS_SENT, "Sent"),
         (STATUS_FAILED, "Failed"),
-        (STATUS_CANCELLED, "Annulee"),
+        (STATUS_CANCELLED, "Annulée"),
     )
 
     CHANNEL_IN_APP = "in_app"
@@ -109,7 +109,7 @@ class Notification(models.Model):
 
     def clean(self):
         if self.member_id and self.gym_id and self.member.gym_id != self.gym_id:
-            raise ValidationError("Le membre n'appartient pas a ce gym.")
+            raise ValidationError("Le membre n'appartient pas à ce gym.")
 
     @property
     def is_read(self):

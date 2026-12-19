@@ -15,7 +15,7 @@ class MachineForm(forms.ModelForm):
         model = Machine
         fields = ['name', 'equipment_type', 'status', 'purchase_date', 'maintenance_interval_days']
         widgets = {
-            'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': "Nom de l'equipement"}),
+            'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': "Nom de l'équipement"}),
             'equipment_type': forms.Select(attrs={'class': 'form-select', 'data-equipment-type': 'true'}),
             'status': forms.Select(attrs={'class': 'form-select'}),
             'purchase_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
@@ -34,12 +34,12 @@ class MachineForm(forms.ModelForm):
         }
         help_texts = {
             'equipment_type':
-                "Une machine s'entretient (tapis, velo, presse). "
-                "Un accessoire ne s'entretient pas : il se declasse quand il est use "
-                "(halteres, tapis de sol, elastiques).",
+                "Une machine s'entretient (tapis, vélo, presse). "
+                "Un accessoire ne s'entretient pas : il se déclasse quand il est usé "
+                "(haltères, tapis de sol, élastiques).",
             'maintenance_interval_days':
-                "Reserve aux machines. Laisser vide s'il n'y a pas d'entretien periodique. "
-                "L'echeance part de la derniere maintenance enregistree, ou de la date d'achat.",
+                "Réservé aux machines. Laisser vide s'il n'y a pas d'entretien périodique. "
+                "L'échéance part de la dernière maintenance enregistrée, ou de la date d'achat.",
         }
 
     def __init__(self, *args, **kwargs):
@@ -62,13 +62,13 @@ class MachineForm(forms.ModelForm):
                 self.add_error(
                     "maintenance_interval_days",
                     "Un accessoire ne s'entretient pas : laissez ce champ vide, "
-                    "ou declarez cet equipement comme machine.",
+                    "ou déclarez cet équipement comme machine.",
                 )
             if cleaned.get("status") == Machine.STATUS_MAINTENANCE:
                 self.add_error(
                     "status",
                     "Un accessoire ne passe pas en maintenance. "
-                    "Declassez-le s'il est hors d'usage.",
+                    "Déclassez-le s'il est hors d'usage.",
                 )
 
         return cleaned
@@ -84,11 +84,11 @@ class DeclassementForm(forms.Form):
     """
 
     MOTIFS = (
-        ("use", "Use / fin de vie"),
-        ("casse", "Casse irreparable"),
-        ("vole", "Vole ou perdu"),
-        ("vendu", "Vendu ou cede"),
-        ("remplace", "Remplace par un neuf"),
+        ("use", "Usé / fin de vie"),
+        ("casse", "Casse irréparable"),
+        ("vole", "Volé ou perdu"),
+        ("vendu", "Vendu ou cédé"),
+        ("remplace", "Remplacé par un neuf"),
         ("autre", "Autre"),
     )
 
@@ -103,21 +103,21 @@ class DeclassementForm(forms.Form):
         max_length=200,
         widget=forms.TextInput(attrs={
             "class": "form-control",
-            "placeholder": "Detail utile a l'equipe (optionnel)",
+            "placeholder": "Détail utile à l'équipe (optionnel)",
         }),
-        label="Precision",
+        label="Précision",
     )
 
     date_declassement = forms.DateField(
         widget=forms.DateInput(attrs={"class": "form-control", "type": "date"}),
-        label="Date du declassement",
+        label="Date du déclassement",
     )
 
     def clean_date_declassement(self):
         jour = self.cleaned_data.get("date_declassement")
         if jour and jour > timezone.localdate():
             raise forms.ValidationError(
-                "Un declassement ne se date pas dans le futur."
+                "Un déclassement ne se date pas dans le futur."
             )
         return jour
 
@@ -143,5 +143,5 @@ class MaintenanceLogForm(forms.ModelForm):
     def clean_cost(self):
         cost = self.cleaned_data.get('cost')
         if cost is not None and cost < 0:
-            raise forms.ValidationError("Le cout ne peut pas etre negatif.")
+            raise forms.ValidationError("Le coût ne peut pas être négatif.")
         return cost

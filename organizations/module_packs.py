@@ -2,18 +2,18 @@ from .models import GymModule, Module
 
 
 MODULE_DEFINITIONS = [
-    {"code": "MEMBERS", "name": "Membres", "description": "Gestion des adherents et abonnes"},
+    {"code": "MEMBERS", "name": "Membres", "description": "Gestion des adhérents et abonnés"},
     {"code": "SUBSCRIPTIONS", "name": "Abonnements", "description": "Gestion des abonnements"},
     {"code": "POS", "name": "Point de vente", "description": "Gestion des ventes"},
-    {"code": "ACCESS", "name": "Acces", "description": "Controle d'acces et badges"},
-    {"code": "NOTIFICATIONS", "name": "Notifications", "description": "Systeme de notifications"},
+    {"code": "ACCESS", "name": "Accès", "description": "Contrôle d'accès et badges"},
+    {"code": "NOTIFICATIONS", "name": "Notifications", "description": "Système de notifications"},
     {"code": "PRODUCTS", "name": "Produits", "description": "Gestion des produits et stocks"},
-    {"code": "MACHINES", "name": "Machines", "description": "Gestion des equipements"},
+    {"code": "MACHINES", "name": "Machines", "description": "Gestion des équipements"},
     {"code": "COACHING", "name": "Coaching", "description": "Gestion des coachs"},
     {"code": "RH", "name": "RH", "description": "Ressources humaines"},
     {"code": "WEBSITE", "name": "Site web", "description": "Gestion du site public"},
     {"code": "COMPTE", "name": "Compte", "description": "Gestion des comptes utilisateurs"},
-    {"code": "CORE", "name": "Core", "description": "Fonctionnalites centrales"},
+    {"code": "CORE", "name": "Core", "description": "Fonctionnalités centrales"},
 ]
 
 MODULE_DEFINITIONS_BY_CODE = {definition["code"]: definition for definition in MODULE_DEFINITIONS}

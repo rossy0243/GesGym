@@ -97,13 +97,13 @@ class CoachingTenantTests(TestCase):
         )
         self.offer_individual_a = SubscriptionOffer.objects.create(
             gym=self.gym_a,
-            name="Acces coach individuel",
+            name="Accès coach individuel",
             category=SubscriptionOffer.CATEGORY_COACHING,
             grants_individual_coaching=True,
         )
         self.offer_group_a = SubscriptionOffer.objects.create(
             gym=self.gym_a,
-            name="Acces coaching groupe",
+            name="Accès coaching groupe",
             category=SubscriptionOffer.CATEGORY_COACHING,
             grants_group_coaching=True,
         )
@@ -335,7 +335,7 @@ class CoachingTenantTests(TestCase):
             member=self.member_a,
             interaction_type=CoachingFollowUp.INTERACTION_FOLLOW_UP,
             summary="Ancien suivi",
-            next_action="Relance expiree",
+            next_action="Relance expirée",
             next_follow_up_at=timezone.localdate(),
         )
         CoachingFeedback.objects.create(
@@ -347,7 +347,7 @@ class CoachingTenantTests(TestCase):
             clarity_rating=2,
             motivation_rating=2,
             availability_rating=2,
-            comment="Feedback hors acces actif",
+            comment="Feedback hors accès actif",
             wants_contact=True,
         )
         self.subscription_a.is_active = False
@@ -360,8 +360,8 @@ class CoachingTenantTests(TestCase):
         self.assertEqual(response.context["due_follow_ups_count"], 0)
         self.assertEqual(response.context["sensitive_feedback_count"], 0)
         self.assertEqual(response.context["coach_priority_queue"], [])
-        self.assertNotContains(response, "Relance expiree")
-        self.assertNotContains(response, "Feedback hors acces actif")
+        self.assertNotContains(response, "Relance expirée")
+        self.assertNotContains(response, "Feedback hors accès actif")
 
     def test_same_user_cannot_be_active_coach_in_two_gyms(self):
         gym_c = Gym.objects.create(
@@ -522,7 +522,7 @@ class CoachingTenantTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "La premiere pesee doit etre enregistree par le membre.")
+        self.assertContains(response, "La première pesée doit être enregistrée par le membre.")
         self.assertFalse(MemberWeightMeasurement.objects.filter(goal=goal).exists())
 
     def test_coach_member_detail_shows_weight_goal_section(self):
@@ -543,7 +543,7 @@ class CoachingTenantTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Objectif poids")
         self.assertContains(response, "Perte de poids")
-        self.assertContains(response, "Commencer les releves")
+        self.assertContains(response, "Commencer les relevés")
 
     def test_coach_cannot_open_member_outside_portfolio(self):
         self.client.logout()
@@ -584,7 +584,7 @@ class CoachingTenantTests(TestCase):
             member=self.member_a,
             interaction_type=CoachingFollowUp.INTERACTION_FOLLOW_UP,
             summary="Relance simple",
-            next_action="Verifier la reprise",
+            next_action="Vérifier la reprise",
         )
 
         response = self.client.get(reverse("coaching:coach_portal"), {"tab": "members"})
@@ -604,7 +604,7 @@ class CoachingTenantTests(TestCase):
         response = self.client.get(reverse("coaching:coach_portal"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Priorites du jour")
+        self.assertContains(response, "Priorités du jour")
         self.assertContains(response, "Premier contact en retard")
         self.assertContains(response, "Premier contact")
 
@@ -652,7 +652,7 @@ class CoachingTenantTests(TestCase):
         response = self.client.get(reverse("coaching:coach_portal"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "A traiter maintenant")
+        self.assertContains(response, "À traiter maintenant")
         self.assertContains(response, "Besoin aide rapide")
 
     def test_manager_dashboard_shows_follow_up_alerts(self):
@@ -665,7 +665,7 @@ class CoachingTenantTests(TestCase):
             coach=self.coach_a,
             member=self.member_a,
             interaction_type=CoachingFollowUp.INTERACTION_FOLLOW_UP,
-            summary="Relance a faire",
+            summary="Relance à faire",
             next_action="Rappeler le membre",
             next_follow_up_at="2026-05-01",
         )
@@ -674,7 +674,7 @@ class CoachingTenantTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Relances en retard")
-        self.assertContains(response, "Membres sans suivi trace")
+        self.assertContains(response, "Membres sans suivi tracé")
         self.assertContains(response, "Dernier suivi")
 
     def test_manager_dashboard_shows_first_contact_and_stale_follow_up_alerts(self):
@@ -716,9 +716,9 @@ class CoachingTenantTests(TestCase):
         response = self.client.get(reverse("coaching:list"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Feedbacks recents")
+        self.assertContains(response, "Feedbacks récents")
         self.assertContains(response, "Tres bon suivi")
-        self.assertContains(response, "A rappeler")
+        self.assertContains(response, "À rappeler")
 
     def test_manager_dashboard_shows_sensitive_feedback_alerts(self):
         self.coach_a.members.add(self.member_a)
@@ -753,15 +753,15 @@ class CoachingTenantTests(TestCase):
             clarity_rating=2,
             motivation_rating=2,
             availability_rating=2,
-            comment="Sujet a escalader",
+            comment="Sujet à escalader",
             wants_contact=True,
         )
 
         response = self.client.get(reverse("coaching:list"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "File manager a traiter")
-        self.assertContains(response, "Sujet a escalader")
+        self.assertContains(response, "File manager à traiter")
+        self.assertContains(response, "Sujet à escalader")
 
     def test_reassigning_member_closes_old_assignment_and_opens_new_one(self):
         self.coach_a.members.add(self.member_a)
@@ -1004,7 +1004,7 @@ class PolitiquePremiumTests(TestCase):
         )
         offre = SubscriptionOffer.objects.create(
             gym=self.gym,
-            name="Acces coach",
+            name="Accès coach",
             category=SubscriptionOffer.CATEGORY_COACHING,
             grants_individual_coaching=True,
         )

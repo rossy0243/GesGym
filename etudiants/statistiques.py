@@ -6,9 +6,9 @@ affiche, la fiche d'equipe les explique, les tests les verrouillent. Si une
 definition change, c'est ce fichier qu'on modifie.
 
 Qui est compte comme etudiant ?
-    Un membre qui a achete au moins une fois une formule marquee « formule
+    Un membre qui a acheté au moins une fois une formule marquee « formule
     etudiant ». Ses chiffres vont a l'universite de sa fiche etudiant ; sans
-    fiche, ils vont a la ligne « Universite non renseignee ».
+    fiche, ils vont a la ligne « Universite non renseignée ».
 
 Les volumes d'une salle restent modestes (quelques centaines d'etudiants) :
 les calculs se font en memoire, en une poignee de requetes, plutot qu'en
@@ -27,7 +27,7 @@ from subscriptions.models import MemberSubscription
 from .models import FormuleEtudiant, ProfilEtudiant, Universite
 
 # Delai laisse a un etudiant pour reprendre un abonnement apres la fin du
-# precedent. Au-dela, on considere qu'il est parti.
+# precedent. Au-delà, on considere qu'il est parti.
 DELAI_RENOUVELLEMENT_JOURS = 30
 
 NON_RENSEIGNEE = None
@@ -35,7 +35,7 @@ NON_RENSEIGNEE = None
 
 @dataclass
 class LigneUniversite:
-    universite: object  # Universite, ou None pour « non renseignee »
+    universite: object  # Universite, ou None pour « non renseignée »
     etudiants: int = 0
     actifs: int = 0
     abonnes_periode: int = 0
@@ -51,7 +51,7 @@ class LigneUniversite:
 
     @property
     def libelle(self):
-        return self.universite.libelle if self.universite else "Universite non renseignee"
+        return self.universite.libelle if self.universite else "Université non renseignée"
 
     @property
     def taux_renouvellement(self):
@@ -87,7 +87,7 @@ def calculer(gym, debut, fin, aujourdhui=None):
     Renvoie ``(lignes, total)`` pour la periode [debut, fin], bornes comprises.
 
     ``lignes`` contient une ligne par universite de la salle (actives ou non,
-    tant qu'elles ont des chiffres), plus la ligne « non renseignee » si des
+    tant qu'elles ont des chiffres), plus la ligne « non renseignée » si des
     etudiants n'ont pas encore ete rattaches.
     """
     from django.utils import timezone

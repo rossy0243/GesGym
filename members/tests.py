@@ -76,7 +76,7 @@ class MemberPreRegistrationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         link = MemberPreRegistrationLink.objects.get(gym=self.gym)
         self.assertContains(response, str(link.token))
-        self.assertContains(response, "Lien de preinscription")
+        self.assertContains(response, "Lien de préinscription")
 
     def test_member_list_active_filter_excludes_future_subscriptions(self):
         today = timezone.now().date()
@@ -121,7 +121,7 @@ class MemberPreRegistrationTests(TestCase):
         create_response = self.client.post(
             reverse("members:create_member"),
             {
-                "first_name": "Reception",
+                "first_name": "Réception",
                 "last_name": "Created",
                 "phone": "+243810000099",
                 "email": "reception.created@example.com",
@@ -136,7 +136,7 @@ class MemberPreRegistrationTests(TestCase):
         edit_response = self.client.post(
             reverse("members:edit_member", args=[member.id]),
             {
-                "first_name": "Reception",
+                "first_name": "Réception",
                 "last_name": "Updated",
                 "phone": member.phone,
                 "email": member.email,
@@ -171,7 +171,7 @@ class MemberPreRegistrationTests(TestCase):
         member = Member.objects.get(phone="+243810000198")
         self.assertEqual(message.from_email, "Org Members <noreply@smartclubpro.org>")
         self.assertEqual(message.to, ["mail.target@example.com"])
-        self.assertIn("Org Members - Vos coordonnees membre", message.subject)
+        self.assertIn("Org Members - Vos coordonnées membre", message.subject)
         self.assertIn(member.user.username, message.body)
         self.assertIn("ManualTemp123!", message.body)
         self.assertIn("Kinshasa", message.body)
@@ -431,7 +431,7 @@ class MemberPreRegistrationTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Demande envoyee")
+        self.assertContains(response, "Demande envoyée")
         pre_registration = MemberPreRegistration.objects.get(phone="+243810000001")
         self.assertEqual(pre_registration.gym, self.gym)
         self.assertEqual(pre_registration.status, MemberPreRegistration.STATUS_PENDING)
@@ -441,10 +441,10 @@ class MemberPreRegistrationTests(TestCase):
         message = mail.outbox[0]
         self.assertEqual(message.from_email, "Org Members <noreply@smartclubpro.org>")
         self.assertEqual(message.to, ["alice.visitor@example.com"])
-        self.assertIn("Org Members - Preinscription recue", message.subject)
-        self.assertIn("Votre preinscription chez Org Members a bien ete recue", message.body)
+        self.assertIn("Org Members - Préinscription reçue", message.subject)
+        self.assertIn("Votre préinscription chez Org Members a bien été reçue", message.body)
         self.assertIn("Salle de sport : Org Members - Main Gym", message.body)
-        self.assertIn("Passez a la salle", message.body)
+        self.assertIn("Passez à la salle", message.body)
 
     def test_public_pre_registration_requires_phone_and_email(self):
         link = MemberPreRegistrationLink.objects.get(gym=self.gym)
@@ -496,7 +496,7 @@ class MemberPreRegistrationTests(TestCase):
         message = mail.outbox[0]
         self.assertEqual(message.from_email, "Org Members <noreply@smartclubpro.org>")
         self.assertEqual(message.to, ["bob.ready@example.com"])
-        self.assertIn("Org Members - Vos coordonnees membre", message.subject)
+        self.assertIn("Org Members - Vos coordonnées membre", message.subject)
         self.assertIn(member.user.username, message.body)
         self.assertIn("TempPass123!", message.body)
         self.assertIn("Vous devrez changer ce mot de passe", message.body)
@@ -660,12 +660,12 @@ class MemberPortalTests(TestCase):
 
         response = self.client.get(reverse("members:member_portal") + "?tab=plans")
 
-        self.assertContains(response, "Invitation : 1 invite / 30 jours (2 seances)")
+        self.assertContains(response, "Invitation : 1 invité / 30 jours (2 séances)")
 
     def test_member_portal_shows_identity_card_and_subscription(self):
         offer = SubscriptionOffer.objects.create(
             gym=self.gym,
-            name="Acces coach premium",
+            name="Accès coach premium",
             category=SubscriptionOffer.CATEGORY_COACHING,
             grants_individual_coaching=True,
         )
@@ -679,7 +679,7 @@ class MemberPortalTests(TestCase):
         self.assertContains(response, "Mon accompagnement")
         self.assertContains(response, "Coaching individuel et groupe")
         self.assertContains(response, "Premium")
-        self.assertContains(response, "Derniers acces")
+        self.assertContains(response, "Derniers accès")
         self.assertContains(response, "Mot de passe")
         self.assertContains(response, f"MEM-{self.member.id:05d}")
         self.assertContains(response, self.member.user.username)
@@ -700,13 +700,13 @@ class MemberPortalTests(TestCase):
         subscription_response = self.client.get(reverse("members:member_portal"), {"tab": "subscription"})
         self.assertContains(subscription_response, "Carte membre")
         self.assertContains(subscription_response, "Premium")
-        self.assertNotContains(subscription_response, "Dernieres operations")
+        self.assertNotContains(subscription_response, "Dernières operations")
         self.assertNotContains(subscription_response, "?tab=subscription")
 
         plans_response = self.client.get(reverse("members:member_portal"), {"tab": "plans"})
         self.assertContains(plans_response, "Choisir un abonnement")
         self.assertContains(plans_response, "Annuel")
-        self.assertContains(plans_response, "Acces coach premium")
+        self.assertContains(plans_response, "Accès coach premium")
 
     def test_member_portal_hides_future_subscription_from_home_overview(self):
         self.subscription.is_active = False
@@ -726,7 +726,7 @@ class MemberPortalTests(TestCase):
 
         self.assertContains(response, "Abonnement")
         self.assertNotContains(response, "<dd>Mensuel</dd>", html=False)
-        self.assertNotContains(response, "Dernieres operations")
+        self.assertNotContains(response, "Dernières operations")
 
     def test_member_computed_status_is_expired_when_only_paused_subscription_exists(self):
         self.subscription.is_paused = True
@@ -807,7 +807,7 @@ class MemberPortalTests(TestCase):
             {
                 "weight": "74.2",
                 "measured_at": timezone.localdate().isoformat(),
-                "note": "Premiere pesee",
+                "note": "Première pesée",
             },
         )
 
@@ -840,7 +840,7 @@ class MemberPortalTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "La premiere pesee doit etre enregistree par le coach.")
+        self.assertContains(response, "La première pesée doit être enregistrée par le coach.")
         self.assertFalse(MemberWeightMeasurement.objects.filter(goal=goal).exists())
 
     def test_member_portal_shows_waiting_message_when_coach_must_start_goal(self):
@@ -857,12 +857,12 @@ class MemberPortalTests(TestCase):
         response = self.client.get(reverse("members:member_portal"), {"tab": "goal"})
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Le coach doit lancer la premiere pesee")
+        self.assertContains(response, "Le coach doit lancer la première pesée")
 
     def test_member_detail_json_exposes_subscription_offers(self):
         offer = SubscriptionOffer.objects.create(
             gym=self.gym,
-            name="Acces groupe coaching",
+            name="Accès groupe coaching",
             category=SubscriptionOffer.CATEGORY_COACHING,
             grants_group_coaching=True,
         )
@@ -876,7 +876,7 @@ class MemberPortalTests(TestCase):
         self.assertEqual(response.status_code, 200)
         data = response.json()
         self.assertIn("subscription_offers", data)
-        self.assertEqual(data["subscription_offers"], ["Acces groupe coaching"])
+        self.assertEqual(data["subscription_offers"], ["Accès groupe coaching"])
         self.assertEqual(data["card_image_url"], reverse("members:member_card_image", args=[self.member.id]))
 
     def test_member_detail_json_converts_unexpected_model_values(self):
@@ -953,13 +953,13 @@ class MemberPortalTests(TestCase):
         offer_plan.offers.add(
             SubscriptionOffer.objects.create(
                 gym=self.gym,
-                name="Acces coach individuel",
+                name="Accès coach individuel",
                 category=SubscriptionOffer.CATEGORY_COACHING,
                 grants_individual_coaching=True,
             ),
             SubscriptionOffer.objects.create(
                 gym=self.gym,
-                name="Acces coaching groupe",
+                name="Accès coaching groupe",
                 category=SubscriptionOffer.CATEGORY_COACHING,
                 grants_group_coaching=True,
             ),
@@ -988,7 +988,7 @@ class MemberPortalTests(TestCase):
             gym=self.gym,
             member=self.member,
             title="Visible",
-            message="Message envoye.",
+            message="Message envoyé.",
             channel=Notification.CHANNEL_IN_APP,
             status=Notification.STATUS_SENT,
             sent_at=timezone.now(),
@@ -997,7 +997,7 @@ class MemberPortalTests(TestCase):
             gym=self.gym,
             member=self.member,
             title="Cache",
-            message="Message non envoye.",
+            message="Message non envoyé.",
             channel=Notification.CHANNEL_IN_APP,
             status=Notification.STATUS_PENDING,
         )
@@ -1071,7 +1071,7 @@ class MemberPortalTests(TestCase):
 
     def test_member_portal_messages_tab_shows_unread_badge_and_compact_sections(self):
         unread_body = "Premier message important " + ("details " * 20) + "FIN_CACHEE_NON_LUE"
-        read_body = "Second message deja lu " + ("contenu " * 20) + "FIN_CACHEE_LUE"
+        read_body = "Second message déjà lu " + ("contenu " * 20) + "FIN_CACHEE_LUE"
         Notification.objects.create(
             gym=self.gym,
             member=self.member,
@@ -1096,9 +1096,9 @@ class MemberPortalTests(TestCase):
         response = self.client.get(reverse("members:member_portal"), {"tab": "messages"})
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Boite de reception")
+        self.assertContains(response, "Boîte de réception")
         self.assertContains(response, "Prioritaires")
-        self.assertContains(response, "Recents")
+        self.assertContains(response, "Récents")
         self.assertContains(response, "1 non lu")
         self.assertContains(response, "Voir")
         self.assertNotContains(response, "Marquer comme lu")
@@ -1605,7 +1605,7 @@ class PreRegistrationLinkHardeningTests(TestCase):
         MemberPreRegistration.objects.create(
             gym=self.gym,
             link=link,
-            first_name="Deja",
+            first_name="Déjà",
             last_name="Inscrit",
             phone="+243810000900",
             email="deja.inscrit@example.com",
@@ -1853,7 +1853,7 @@ class PreRegistrationConfirmationHardeningTests(TestCase):
         pre_registration.refresh_from_db()
         self.assertEqual(pre_registration.status, MemberPreRegistration.STATUS_EXPIRED)
         self.assertIsNone(pre_registration.member)
-        self.assertIn("expire", str(self._messages(response)[0]).lower())
+        self.assertIn("expiré", str(self._messages(response)[0]).lower())
 
     def test_expired_requests_are_listed_under_their_own_filter(self):
         pre_registration = self._pending()
@@ -1938,7 +1938,7 @@ class MemberCreationHardeningTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Member.objects.filter(gym=self.gym).count(), 1)
         self.assertIn(
-            "Telephone : Un membre de cette salle utilise deja ce numero de telephone.",
+            "Téléphone : Un membre de cette salle utilise déjà ce numéro de téléphone.",
             self._messages(response),
         )
 
@@ -1949,7 +1949,7 @@ class MemberCreationHardeningTests(TestCase):
 
         self.assertEqual(Member.objects.filter(gym=self.gym).count(), 1)
         self.assertIn(
-            "E-mail : Un membre de cette salle utilise deja cette adresse e-mail.",
+            "E-mail : Un membre de cette salle utilise déjà cette adresse e-mail.",
             self._messages(response),
         )
 
@@ -2003,7 +2003,7 @@ class MemberCreationHardeningTests(TestCase):
         response = self._create(first_name="")
 
         self.assertEqual(Member.objects.filter(gym=self.gym).count(), 0)
-        self.assertIn("Prenom : Ce champ est obligatoire.", self._messages(response))
+        self.assertIn("Prénom : Ce champ est obligatoire.", self._messages(response))
 
     # --- Identifiants et securite du message ------------------------------
 
@@ -2125,7 +2125,7 @@ class MemberQrCodeStabilityTests(TestCase):
         self.assertEqual(self._current_qr(), before)
 
     def test_new_members_get_a_long_lived_qr(self):
-        """Une carte imprimee doit rester valable bien au-dela de quelques jours."""
+        """Une carte imprimee doit rester valable bien au-delà de quelques jours."""
         self.assertGreater(
             self.member.qr_code_expires_at, timezone.now() + timedelta(days=365)
         )
@@ -2226,14 +2226,14 @@ class MemberPasswordResetEmailTests(TestCase):
         self._reset()
 
         body = mail.outbox[0].body
-        self.assertIn("reinitialise par l'equipe", body)
-        self.assertNotIn("Votre fiche membre a ete creee", body)
+        self.assertIn("réinitialisé par l'équipe", body)
+        self.assertNotIn("Votre fiche membre a été créée", body)
 
     def test_reset_email_has_its_own_subject_and_type(self):
         self._reset()
 
         message = mail.outbox[0]
-        self.assertIn("Reinitialisation de votre mot de passe", message.subject)
+        self.assertIn("Réinitialisation de votre mot de passe", message.subject)
         self.assertEqual(
             message.extra_headers["X-SmartClub-Email-Type"], "password-reset"
         )
@@ -2270,7 +2270,7 @@ class MemberPasswordResetEmailTests(TestCase):
         )
 
         message = mail.outbox[-1]
-        self.assertIn("Votre fiche membre a ete creee", message.body)
+        self.assertIn("Votre fiche membre a été créée", message.body)
         self.assertEqual(
             message.extra_headers["X-SmartClub-Email-Type"], "account-creation"
         )
@@ -2365,7 +2365,7 @@ class SuspendedMemberTests(TestCase):
             reverse("members:reactivate_member", args=[self.member.id]), follow=True
         )
 
-        self.assertIn("prolonge de 6 jours", self._first_message(response))
+        self.assertIn("prolongé de 6 jours", self._first_message(response))
 
     def test_reactivation_message_when_the_pause_was_shorter_than_a_day(self):
         self._suspend()
@@ -2374,7 +2374,7 @@ class SuspendedMemberTests(TestCase):
             reverse("members:reactivate_member", args=[self.member.id]), follow=True
         )
 
-        self.assertIn("moins d'une journee", self._first_message(response))
+        self.assertIn("moins d'une journée", self._first_message(response))
 
     # --- Portail bride ------------------------------------------------------
 
@@ -2469,7 +2469,7 @@ class MemberDownloadTests(TestCase):
         self.member = Member.objects.create(
             gym=self.gym,
             first_name="Jean",
-            last_name="Telechargement",
+            last_name="Téléchargement",
             phone="+243870000001",
             email="jean.telechargement@example.com",
         )
@@ -2742,7 +2742,7 @@ class RegistrationAuthorshipTests(TestCase):
             reverse("members:pre_registration_list"), {"status": "confirmed"}
         )
 
-        self.assertContains(response, "Traitee par")
+        self.assertContains(response, "Traitée par")
         self.assertContains(response, "Claire Mbala")
 
     def test_the_list_shows_who_cancelled(self):
@@ -2925,7 +2925,7 @@ class MemberPortalGymIdentityTests(TestCase):
         response = self._portail()
 
         self.assertFalse(gym_vide.has_public_contact)
-        self.assertContains(response, "Adressez-vous a l'accueil de Club Nu Centre")
+        self.assertContains(response, "Adressez-vous à l'accueil de Club Nu Centre")
 
     # --- Bandeau de suspension ------------------------------------------------
 
@@ -2935,7 +2935,7 @@ class MemberPortalGymIdentityTests(TestCase):
 
         response = self._portail()
 
-        self.assertContains(response, "Salle concernee")
+        self.assertContains(response, "Salle concernée")
         self.assertContains(response, "Royal Gym Limete")
         self.assertContains(response, "+243811111111")
 
@@ -2945,11 +2945,11 @@ class GymContactSettingsTests(TestCase):
 
     def setUp(self):
         self.organization = Organization.objects.create(
-            name="Org Coordonnees", slug="org-coordonnees"
+            name="Org Coordonnées", slug="org-coordonnees"
         )
         self.gym = Gym.objects.create(
             organization=self.organization,
-            name="Gym Coordonnees",
+            name="Gym Coordonnées",
             slug="gym-coordonnees",
             subdomain="gym-coordonnees",
         )
@@ -3019,7 +3019,7 @@ class GymContactSettingsTests(TestCase):
         response = self.client.get(reverse("core:settings"), {"tab": "salle"})
 
         self.assertContains(response, "Ma salle")
-        self.assertContains(response, "Coordonnees de Gym Coordonnees")
+        self.assertContains(response, "Coordonnées de Gym Coordonnées")
 
 
 class GuestPassQuotaTests(TestCase):
@@ -3252,7 +3252,7 @@ class GuestPassLifeTests(TestCase):
         with self.assertRaises(ValidationError) as capture:
             invitations.reattribuer(self.carnet, "Jean Musa", "0820000002")
 
-        self.assertIn("deja servi", str(capture.exception))
+        self.assertIn("déjà servi", str(capture.exception))
 
     def test_a_lapsed_pass_cannot_change_hands(self):
         GuestPass.objects.filter(pk=self.carnet.pk).update(
@@ -3278,7 +3278,7 @@ class GuestPassLifeTests(TestCase):
         with self.assertRaises(ValidationError) as capture:
             invitations.reattribuer(self.carnet, "Jean Musa", "0820000002")
 
-        self.assertIn("deja ete invitee", str(capture.exception))
+        self.assertIn("déjà été invitée", str(capture.exception))
 
 
 def _vieillir_les_passages(minutes=5):
@@ -3305,10 +3305,10 @@ class GuestEntryTests(TestCase):
 
     def setUp(self):
         self.organization = Organization.objects.create(
-            name="Org Entree", slug="org-entree"
+            name="Org Entrée", slug="org-entree"
         )
         self.gym = Gym.objects.create(
-            organization=self.organization, name="Gym Entree",
+            organization=self.organization, name="Gym Entrée",
             slug="gym-entree", subdomain="gym-entree",
         )
         module, _ = Module.objects.get_or_create(
@@ -3411,7 +3411,7 @@ class GuestEntryTests(TestCase):
         reponse = self._presenter()
 
         self.assertFalse(reponse.json()["access"])
-        self.assertIn("epuise", reponse.json()["reason"])
+        self.assertIn("épuisée", reponse.json()["reason"])
 
     def test_a_lapsed_pass_is_refused(self):
         GuestPass.objects.filter(pk=self.carnet.pk).update(
@@ -3433,7 +3433,7 @@ class GuestEntryTests(TestCase):
         reponse = self._presenter()
 
         self.assertFalse(reponse.json()["access"])
-        self.assertIn("expire", reponse.json()["reason"])
+        self.assertIn("expiré", reponse.json()["reason"])
 
     def test_a_refusal_is_journalised_too(self):
         # Un invite refoule doit laisser une trace : c'est le genre de passage
@@ -3502,10 +3502,10 @@ class GuestPassScreenTests(TestCase):
 
     def setUp(self):
         self.organization = Organization.objects.create(
-            name="Org Ecran", slug="org-ecran"
+            name="Org Écran", slug="org-ecran"
         )
         self.gym = Gym.objects.create(
-            organization=self.organization, name="Gym Ecran",
+            organization=self.organization, name="Gym Écran",
             slug="gym-ecran", subdomain="gym-ecran",
         )
         self.plan = SubscriptionPlan.objects.create(
@@ -3882,13 +3882,13 @@ class RelanceDesEcheancesTests(TestCase):
             "a_contre_signer": 0,
         }
         alertes = _alertes_urgentes(caisse, [], combien, 0, 0, 0)
-        return [alerte for alerte in alertes if "echeance" in alerte["titre"]][0]
+        return [alerte for alerte in alertes if "échéance" in alerte["titre"]][0]
 
     def test_the_alert_says_what_will_happen(self):
         alerte = self._alerte_echeance(2)
 
-        self.assertIn("2 abonnements arrivent a echeance sous 48 h", alerte["titre"])
-        self.assertIn("automatiquement bloque", alerte["detail"])
+        self.assertIn("2 abonnements arrivent à échéance sous 48 h", alerte["titre"])
+        self.assertIn("automatiquement bloqué", alerte["detail"])
 
     def test_the_alert_leads_to_the_two_members(self):
         alerte = self._alerte_echeance(2)
@@ -3900,7 +3900,7 @@ class RelanceDesEcheancesTests(TestCase):
     def test_one_subscription_is_said_in_the_singular(self):
         alerte = self._alerte_echeance(1)
 
-        self.assertIn("1 abonnement arrive a echeance", alerte["titre"])
+        self.assertIn("1 abonnement arrive à échéance", alerte["titre"])
 
 
 class JournaliersExpiresTests(TestCase):

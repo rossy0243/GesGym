@@ -35,14 +35,14 @@ class Base(TestCase):
             username="owner-etu", password="pass12345", owned_organization=self.org
         )
         self.plan_etudiant = SubscriptionPlan.objects.create(
-            gym=self.gym, name="Etudiant", duration_days=30, price=Decimal("20.00")
+            gym=self.gym, name="Étudiant", duration_days=30, price=Decimal("20.00")
         )
         self.plan_normal = SubscriptionPlan.objects.create(
             gym=self.gym, name="Mensuel", duration_days=30, price=Decimal("40.00")
         )
         FormuleEtudiant.objects.create(gym=self.gym, plan=self.plan_etudiant)
-        self.unikin = Universite.objects.create(gym=self.gym, nom="Universite de Kinshasa", sigle="unikin")
-        self.upc = Universite.objects.create(gym=self.gym, nom="Universite Protestante au Congo", sigle="UPC")
+        self.unikin = Universite.objects.create(gym=self.gym, nom="Université de Kinshasa", sigle="unikin")
+        self.upc = Universite.objects.create(gym=self.gym, nom="Université Protestante au Congo", sigle="UPC")
         self.today = timezone.localdate()
         self._n = 0
 
@@ -78,7 +78,7 @@ class UniversiteModelTests(Base):
 
     def test_un_doublon_a_la_casse_pres_est_refuse(self):
         with self.assertRaises(ValidationError):
-            Universite.objects.create(gym=self.gym, nom="universite de kinshasa")
+            Universite.objects.create(gym=self.gym, nom="université de kinshasa")
 
     def test_un_sigle_deja_pris_est_refuse(self):
         with self.assertRaises(ValidationError):
@@ -86,7 +86,7 @@ class UniversiteModelTests(Base):
 
     def test_le_meme_nom_est_permis_dans_une_autre_salle(self):
         autre = Gym.objects.create(organization=self.org, name="B", slug="b", subdomain="b")
-        Universite.objects.create(gym=autre, nom="Universite de Kinshasa", sigle="UNIKIN")
+        Universite.objects.create(gym=autre, nom="Université de Kinshasa", sigle="UNIKIN")
 
     def test_une_universite_d_une_autre_salle_est_refusee(self):
         autre = Gym.objects.create(organization=self.org, name="B", slug="b", subdomain="b")
@@ -218,7 +218,7 @@ class VenteEnCaisseTests(Base):
         reponse = self._vendre(self.plan_etudiant)
         self.assertEqual(MemberSubscription.objects.filter(member=self.member).count(), 0)
         self.assertEqual(Payment.objects.filter(member=self.member).count(), 0)
-        self.assertContains(reponse, "formule etudiant")
+        self.assertContains(reponse, "formule étudiant")
 
     def test_la_caisse_rattache_l_etudiant_a_la_vente(self):
         self._vendre(self.plan_etudiant, universite=self.unikin.pk, carte_etudiant_vue="on")
@@ -248,7 +248,7 @@ class VenteEnCaisseTests(Base):
         reponse = self._vendre(self.plan_etudiant, universite=self.unikin.pk, matricule="dup")
         self.assertEqual(MemberSubscription.objects.filter(member=self.member).count(), 0)
         self.assertEqual(Payment.objects.filter(member=self.member).count(), 0)
-        self.assertContains(reponse, "deja celui de")
+        self.assertContains(reponse, "déjà celui de")
 
     def _exiger_la_carte(self):
         ReglageEtudiant.objects.create(gym=self.gym, carte_obligatoire=True)
@@ -266,7 +266,7 @@ class VenteEnCaisseTests(Base):
                            carte_valide_jusquau=self.today - timedelta(days=1))
         reponse = self._vendre(self.plan_etudiant)
         self.assertEqual(MemberSubscription.objects.filter(member=self.member).count(), 0)
-        self.assertContains(reponse, "a expire le")
+        self.assertContains(reponse, "a expiré le")
         # La nouvelle date saisie a la vente debloque.
         self._vendre(self.plan_etudiant, carte_valide_jusquau=(self.today + timedelta(days=90)).isoformat())
         self.assertEqual(MemberSubscription.objects.filter(member=self.member).count(), 1)
@@ -291,12 +291,12 @@ class VenteEnCaisseTests(Base):
     def test_la_caisse_affiche_le_choix_de_l_universite(self):
         reponse = self.client.get(reverse("pos:cashier_dashboard"))
         self.assertContains(reponse, 'id="universiteSelect"')
-        self.assertContains(reponse, "UNIKIN - Universite de Kinshasa")
+        self.assertContains(reponse, "UNIKIN - Université de Kinshasa")
 
     def test_la_recherche_client_donne_l_universite(self):
         services.rattacher(member=self.member, universite=self.upc)
         reponse = self.client.get(reverse("pos:search_members"), {"q": "Ada"})
-        self.assertEqual(reponse.json()["members"][0]["universite"], "UPC - Universite Protestante au Congo")
+        self.assertEqual(reponse.json()["members"][0]["universite"], "UPC - Université Protestante au Congo")
 
 
 class EcranAbonnementTests(Base):
@@ -323,7 +323,7 @@ class EcranAbonnementTests(Base):
     def test_refuse_sans_universite(self):
         reponse = self._vendre()
         self.assertEqual(MemberSubscription.objects.filter(member=self.member).count(), 0)
-        self.assertContains(reponse, "formule etudiant")
+        self.assertContains(reponse, "formule étudiant")
 
     def test_rattache_avec_universite(self):
         self._vendre(universite=self.upc.pk)
@@ -556,7 +556,7 @@ class EcransEtDroitsTests(Base):
             set(FormuleEtudiant.objects.filter(gym=self.gym).values_list("plan_id", flat=True)),
             {self.plan_normal.pk},
         )
-        # La formule elle-meme n'est pas touchee.
+        # La formule elle-même n'est pas touchee.
         self.plan_etudiant.refresh_from_db()
         self.assertEqual(self.plan_etudiant.price, Decimal("20.00"))
 
@@ -565,7 +565,7 @@ class EcransEtDroitsTests(Base):
 
         reponse = self.client.post(reverse("etudiants:reglages"), {"action": "ajouter_universite", "nom": "isp gombe"})
         self.assertEqual(Universite.objects.filter(gym=self.gym, nom__iexact="isp gombe").count(), 1)
-        self.assertContains(reponse, "existe deja")
+        self.assertContains(reponse, "existe déjà")
 
         self.client.post(reverse("etudiants:reglages"), {"action": "basculer_universite", "universite_id": self.upc.pk})
         self.upc.refresh_from_db()
@@ -595,7 +595,7 @@ class EcransEtDroitsTests(Base):
         services.rattacher(member=member, universite=self.unikin)
         self.abonnement(member, self.plan_etudiant, self.today, self.today + timedelta(days=30))
         reponse = self.client.get(reverse("core:gym_dashboard", args=[self.gym.id]))
-        self.assertContains(reponse, "Formule etudiant")
+        self.assertContains(reponse, "Formule étudiant")
         self.assertEqual(reponse.context["etudiants"]["total"].actifs, 1)
 
     def test_le_tableau_de_bord_reste_muet_sans_formule_etudiant(self):

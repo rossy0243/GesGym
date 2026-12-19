@@ -45,12 +45,12 @@ class Universite(models.Model):
     )
     # Une universite retiree disparait des listes de choix, mais garde ses
     # etudiants et son historique : la supprimer effacerait des statistiques.
-    est_active = models.BooleanField(default=True, verbose_name="Proposee a la vente")
+    est_active = models.BooleanField(default=True, verbose_name="Proposée à la vente")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = "Universite"
-        verbose_name_plural = "Universites"
+        verbose_name = "Université"
+        verbose_name_plural = "Universités"
         ordering = ["nom"]
         constraints = [
             models.UniqueConstraint(
@@ -63,7 +63,7 @@ class Universite(models.Model):
         self.nom = (self.nom or "").strip()
         self.sigle = (self.sigle or "").strip().upper()
         if not self.nom:
-            raise ValidationError({"nom": "Le nom de l'universite est obligatoire."})
+            raise ValidationError({"nom": "Le nom de l'université est obligatoire."})
         # Meme nom a la casse pres : c'est le doublon qu'on veut eviter.
         doublon = (
             Universite.objects.filter(gym_id=self.gym_id, nom__iexact=self.nom)
@@ -71,7 +71,7 @@ class Universite(models.Model):
             .exists()
         )
         if doublon:
-            raise ValidationError({"nom": "Cette universite existe deja."})
+            raise ValidationError({"nom": "Cette université existe déjà."})
         if self.sigle:
             sigle_pris = (
                 Universite.objects.filter(gym_id=self.gym_id, sigle__iexact=self.sigle)
@@ -79,7 +79,7 @@ class Universite(models.Model):
                 .exists()
             )
             if sigle_pris:
-                raise ValidationError({"sigle": "Ce sigle est deja utilise par une autre universite."})
+                raise ValidationError({"sigle": "Ce sigle est déjà utilisé par une autre université."})
 
     def save(self, *args, **kwargs):
         self.full_clean()
@@ -124,13 +124,13 @@ class FormuleEtudiant(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = "Formule etudiant"
-        verbose_name_plural = "Formules etudiant"
+        verbose_name = "Formule étudiant"
+        verbose_name_plural = "Formules étudiant"
 
     def clean(self):
         super().clean()
         if self.plan_id and self.gym_id and self.plan.gym_id != self.gym_id:
-            raise ValidationError("La formule n'appartient pas a cette salle.")
+            raise ValidationError("La formule n'appartient pas à cette salle.")
 
     def save(self, *args, **kwargs):
         if self.plan_id and not self.gym_id:
@@ -139,7 +139,7 @@ class FormuleEtudiant(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"Formule etudiant : {self.plan.name}"
+        return f"Formule étudiant : {self.plan.name}"
 
 
 class ProfilEtudiant(models.Model):
@@ -175,10 +175,10 @@ class ProfilEtudiant(models.Model):
     )
 
     # Facultatifs. Le matricule aide a retrouver un etudiant et a reperer un
-    # doublon ; la date de validite dit jusqu'a quand la carte prouve qu'il est
+    # doublon ; la date de validite dit jusqu'à quand la carte prouve qu'il est
     # encore etudiant. Une carte expiree ne bloque rien : elle se signale.
     matricule = models.CharField(
-        max_length=40, blank=True, default="", verbose_name="Matricule etudiant"
+        max_length=40, blank=True, default="", verbose_name="Matricule étudiant"
     )
     carte_valide_jusquau = models.DateField(
         null=True, blank=True, verbose_name="Carte valide jusqu'au"
@@ -204,8 +204,8 @@ class ProfilEtudiant(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = "Profil etudiant"
-        verbose_name_plural = "Profils etudiant"
+        verbose_name = "Profil étudiant"
+        verbose_name_plural = "Profils étudiant"
         indexes = [
             models.Index(fields=["gym", "universite"]),
         ]
@@ -213,9 +213,9 @@ class ProfilEtudiant(models.Model):
     def clean(self):
         super().clean()
         if self.member_id and self.gym_id and self.member.gym_id != self.gym_id:
-            raise ValidationError("Le membre n'appartient pas a cette salle.")
+            raise ValidationError("Le membre n'appartient pas à cette salle.")
         if self.universite_id and self.gym_id and self.universite.gym_id != self.gym_id:
-            raise ValidationError("L'universite n'appartient pas a cette salle.")
+            raise ValidationError("L'université n'appartient pas à cette salle.")
         self.matricule = (self.matricule or "").strip().upper()
         if self.matricule and self.universite_id:
             doublon = (
@@ -228,8 +228,8 @@ class ProfilEtudiant(models.Model):
             )
             if doublon:
                 raise ValidationError(
-                    {"matricule": f"Le matricule {self.matricule} est deja celui de "
-                     f"{doublon.member.first_name} {doublon.member.last_name} dans cette universite."}
+                    {"matricule": f"Le matricule {self.matricule} est déjà celui de "
+                     f"{doublon.member.first_name} {doublon.member.last_name} dans cette université."}
                 )
 
     def save(self, *args, **kwargs):
@@ -267,10 +267,10 @@ class ReglageEtudiant(models.Model):
     )
     carte_obligatoire = models.BooleanField(
         default=False,
-        verbose_name="Matricule et validite de la carte obligatoires",
+        verbose_name="Matricule et validité de la carte obligatoires",
         help_text=(
-            "Coche : une formule etudiant ne se vend pas sans matricule ni carte "
-            "valide le jour de la vente. Decoche : ces deux informations sont facultatives."
+            "Coche : une formule étudiant ne se vend pas sans matricule ni carte "
+            "valide le jour de la vente. Décoche : ces deux informations sont facultatives."
         ),
     )
     modifie_par = models.ForeignKey(
@@ -283,8 +283,8 @@ class ReglageEtudiant(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = "Reglage formule etudiant"
-        verbose_name_plural = "Reglages formule etudiant"
+        verbose_name = "Réglage formule étudiant"
+        verbose_name_plural = "Réglages formule étudiant"
 
     def __str__(self):
-        return f"Reglage etudiant - {self.gym}"
+        return f"Réglage étudiant - {self.gym}"

@@ -29,7 +29,7 @@ class User(AbstractUser):
     )
     force_password_change = models.BooleanField(
         default=False,
-        help_text="Oblige l'utilisateur a definir un nouveau mot de passe a la prochaine connexion.",
+        help_text="Oblige l'utilisateur à définir un nouveau mot de passe à la prochaine connexion.",
     )
     def get_owned_gyms(self):
         """Récupère tous les gyms de l'organisation dont il est Owner"""
@@ -126,8 +126,8 @@ class UserGymRole(models.Model):
             ).exclude(pk=self.pk)
             if existing_coach_role.exists():
                 raise ValidationError(
-                    "Un meme compte coach ne peut pas etre rattache a plusieurs gyms. "
-                    "Creez des identifiants separes pour chaque gym."
+                    "Un même compte coach ne peut pas être rattaché à plusieurs gyms. "
+                    "Créez des identifiants séparés pour chaque gym."
                 )
 
     def save(self, *args, **kwargs):

@@ -32,14 +32,14 @@
                     <strong>Compte suspendu</strong>
                     <p>{{ suspended_member_message }}</p>
                     <p class="suspended-banner__detail">
-                        L'acces a la salle est bloque et vous ne pouvez plus souscrire
+                        L'accès à la salle est bloqué et vous ne pouvez plus souscrire
                         d'abonnement, choisir un coach ni rejoindre un programme.
                         Vos informations restent consultables.
                     </p>
                     {% comment %} "Contactez la salle" sans dire laquelle ni comment ne
                        menait le membre nulle part. {% endcomment %}
                     <p class="suspended-banner__detail">
-                        Salle concernee : <strong>{{ gym.name }}</strong>{% if gym.contact_phone %} - {{ gym.contact_phone }}{% endif %}.
+                        Salle concernée : <strong>{{ gym.name }}</strong>{% if gym.contact_phone %} - {{ gym.contact_phone }}{% endif %}.
                     </p>
                 </div>
             </div>
@@ -72,7 +72,7 @@
                 <button type="button" class="icon-action refresh-button" id="refreshAppBtn" aria-label="Actualiser la page" title="Actualiser">
                     <span aria-hidden="true">&#8635;</span>
                 </button>
-                <a class="icon-action logout-button" href="{% url 'compte:logout' %}" onclick="return confirm('Se deconnecter de votre session ?');" aria-label="Se deconnecter" title="Deconnexion">
+                <a class="icon-action logout-button" href="{% url 'compte:logout' %}" onclick="return confirm('Se déconnecter de votre session ?');" aria-label="Se déconnecter" title="Déconnexion">
                     <span aria-hidden="true">-></span>
                 </a>
             </div>
@@ -99,7 +99,7 @@
                         </div>
                     </div>
 
-                    <div class="hero-status-grid" aria-label="Resume membre">
+                    <div class="hero-status-grid" aria-label="Résumé membre">
                         <article>
                             <span>Abonnement</span>
                             <strong>
@@ -117,9 +117,9 @@
                             <small>Non lus</small>
                         </article>
                         <article>
-                            <span>Acces</span>
+                            <span>Accès</span>
                             <strong>{{ granted_access_count }}</strong>
-                            <small>Valides recents</small>
+                            <small>Valides récents</small>
                         </article>
                     </div>
 
@@ -142,7 +142,7 @@
                         <div>
                             <p>Carte membre - {{ gym.name }}</p>
                             <strong>{{ member_code }}</strong>
-                            <small>Presentez ce QR code a l'accueil de {{ gym.name }}.</small>
+                            <small>Présentez ce QR code à l'accueil de {{ gym.name }}.</small>
                         </div>
                     </div>
                 </div>
@@ -174,7 +174,7 @@
                     {% endif %}
                     {% if gym.contact_phone %}
                         <article class="info-block">
-                            <span>Telephone</span>
+                            <span>Téléphone</span>
                             <strong>{{ gym.contact_phone }}</strong>
                         </article>
                     {% endif %}
@@ -186,9 +186,9 @@
                     {% endif %}
                     {% if not gym.has_public_contact %}
                         <article class="info-block wide">
-                            <span>Coordonnees</span>
-                            <strong>Non renseignees</strong>
-                            <small>Adressez-vous a l'accueil de {{ gym.name }}.</small>
+                            <span>Coordonnées</span>
+                            <strong>Non renseignées</strong>
+                            <small>Adressez-vous à l'accueil de {{ gym.name }}.</small>
                         </article>
                     {% endif %}
                 </div>
@@ -201,7 +201,7 @@
                     <button type="button" class="text-button" data-copy="{{ member.user.username }}">Copier</button>
                 </article>
                 <article class="info-block">
-                    <span>Telephone</span>
+                    <span>Téléphone</span>
                     <strong>{{ member.phone|default:"-" }}</strong>
                 </article>
                 <article class="info-block wide">
@@ -222,14 +222,14 @@
                     <article class="summary-card">
                         <span>Droit coaching</span>
                         <strong>{{ coaching_rights.mode_label }}</strong>
-                        <small>Active selon votre formule en cours.</small>
+                        <small>Actif selon votre formule en cours.</small>
                     </article>
                     <article class="summary-card">
                         <span>Niveau de service</span>
                         <strong>{{ coaching_rights.level_label }}</strong>
                         <small>
                             {% if coaching_rights.has_any_access %}
-                                Niveau prevu pour votre prise en charge.
+                                Niveau prévu pour votre prise en charge.
                             {% else %}
                                 Aucun service coaching actif sur la formule actuelle.
                             {% endif %}
@@ -246,7 +246,7 @@
                                     <strong>Coaching individuel inclus</strong>
                                 </div>
                                 <div class="access-compact-meta">
-                                    <p>Vous pourrez choisir ou activer un coach referent dans la prochaine etape.</p>
+                                    <p>Vous pourrez choisir ou activer un coach référent dans la prochaine étape.</p>
                                 </div>
                             </article>
                         {% endif %}
@@ -264,7 +264,7 @@
                         {% endif %}
                     </div>
                 {% else %}
-                    <p class="empty-state">Votre formule actuelle ne comprend pas encore d'acces au coaching.</p>
+                    <p class="empty-state">Votre formule actuelle ne comprend pas encore d'accès au coaching.</p>
                 {% endif %}
 
                 {% if coaches %}
@@ -280,7 +280,7 @@
                         {% endfor %}
                     </div>
                 {% elif coaching_rights.has_any_access %}
-                    <p class="empty-state">Aucun coach n'est encore rattache a votre compte.</p>
+                    <p class="empty-state">Aucun coach n'est encore rattaché à votre compte.</p>
                 {% endif %}
 
                 {% if selected_group_programs %}
@@ -296,15 +296,15 @@
                         {% endfor %}
                     </div>
                 {% elif can_choose_group_program %}
-                    <p class="empty-state">Aucun programme groupe n'est encore rattache a votre compte.</p>
+                    <p class="empty-state">Aucun programme groupe n'est encore rattaché à votre compte.</p>
                 {% endif %}
 
                 {% if coaches %}
                     <div class="section-heading" style="margin-top: 1.5rem;">
                         <div>
-                            <p class="eyebrow">Qualite</p>
-                            <h2>Evaluer mon coach</h2>
-                            <small>Votre avis aide la salle a maintenir un bon niveau d'accompagnement.</small>
+                            <p class="eyebrow">Qualité</p>
+                            <h2>Évaluer mon coach</h2>
+                            <small>Votre avis aide la salle à maintenir un bon niveau d'accompagnement.</small>
                         </div>
                     </div>
 
@@ -354,9 +354,9 @@
                 {% if selected_group_programs %}
                     <div class="section-heading" style="margin-top: 1.5rem;">
                         <div>
-                            <p class="eyebrow">Qualite</p>
-                            <h2>Evaluer mon programme groupe</h2>
-                            <small>Votre retour aide la salle a ameliorer l'experience collective.</small>
+                            <p class="eyebrow">Qualité</p>
+                            <h2>Évaluer mon programme groupe</h2>
+                            <small>Votre retour aide la salle à améliorer l'expérience collective.</small>
                         </div>
                     </div>
 
@@ -409,7 +409,7 @@
                         <div>
                             <p class="eyebrow">Choix membre</p>
                             <h2>Choisir mon coach</h2>
-                            <small>Le coach choisi devient votre coach referent visible par la salle.</small>
+                            <small>Le coach choisi devient votre coach référent visible par la salle.</small>
                         </div>
                     </div>
 
@@ -421,12 +421,12 @@
                                         <div class="plan-title-row">
                                             <strong>{{ coach_option.name }}</strong>
                                             {% if coach_option.id == current_coach_id %}
-                                                <span class="plan-badge current">Selectionne</span>
+                                                <span class="plan-badge current">Sélectionné</span>
                                             {% endif %}
                                         </div>
                                         <p>{{ coach_option.specialty|default:"Coach sportif" }}</p>
                                         <ul class="plan-benefits" aria-label="Informations coach">
-                                            <li>{% if coach_option.phone %}{{ coach_option.phone }}{% else %}Telephone non renseigne{% endif %}</li>
+                                            <li>{% if coach_option.phone %}{{ coach_option.phone }}{% else %}Téléphone non renseigné{% endif %}</li>
                                             <li>{{ coach_option.member_count }} membre{{ coach_option.member_count|pluralize }} suivi{{ coach_option.member_count|pluralize }}</li>
                                         </ul>
                                     </div>
@@ -466,14 +466,14 @@
                                         <div class="plan-title-row">
                                             <strong>{{ program_option.name }}</strong>
                                             {% if program_option.id == current_group_program_id %}
-                                                <span class="plan-badge current">Selectionne</span>
+                                                <span class="plan-badge current">Sélectionné</span>
                                             {% endif %}
                                         </div>
                                         {% if program_option.description %}
                                             <p>{{ program_option.description }}</p>
                                         {% endif %}
                                         <ul class="plan-benefits" aria-label="Informations programme">
-                                            <li>{{ program_option.objective|default:"Objectif a definir" }}</li>
+                                            <li>{{ program_option.objective|default:"Objectif à définir" }}</li>
                                             <li>Coach {{ program_option.coach.name }}</li>
                                             <li>{{ program_option.participants_total }}/{{ program_option.capacity }} participant{{ program_option.capacity|pluralize }}</li>
                                         </ul>
@@ -503,22 +503,22 @@
             <section class="content-panel">
                 <div class="section-heading">
                     <div>
-                        <p class="eyebrow">Activite</p>
-                        <h2>Derniers acces</h2>
+                        <p class="eyebrow">Activité</p>
+                        <h2>Derniers accès</h2>
                     </div>
                 </div>
 
                 {% if access_logs %}
                     <div class="access-summary-grid">
                         <article class="summary-card">
-                            <span>Autorises</span>
+                            <span>Autorisés</span>
                             <strong>{{ granted_access_count }}</strong>
-                            <small>Entrees validees dans l'historique recent.</small>
+                            <small>Entrées validées dans l'historique récent.</small>
                         </article>
                         <article class="summary-card">
                             <span>Refuses</span>
                             <strong>{{ denied_access_count }}</strong>
-                            <small>Cas a surveiller si le compteur monte.</small>
+                            <small>Cas à surveiller si le compteur monte.</small>
                         </article>
                     </div>
 
@@ -534,7 +534,7 @@
                                     {% if log.denial_reason %}
                                         <p>{{ log.denial_reason|truncatechars:70 }}</p>
                                     {% else %}
-                                        <p>Passage en salle enregistre.</p>
+                                        <p>Passage en salle enregistré.</p>
                                     {% endif %}
                                 </div>
                             </article>
@@ -543,7 +543,7 @@
 
                     {% if archived_access_logs %}
                         <details class="message-archive access-archive">
-                            <summary>Voir plus d'acces ({{ archived_access_logs|length }})</summary>
+                            <summary>Voir plus d'accès ({{ archived_access_logs|length }})</summary>
                             <div class="access-compact-list archive-list">
                                 {% for log in archived_access_logs %}
                                     <article class="access-compact-card {% if log.access_granted %}is-ok{% else %}is-ko{% endif %}">
@@ -556,7 +556,7 @@
                                             {% if log.denial_reason %}
                                                 <p>{{ log.denial_reason|truncatechars:70 }}</p>
                                             {% else %}
-                                                <p>Passage en salle enregistre.</p>
+                                                <p>Passage en salle enregistré.</p>
                                             {% endif %}
                                         </div>
                                     </article>
@@ -565,7 +565,7 @@
                         </details>
                     {% endif %}
                 {% else %}
-                    <p class="empty-state">Aucun acces enregistre pour le moment.</p>
+                    <p class="empty-state">Aucun accès enregistré pour le moment.</p>
                 {% endif %}
             </section>
         {% elif active_tab == "goal" %}
@@ -591,7 +591,7 @@
                                 {% if active_goal.current_weight %}
                                     {{ goal_direction_label }}: {{ active_goal.remaining_weight|floatformat:1 }} kg
                                 {% else %}
-                                    En attente de premiere pesee
+                                    En attente de première pesée
                                 {% endif %}
                             </small>
                         </article>
@@ -599,11 +599,11 @@
 
                     <div class="detail-list" style="margin-top: 1rem;">
                         <div>
-                            <dt>Demarrage</dt>
+                            <dt>Démarrage</dt>
                             <dd>{{ active_goal.get_measurement_starter_display }}</dd>
                         </div>
                         <div>
-                            <dt>Premiere pesee</dt>
+                            <dt>Première pesée</dt>
                             <dd>{% if active_goal.initial_weight %}{{ active_goal.initial_weight|floatformat:1 }} kg{% else %}-{% endif %}</dd>
                         </div>
                         <div>
@@ -612,7 +612,7 @@
                         </div>
                         <div>
                             <dt>Date cible</dt>
-                            <dd>{{ active_goal.target_date|date:"d/m/Y"|default:"Non definie" }}</dd>
+                            <dd>{{ active_goal.target_date|date:"d/m/Y"|default:"Non définie" }}</dd>
                         </div>
                     </div>
 
@@ -628,8 +628,8 @@
                             {% csrf_token %}
                             <div class="section-heading" style="margin-bottom: 0;">
                                 <div>
-                                    <p class="eyebrow">Pesee</p>
-                                    <h2>{% if active_goal.is_started %}Ajouter une mesure{% else %}Commencer les releves{% endif %}</h2>
+                                    <p class="eyebrow">Pesée</p>
+                                    <h2>{% if active_goal.is_started %}Ajouter une mesure{% else %}Commencer les relevés{% endif %}</h2>
                                 </div>
                             </div>
                             {% for field in goal_measurement_form %}
@@ -638,13 +638,13 @@
                                     {{ field }}
                                 </label>
                             {% endfor %}
-                            <button type="submit" class="install-button">Enregistrer ma pesee</button>
+                            <button type="submit" class="install-button">Enregistrer ma pesée</button>
                         </form>
                     {% elif goal_waiting_for == "coach" %}
                         <div class="empty-panel" style="margin-top: 1.25rem;">
                             <span class="empty-panel__eyebrow">En attente</span>
-                            <strong>Le coach doit lancer la premiere pesee</strong>
-                            <p>Votre objectif est cree. Le suivi demarrera des que le coach enregistrera le premier releve.</p>
+                            <strong>Le coach doit lancer la première pesée</strong>
+                            <p>Votre objectif est créé. Le suivi démarrera dès que le coach enregistrera le premier relevé.</p>
                         </div>
                     {% endif %}
 
@@ -652,7 +652,7 @@
                         <div class="section-heading payment-heading">
                             <div>
                                 <p class="eyebrow">Historique</p>
-                                <h2>Dernieres pesees</h2>
+                                <h2>Dernières pesées</h2>
                             </div>
                         </div>
                         <div class="payment-compact-list">
@@ -664,7 +664,7 @@
                                     </div>
                                     <div class="payment-compact-meta">
                                         <small>{{ measurement.measured_at|date:"d/m/Y" }}</small>
-                                        <p>{{ measurement.note|default:"Mesure enregistree" }}</p>
+                                        <p>{{ measurement.note|default:"Mesure enregistrée" }}</p>
                                     </div>
                                 </article>
                             {% endfor %}
@@ -679,7 +679,7 @@
                                 {{ field }}
                             </label>
                         {% endfor %}
-                        <button type="submit" class="install-button">Creer mon objectif</button>
+                        <button type="submit" class="install-button">Créer mon objectif</button>
                     </form>
                 {% endif %}
             </section>
@@ -687,7 +687,7 @@
             <section class="content-panel" id="security">
                 <div class="section-heading">
                     <div>
-                        <p class="eyebrow">Securite</p>
+                        <p class="eyebrow">Sécurité</p>
                         <h2>Changer mon mot de passe</h2>
                     </div>
                 </div>
@@ -706,7 +706,7 @@
                         <span>{{ password_form.new_password2.label }}</span>
                         {{ password_form.new_password2 }}
                     </label>
-                    <button type="submit" class="install-button">Mettre a jour</button>
+                    <button type="submit" class="install-button">Mettre à jour</button>
                 </form>
             </section>
         {% elif active_tab == "messages" %}
@@ -714,7 +714,7 @@
                 <div class="section-heading">
                     <div>
                         <p class="eyebrow">Messages</p>
-                        <h2>Boite de reception</h2>
+                        <h2>Boîte de réception</h2>
                     </div>
                     <span class="metric {% if unread_notification_count %}attention{% endif %}">
                         {{ unread_notification_count }} non lu{{ unread_notification_count|pluralize:"s" }}
@@ -728,9 +728,9 @@
                         <small>Ceux qui demandent ton attention maintenant.</small>
                     </article>
                     <article class="summary-card">
-                        <span>Recents</span>
+                        <span>Récents</span>
                         <strong>{{ member_notifications|length }}</strong>
-                        <small>Vue compacte pour eviter les longues listes.</small>
+                        <small>Vue compacte pour éviter les longues listes.</small>
                     </article>
                 </div>
 
@@ -755,7 +755,7 @@
                     <div class="message-group">
                         <div class="message-group-head">
                             <h3>Prioritaires</h3>
-                            <small>Les plus recentes non lues</small>
+                            <small>Les plus récentes non lues</small>
                         </div>
                         <div class="member-message-list">
                             {% for notification in unread_notifications %}
@@ -781,8 +781,8 @@
                 {% if recent_notifications %}
                     <div class="message-group">
                         <div class="message-group-head">
-                            <h3>Recents</h3>
-                            <small>Resume rapide des derniers messages deja lus</small>
+                            <h3>Récents</h3>
+                            <small>Résumé rapide des derniers messages déjà lus</small>
                         </div>
                         <div class="message-compact-list">
                             {% for notification in recent_notifications %}
@@ -803,7 +803,7 @@
 
                 {% if archived_notifications %}
                     <details class="message-archive">
-                        <summary>Archives recentes ({{ archived_notifications|length }})</summary>
+                        <summary>Archives récentes ({{ archived_notifications|length }})</summary>
                         <div class="message-compact-list archive-list">
                             {% for notification in archived_notifications %}
                                 <article class="message-compact-card is-muted">
@@ -939,7 +939,7 @@
                     <div>
                         <p class="eyebrow">Formules</p>
                         <h2>Choisir un abonnement</h2>
-                        <small>Selectionnez une formule. Le paiement sera finalise via le module en ligne.</small>
+                        <small>Sélectionnez une formule. Le paiement sera finalisé via le module en ligne.</small>
                     </div>
                 </div>
 
@@ -973,12 +973,12 @@
                                     <p>{{ plan.description }}</p>
                                 {% endif %}
                                 <ul class="plan-benefits" aria-label="Avantages de la formule">
-                                    <li>{{ plan.duration_days }} jours d'acces</li>
+                                    <li>{{ plan.duration_days }} jours d'accès</li>
                                     {% for avantage in plan.advantage_labels %}
                                         <li>{{ avantage }}</li>
                                     {% endfor %}
                                     {% if not plan.advantage_labels %}
-                                        <li>Aucun avantage specifique parametre</li>
+                                        <li>Aucun avantage spécifique paramétré</li>
                                     {% endif %}
                                 </ul>
                             </div>
