@@ -24,6 +24,7 @@ from members.models import (
     MemberGoal,
     MemberPreRegistration,
     MemberPreRegistrationLink,
+    Sex,
     MemberWeightMeasurement,
 )
 from notifications.models import Notification
@@ -123,6 +124,7 @@ class MemberPreRegistrationTests(TestCase):
             {
                 "first_name": "Réception",
                 "last_name": "Created",
+                "sex": "F",
                 "phone": "+243810000099",
                 "email": "reception.created@example.com",
                 "address": "Kinshasa",
@@ -138,6 +140,7 @@ class MemberPreRegistrationTests(TestCase):
             {
                 "first_name": "Réception",
                 "last_name": "Updated",
+                "sex": "F",
                 "phone": member.phone,
                 "email": member.email,
                 "address": "Gombe",
@@ -159,6 +162,7 @@ class MemberPreRegistrationTests(TestCase):
             {
                 "first_name": "Mail",
                 "last_name": "Target",
+                "sex": "F",
                 "phone": "+243810000198",
                 "email": "mail.target@example.com",
                 "address": "Kinshasa",
@@ -405,6 +409,7 @@ class MemberPreRegistrationTests(TestCase):
             data={
                 "first_name": "Bad",
                 "last_name": "Upload",
+                "sex": "F",
                 "phone": "+243810000120",
                 "email": "bad.upload@example.com",
                 "address": "Kinshasa",
@@ -424,6 +429,7 @@ class MemberPreRegistrationTests(TestCase):
             {
                 "first_name": "Alice",
                 "last_name": "Visitor",
+                "sex": "F",
                 "phone": "+243810000001",
                 "email": "alice.visitor@example.com",
                 "address": "Kinshasa",
@@ -454,6 +460,7 @@ class MemberPreRegistrationTests(TestCase):
             {
                 "first_name": "No",
                 "last_name": "Contact",
+                "sex": "F",
                 "phone": "",
                 "email": "",
                 "address": "Kinshasa",
@@ -1548,6 +1555,7 @@ class PreRegistrationLinkHardeningTests(TestCase):
         data = {
             "first_name": f"Prospect{index}",
             "last_name": "Lien",
+            "sex": "F",
             "phone": f"+2438100001{index:02d}",
             "email": f"prospect{index}.lien@example.com",
             "address": "Kinshasa",
@@ -1736,6 +1744,7 @@ class PreRegistrationConfirmationHardeningTests(TestCase):
             "gym": self.gym,
             "first_name": f"Cand{tag}",
             "last_name": "Confirm",
+            "sex": "F",
             "phone": f"+2438200000{tag}",
             "email": f"cand{tag}.confirm@example.com",
         }
@@ -1916,6 +1925,7 @@ class MemberCreationHardeningTests(TestCase):
         payload = {
             "first_name": "Alpha",
             "last_name": "Saisie",
+            "sex": "F",
             "phone": "+243830000001",
             "email": "alpha.saisie@example.com",
             "address": "Kinshasa",
@@ -2030,6 +2040,7 @@ class MemberCreationHardeningTests(TestCase):
             {
                 "first_name": "Beta",
                 "last_name": "Saisie",
+                "sex": "F",
                 "phone": member.phone,
                 "email": member.email,
                 "address": "Gombe",
@@ -2055,6 +2066,7 @@ class MemberCreationHardeningTests(TestCase):
             {
                 "first_name": "Gamma",
                 "last_name": "Saisie",
+                "sex": "F",
                 "phone": "+243830000001",
                 "email": other.email,
             },
@@ -2264,6 +2276,7 @@ class MemberPasswordResetEmailTests(TestCase):
             {
                 "first_name": "Tout",
                 "last_name": "Neuf",
+                "sex": "F",
                 "phone": "+243850000002",
                 "email": "tout.neuf@example.com",
             },
@@ -2625,6 +2638,7 @@ class RegistrationAuthorshipTests(TestCase):
         payload = {
             "first_name": "Bruno",
             "last_name": "Kalala",
+            "sex": "F",
             "phone": "+243840000001",
             "email": "bruno.kalala@example.com",
             "address": "Kinshasa",
@@ -2639,6 +2653,7 @@ class RegistrationAuthorshipTests(TestCase):
             "gym": self.gym,
             "first_name": "Sarah",
             "last_name": "Nkosi",
+            "sex": "F",
             "phone": "+243840000002",
             "email": "sarah.nkosi@example.com",
         }
@@ -3999,3 +4014,137 @@ class JournaliersExpiresTests(TestCase):
         _, noms = self._noms()
 
         self.assertIn("Nouveau", noms)
+
+
+class MemberSexTests(TestCase):
+    """Sexe du membre et du preinscrit, y compris les fiches anterieures."""
+
+    def setUp(self):
+        self.organization = Organization.objects.create(name="Org Sexe", slug="org-sexe")
+        self.gym = Gym.objects.create(
+            organization=self.organization,
+            name="Gym Sexe",
+            slug="gym-sexe",
+            subdomain="gym-sexe",
+        )
+        self.owner = User.objects.create_user(
+            username="owner-sexe",
+            password="pass12345",
+            owned_organization=self.organization,
+        )
+        self.client.force_login(self.owner)
+        session = self.client.session
+        session["current_gym_id"] = self.gym.id
+        session.save()
+
+    def _payload(self, **overrides):
+        payload = {
+            "first_name": "Grace",
+            "last_name": "Ilunga",
+            "sex": "F",
+            "phone": "+243860000001",
+            "email": "grace.ilunga@example.com",
+        }
+        payload.update(overrides)
+        return payload
+
+    def _ancien_membre(self, **overrides):
+        champs = self._payload(**overrides)
+        champs.setdefault("sex", "")
+        return Member.objects.create(gym=self.gym, **champs)
+
+    def _modifier(self, membre, **overrides):
+        return self.client.post(
+            reverse("members:edit_member", args=[membre.id]), self._payload(**overrides)
+        )
+
+    def test_creation_stores_the_sex(self):
+        self.client.post(reverse("members:create_member"), self._payload())
+
+        self.assertEqual(Member.objects.get(gym=self.gym).sex, Sex.FEMALE)
+
+    def test_creation_requires_a_valid_sex(self):
+        for valeur in ("", "X"):
+            with self.subTest(valeur=valeur):
+                response = self.client.post(
+                    reverse("members:create_member"),
+                    self._payload(sex=valeur),
+                    follow=True,
+                )
+                self.assertFalse(Member.objects.filter(gym=self.gym).exists())
+                self.assertTrue(
+                    any(str(m).startswith("Sexe") for m in response.context["messages"])
+                )
+
+    def test_member_without_sex_stays_editable(self):
+        membre = self._ancien_membre(sex="")
+
+        response = self._modifier(membre, sex="", first_name="Gracia")
+
+        self.assertEqual(response.status_code, 200)
+        membre.refresh_from_db()
+        self.assertEqual((membre.first_name, membre.sex), ("Gracia", ""))
+
+    def test_member_without_sex_can_be_completed(self):
+        membre = self._ancien_membre(sex="")
+
+        self._modifier(membre, sex="M")
+
+        membre.refresh_from_db()
+        self.assertEqual(membre.sex, Sex.MALE)
+
+    def test_known_sex_cannot_be_erased(self):
+        membre = self._ancien_membre(sex="F")
+
+        response = self._modifier(membre, sex="")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("sex", response.json()["errors"])
+        membre.refresh_from_db()
+        self.assertEqual(membre.sex, Sex.FEMALE)
+
+    def test_member_sheet_shows_the_sex(self):
+        membre = self._ancien_membre(sex="")
+        url = reverse("members:member_detail", args=[membre.id])
+        self.assertEqual(self.client.get(url).json()["sex"], "Non renseigné")
+
+        Member.objects.filter(pk=membre.pk).update(sex="M")
+
+        self.assertEqual(self.client.get(url).json()["sex"], "Homme")
+        edition = self.client.get(reverse("members:edit_member", args=[membre.id]))
+        self.assertEqual(edition.json()["sex"], "M")
+
+    def test_public_form_requires_the_sex_and_confirmation_copies_it(self):
+        link = MemberPreRegistrationLink.objects.get(gym=self.gym)
+        url = reverse("members:public_pre_registration", args=[link.token])
+
+        response = self.client.post(url, self._payload(sex=""))
+        self.assertFormError(response.context["form"], "sex", "Ce champ est obligatoire.")
+        self.assertFalse(MemberPreRegistration.objects.exists())
+
+        self.client.post(url, self._payload())
+        demande = MemberPreRegistration.objects.get()
+        self.assertEqual(demande.sex, Sex.FEMALE)
+        self.assertContains(
+            self.client.get(reverse("members:pre_registration_list")), "Sexe : Femme"
+        )
+
+        self.client.post(reverse("members:confirm_pre_registration", args=[demande.id]))
+        self.assertEqual(Member.objects.get(gym=self.gym).sex, Sex.FEMALE)
+
+    def test_request_received_before_the_field_can_still_be_confirmed(self):
+        demande = MemberPreRegistration.objects.create(
+            gym=self.gym,
+            first_name="Ancienne",
+            last_name="Demande",
+            phone="+243860000002",
+            email="ancienne.demande@example.com",
+        )
+        self.assertContains(
+            self.client.get(reverse("members:pre_registration_list")),
+            "Sexe : non renseigné",
+        )
+
+        self.client.post(reverse("members:confirm_pre_registration", args=[demande.id]))
+
+        self.assertEqual(Member.objects.get(gym=self.gym).sex, "")
