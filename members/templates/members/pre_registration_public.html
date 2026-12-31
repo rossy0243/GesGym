@@ -83,12 +83,14 @@
             font-weight: 900;
             letter-spacing: -0.03em;
         }
-        .form-control {
+        .form-control,
+        .form-select {
             border-radius: 14px;
             border: 1px solid #dbe3ea;
             padding: 0.82rem 1rem;
         }
-        .form-control:focus {
+        .form-control:focus,
+        .form-select:focus {
             border-color: #0B0B0B;
             box-shadow: 0 0 0 0.2rem rgba(11, 11, 11, 0.12);
         }
@@ -208,6 +210,11 @@
                                         <label class="form-label">Email <span class="text-danger">*</span></label>
                                         {{ form.email }}
                                         {% for error in form.email.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="{{ form.sex.id_for_label }}">Sexe <span class="text-danger">*</span></label>
+                                        {{ form.sex }}
+                                        {% for error in form.sex.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
                                     </div>
                                     <div class="col-12">
                                         <label class="form-label">Adresse</label>

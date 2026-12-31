@@ -24,6 +24,11 @@ def default_member_qr_expiry():
     return timezone.now() + timedelta(days=validity_days)
 
 
+class Sex(models.TextChoices):
+    FEMALE = "F", "Femme"
+    MALE = "M", "Homme"
+
+
 class Member(models.Model):
     """
     Représente un membre d’un gym.
@@ -71,6 +76,19 @@ class Member(models.Model):
     # infos personnelles
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
+
+    # Vide = non renseigne : les fiches d'avant l'ajout du champ n'ont pas
+    # l'information, et rien ne permet de la deviner. db_default laisse
+    # l'ancien code ecrire en base pendant un deploiement ou apres un retour
+    # arriere.
+    sex = models.CharField(
+        max_length=1,
+        choices=Sex.choices,
+        blank=True,
+        default="",
+        db_default="",
+        verbose_name="Sexe",
+    )
 
     photo = models.ImageField(
         upload_to="members/",
@@ -629,6 +647,16 @@ class MemberPreRegistration(models.Model):
 
     last_name = models.CharField(max_length=100)
 
+    # Vide pour les demandes deposees avant l'ajout du champ.
+    sex = models.CharField(
+        max_length=1,
+        choices=Sex.choices,
+        blank=True,
+        default="",
+        db_default="",
+        verbose_name="Sexe",
+    )
+
     phone = models.CharField(max_length=20, db_index=True)
 
     email = models.EmailField(blank=True, null=True, db_index=True)
@@ -731,6 +759,7 @@ class MemberPreRegistration(models.Model):
                 gym=self.gym,
                 first_name=self.first_name,
                 last_name=self.last_name,
+                sex=self.sex,
                 phone=self.phone,
                 email=self.email,
                 address=self.address,

@@ -6,7 +6,7 @@ from .models import Member, MemberPreRegistration, MemberPreRegistrationLink
 @admin.register(Member)
 class MemberAdmin(admin.ModelAdmin):
     list_display = ("full_name", "organization", "gym", "phone", "email", "computed_status", "is_active", "created_at")
-    list_filter = ("status", "is_active", "gym__organization", "gym", "created_at")
+    list_filter = ("status", "is_active", "sex", "gym__organization", "gym", "created_at")
     search_fields = ("first_name", "last_name", "phone", "email", "gym__name", "gym__organization__name")
     autocomplete_fields = ("gym", "user")
     date_hierarchy = "created_at"
@@ -42,7 +42,7 @@ class MemberPreRegistrationLinkAdmin(admin.ModelAdmin):
 @admin.register(MemberPreRegistration)
 class MemberPreRegistrationAdmin(admin.ModelAdmin):
     list_display = ("full_name", "organization", "gym", "phone", "email", "status", "expires_at", "created_at")
-    list_filter = ("status", "gym__organization", "gym", "created_at", "expires_at")
+    list_filter = ("status", "sex", "gym__organization", "gym", "created_at", "expires_at")
     search_fields = ("first_name", "last_name", "phone", "email", "gym__name", "gym__organization__name")
     autocomplete_fields = ("gym", "link", "member", "confirmed_by")
     readonly_fields = ("token", "created_at", "confirmed_at")
