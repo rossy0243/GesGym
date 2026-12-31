@@ -1717,7 +1717,7 @@ def member_list(request):
 
     _cleanup_expired_pre_registrations()
     gym = request.gym
-    today = timezone.now().date()
+    today = timezone.localdate()
     # Fenetre d'expiration choisie depuis le tableau de bord : chaque palier
     # renvoie ici pour que l'equipe puisse appeler les membres concernes.
     try:

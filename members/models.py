@@ -222,7 +222,7 @@ class Member(models.Model):
 
         # La date de fin est incluse : le dernier jour, il reste 1 jour
         # d'acces, pas 0. Une fois passee, la valeur devient negative (expire).
-        ecart = (self.expiration_date - timezone.now().date()).days
+        ecart = (self.expiration_date - timezone.localdate()).days
         return ecart + 1 if ecart >= 0 else ecart
 
     @property

@@ -2210,7 +2210,7 @@ def gym_dashboard(request, gym_id):
     if user_role not in DASHBOARD_ROLES:
         return HttpResponseForbidden("Accès non autorisé")
     
-    today = now().date()
+    today = localtime(now()).date()
     view = request.GET.get("view", "dashboard")
     period_data = _get_period_window(request.GET.get("period", "month"), today)
     
