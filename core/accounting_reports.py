@@ -184,6 +184,7 @@ def payment_queryset(gym, start_date, end_date):
             created_at__date__range=(start_date, end_date),
         )
         .select_related("member", "cash_register", "created_by", "subscription__plan", "product")
+        .prefetch_related("subscription__corrections")
         .order_by("created_at", "id")
     )
 
@@ -365,7 +366,9 @@ def build_accounting_report(gym, period_data):
                 "cash_session": payment.cash_register.session_code if payment.cash_register else "",
                 "type": type_labels.get(payment.type, payment.type),
                 "category": category_labels.get(payment.category, payment.category),
-                "description": payment.description or "",
+                "description": " - ".join(
+                    texte for texte in (payment.description, payment.formule_corrigee) if texte
+                ),
                 "member": member_label(payment.member),
                 "method": method_labels.get(payment.method, payment.method),
                 "currency": payment.currency,
@@ -532,10 +535,15 @@ def build_subscription_rows(gym, period_data):
     )
 
     for subscription in subscriptions:
+        # Net des corrections de formule et des remboursements : une annuelle
+        # corrigee en mensuelle ne doit pas garder le montant de l'annuelle.
+        de_la_periode = subscription.payments.filter(
+            created_at__date__range=(period_data["start_date"], period_data["end_date"]),
+        )
         amount_cdf = money(
-            subscription.payments.recettes().filter(
-                created_at__date__range=(period_data["start_date"], period_data["end_date"]),
-            ).aggregate(total=Sum("amount_cdf"))["total"]
+            de_la_periode.recettes().aggregate(total=Sum("amount_cdf"))["total"]
+        ) - money(
+            de_la_periode.contre_recettes().aggregate(total=Sum("amount_cdf"))["total"]
         )
         if subscription.is_cancelled:
             status = "Annule"

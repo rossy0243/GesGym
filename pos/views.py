@@ -15,7 +15,8 @@ from django.utils import timezone
 from etudiants import services as etudiants_services
 from members.models import Member
 from products.models import Product
-from subscriptions.models import SubscriptionPlan
+from subscriptions import complements
+from subscriptions.models import MemberSubscription, SubscriptionPlan
 from smartclub.access_control import (
     POS_CASHIER_ROLES,
     POS_HISTORY_ROLES,
@@ -30,6 +31,7 @@ from . import validation
 from .services import (
     annuler_geste_offert,
     derniere_cloture,
+    get_open_register,
     record_cash_injection,
     record_expense,
     record_expense_refund,
@@ -347,6 +349,7 @@ def cashier_dashboard(request):
         payments = (
             Payment.objects.filter(gym=gym, cash_register=register)
             .select_related("member", "subscription", "subscription__plan", "product")
+            .prefetch_related("subscription__corrections")
             .order_by("-created_at")[:20]
         )
         entries_today = register.total_entries()
@@ -381,6 +384,8 @@ def cashier_dashboard(request):
         "pos/cashier.html",
         {
             "gestes_offerts": gestes_offerts,
+            "complements": complements.a_encaisser(gym, avec_a_verifier=peut_offrir),
+            "methodes_paiement": Payment.PAYMENT_METHODS,
             "plans": plans,
             "formules_etudiant_ids": formules_etudiant_ids,
             "universites": universites,
@@ -432,6 +437,73 @@ def annuler_offert(request, payment_id):
         },
     )
     messages.success(request, "Geste offert annulé.")
+    return redirect("pos:cashier_dashboard")
+
+
+@login_required
+@role_required(POS_CASHIER_ROLES)
+@module_required("POS")
+@require_POST
+def encaisser_complement(request, subscription_id):
+    """
+    Regle le complement d'un changement de formule : l'encaisser, ou le classer.
+
+    L'encaisser revient a qui tient la caisse. Le classer sans encaisser, et
+    trancher les corrections anciennes, reviennent au proprietaire.
+    """
+    abonnement = get_object_or_404(MemberSubscription, id=subscription_id, gym=request.gym)
+    proprietaire = has_role(request, SETTINGS_ORGANIZATION_ROLES)
+    nom = f"{abonnement.member.first_name} {abonnement.member.last_name}".strip()
+
+    try:
+        if request.POST.get("action") == "classer":
+            if not proprietaire:
+                raise PermissionDenied
+            correction = complements.classer(
+                abonnement, request.POST.get("motif"), request.user
+            )
+            log_sensitive_action(
+                request,
+                "pos.plan_complement_dismissed",
+                "MemberSubscription",
+                nom,
+                metadata={
+                    "subscription_id": abonnement.id,
+                    "motif": correction.complement_classe_motif,
+                },
+            )
+            messages.success(request, f"Complément de {nom} classé sans encaissement.")
+            return redirect("pos:cashier_dashboard")
+
+        complement = complements.complement_de(abonnement)
+        if complement is not None and complement.a_verifier and not proprietaire:
+            raise PermissionDenied
+        paiement = complements.encaisser(
+            abonnement,
+            register=get_open_register(request.gym, request.user),
+            currency=request.POST.get("currency", "USD"),
+            method=request.POST.get("method", "cash"),
+            par=request.user,
+        )
+    except ValidationError as exc:
+        messages.error(request, _validation_message(exc))
+        return redirect("pos:cashier_dashboard")
+
+    log_sensitive_action(
+        request,
+        "pos.plan_complement_recorded",
+        "Member",
+        nom,
+        metadata={
+            "payment_id": paiement.id,
+            "subscription_id": abonnement.id,
+            "currency": paiement.currency,
+            "amount": str(paiement.amount),
+        },
+    )
+    messages.success(
+        request, f"Complément de {nom} encaissé : {paiement.amount} {paiement.currency}."
+    )
     return redirect("pos:cashier_dashboard")
 
 
@@ -691,6 +763,7 @@ def register_detail(request, register_id):
     mouvements = (
         Payment.objects.filter(gym=request.gym, cash_register=register)
         .select_related("member", "subscription", "subscription__plan", "product", "created_by")
+        .prefetch_related("subscription__corrections")
         .order_by("-created_at")
     )
 

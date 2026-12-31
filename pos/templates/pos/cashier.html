@@ -357,6 +357,84 @@
     </div>
     {% endif %}
 
+    {% if complements %}
+    {% comment %} Un membre passe a une formule plus chere doit la difference.
+       Sans cette carte, elle etait versee sans jamais entrer dans les comptes. {% endcomment %}
+    <div class="card cashier-table-card mb-3" id="complements">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h5 class="card-title mb-0 d-flex align-items-center gap-2">
+                <span class="material-icons">sync_alt</span>
+                Compléments à encaisser
+            </h5>
+            <span class="badge bg-light text-dark">{{ complements|length }}</span>
+        </div>
+        <div class="card-body custom-card-action p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Client</th>
+                            <th>Changement de formule</th>
+                            <th class="text-end">Reste dû</th>
+                            <th class="text-end">Régler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for complement in complements %}
+                        <tr>
+                            <td class="fw-semibold">{{ complement.subscription.member.first_name }} {{ complement.subscription.member.last_name }}</td>
+                            <td>
+                                {{ complement.correction.previous_plan.name|default:"Formule supprimée" }} &rarr; {{ complement.correction.new_plan.name }}
+                                <small class="text-muted d-block">Corrigé le {{ complement.correction.corrected_at|date:"d/m/Y" }}</small>
+                                {% if complement.a_verifier %}
+                                <span class="badge bg-warning text-dark">À vérifier</span>
+                                <small class="text-muted d-block">Correction ancienne : assurez-vous que ce complément n'a pas déjà été enregistré autrement.</small>
+                                {% endif %}
+                            </td>
+                            <td class="text-end fw-semibold text-nowrap">{{ complement.montant_usd|montant:2 }} USD</td>
+                            <td>
+                                <div class="d-flex flex-column gap-2 align-items-end">
+                                {% if register %}
+                                <form method="post" action="{% url 'pos:encaisser_complement' complement.subscription.id %}"
+                                      class="d-flex gap-1 align-items-center justify-content-end"
+                                      onsubmit="return confirm('Encaisser ce complément ?');">
+                                    {% csrf_token %}
+                                    <select name="method" class="form-select form-select-sm" style="width:150px;" aria-label="Mode de paiement">
+                                        {% for code, libelle in methodes_paiement %}
+                                        <option value="{{ code }}">{{ libelle }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <select name="currency" class="form-select form-select-sm" style="width:85px;" aria-label="Devise">
+                                        <option value="USD">USD</option>
+                                        <option value="CDF">CDF</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-success">Encaisser</button>
+                                </form>
+                                {% else %}
+                                <small class="text-muted">Ouvrez votre caisse pour encaisser.</small>
+                                {% endif %}
+                                {% if peut_offrir %}
+                                <form method="post" action="{% url 'pos:encaisser_complement' complement.subscription.id %}"
+                                      class="d-flex gap-1 align-items-center justify-content-end"
+                                      onsubmit="return confirm('Classer ce complément sans rien encaisser ?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="classer">
+                                    <input type="text" name="motif" class="form-control form-control-sm"
+                                           style="width:239px;" maxlength="255" placeholder="Motif, si rien à encaisser" required>
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Classer</button>
+                                </form>
+                                {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
     {% if peut_offrir %}
     {% comment %} Le proprietaire n'a pas de caisse a lui : ses gestes offerts
        n'apparaitraient nulle part chez lui. Ils ont donc leur carte, ou il peut
@@ -535,6 +613,11 @@
                             <td>
                                 {% if payment.subscription %}
                                     <div class="fw-semibold">{{ payment.subscription.plan.name }}</div>
+                                    {% if payment.formule_corrigee %}
+                                        <small class="text-muted d-block">{{ payment.description }} (formule corrigée ensuite)</small>
+                                    {% elif payment.source_model == "SubscriptionCorrection" %}
+                                        <small class="text-muted d-block">{{ payment.description }}</small>
+                                    {% endif %}
                                 {% elif payment.product %}
                                     <div class="fw-semibold">{{ payment.product.name }}</div>
                                     <small class="text-muted d-block">Stock impacté automatiquement</small>

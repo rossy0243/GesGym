@@ -279,6 +279,9 @@
                                         {% if p.description %}
                                             <small class="text-muted d-block">{{ p.description }}</small>
                                         {% endif %}
+                                        {% if p.formule_corrigee %}
+                                            <small class="text-muted fst-italic d-block">{{ p.formule_corrigee }}</small>
+                                        {% endif %}
                                     </div>
                                 </div>
                             {% elif p.product %}
