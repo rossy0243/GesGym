@@ -27,6 +27,7 @@ from core.audit import log_sensitive_action
 
 from .models import CashRegister, ExchangeRate, Payment
 from . import validation
+from .formules import grouper_par_duree
 from .services import (
     annuler_geste_offert,
     derniere_cloture,
@@ -381,7 +382,7 @@ def cashier_dashboard(request):
         "pos/cashier.html",
         {
             "gestes_offerts": gestes_offerts,
-            "plans": plans,
+            "groupes_formules": grouper_par_duree(plans),
             "formules_etudiant_ids": formules_etudiant_ids,
             "universites": universites,
             "carte_obligatoire": etudiants_services.carte_obligatoire(gym),

@@ -1,0 +1,238 @@
+{% load l10n %}
+{% load formats %}
+{% comment %}
+Choix de la formule a la vente d'un abonnement.
+
+#planSelect reste le porteur de la valeur envoyee, et garde son identifiant et
+ses attributs data-* : le montant, l'universite et l'alerte de periode close
+continuent de le lire. Les cartes ne font que le piloter, en declenchant son
+evenement "change". Sans JavaScript, le select reste visible et utilisable.
+{% endcomment %}
+<div class="mb-3" data-sale-section="subscription" id="choixFormule">
+    <label class="form-label" for="planSelect" id="choixFormuleTitre">Formule d'abonnement</label>
+    <select name="plan" id="planSelect" class="form-select" required>
+        <option value="">-- Choisir une formule --</option>
+        {% for groupe in groupes_formules %}
+        <optgroup label="{{ groupe.libelle }}">
+            {% for p in groupe.plans %}
+                {% comment %} Sans unlocalize, le prix arrive en francais ("19,99") et
+                   Number() le lit comme NaN : le montant reste vide. {% endcomment %}
+                <option value="{{ p.id }}"
+                        data-price="{{ p.price|unlocalize }}"
+                        data-duration="{{ p.duration_days|unlocalize }}"
+                        data-etudiant="{% if p.id in formules_etudiant_ids %}1{% endif %}"
+                        data-currency="USD">
+                    {{ p.name }} - {{ p.price|montant:2 }} USD ({{ p.duration_days }} jour{{ p.duration_days|pluralize }}){% if p.guest_invitation_label %} - invitation incluse{% endif %}
+                </option>
+            {% endfor %}
+        </optgroup>
+        {% endfor %}
+    </select>
+
+    <div class="formules-liste d-none" id="formulesListe" role="group" aria-labelledby="choixFormuleTitre">
+        {% for groupe in groupes_formules %}
+        <div class="formules-duree">{{ groupe.libelle }}</div>
+        <div class="formules-grille">
+            {% for p in groupe.plans %}
+            <button type="button" class="formule-carte" data-formule="{{ p.id|unlocalize }}">
+                <span class="formule-texte">
+                    <strong class="formule-nom">{{ p.name }}</strong>
+                    <span class="formule-detail">
+                        {{ p.duration_days }} jour{{ p.duration_days|pluralize }}
+                        {% if p.id in formules_etudiant_ids %}<span class="formule-etiquette etudiant">Réservé étudiants</span>{% endif %}
+                        {% if p.guest_invitation_label %}<span class="formule-etiquette">Invitation incluse</span>{% endif %}
+                    </span>
+                </span>
+                <span class="formule-prix">{{ p.price|montant:2 }} USD</span>
+            </button>
+            {% endfor %}
+        </div>
+        {% empty %}
+        <div class="text-muted small">Aucune formule active.</div>
+        {% endfor %}
+    </div>
+
+    <div class="formule-choisie d-none" id="formuleChoisie">
+        <span class="material-icons" aria-hidden="true">check_circle</span>
+        <div class="formule-choisie-contenu" id="formuleChoisieContenu" aria-live="polite"></div>
+        <button type="button" class="btn btn-sm btn-light" id="formuleChanger">Changer</button>
+    </div>
+    <div class="text-danger small mt-1 d-none" id="formuleErreur" role="alert">Choisissez une formule avant d'encaisser.</div>
+</div>
+
+<style>
+.formules-duree {
+    margin: 12px 0 6px;
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--royal-or-texte);
+}
+
+.formules-duree:first-child {
+    margin-top: 0;
+}
+
+.formules-grille {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 8px;
+}
+
+/* Le nom et le prix sont aux deux bouts : ce sont les deux choses que le
+   caissier compare, elles ne doivent pas se lire dans une meme phrase. */
+.formule-carte,
+.formule-choisie-contenu {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: inherit;
+    text-align: left;
+}
+
+.formule-carte {
+    min-height: 58px;
+    padding: 9px 12px;
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    border-radius: 10px;
+    background: transparent;
+}
+
+.formule-carte:hover,
+.formule-carte:focus-visible {
+    border-color: var(--royal-or);
+    background: var(--royal-or-voile);
+}
+
+.formule-carte:focus-visible {
+    outline: 2px solid var(--royal-or);
+    outline-offset: 1px;
+}
+
+.formule-texte {
+    min-width: 0;
+}
+
+.formule-nom {
+    display: block;
+    color: var(--chiffre-cle);
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+}
+
+.formule-detail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    font-size: .8rem;
+    opacity: .85;
+}
+
+.formule-etiquette {
+    padding: 0 7px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    font-size: .72rem;
+}
+
+.formule-etiquette.etudiant {
+    border-color: #1d4ed8;
+    background: #1d4ed8;
+    color: #fff;
+}
+
+.formule-prix {
+    flex-shrink: 0;
+    color: var(--chiffre-cle);
+    font-size: 1.05rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.formule-choisie {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 2px solid var(--royal-or);
+    border-radius: 10px;
+    background: var(--royal-or-voile);
+}
+
+.formule-choisie > .material-icons {
+    color: var(--royal-or-texte);
+}
+
+.formule-choisie-contenu {
+    flex: 1;
+    min-width: 0;
+}
+
+.formule-choisie .formule-nom,
+.formule-choisie .formule-prix {
+    font-size: 1.2rem;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const select = document.getElementById('planSelect');
+    const liste = document.getElementById('formulesListe');
+    const choisie = document.getElementById('formuleChoisie');
+    const contenu = document.getElementById('formuleChoisieContenu');
+    const changer = document.getElementById('formuleChanger');
+    const erreur = document.getElementById('formuleErreur');
+    if (!select || !liste || !choisie) { return; }
+
+    // Masque a l'oeil mais present : un select en display:none et requis
+    // bloquerait l'envoi sans rien dire.
+    select.classList.add('visually-hidden');
+    select.tabIndex = -1;
+    select.setAttribute('aria-hidden', 'true');
+
+    function afficher() {
+        const carte = select.value
+            ? liste.querySelector('[data-formule="' + select.value + '"]')
+            : null;
+        contenu.innerHTML = carte ? carte.innerHTML : '';
+        choisie.classList.toggle('d-none', !carte);
+        liste.classList.toggle('d-none', !!carte);
+        if (carte) { erreur.classList.add('d-none'); }
+    }
+
+    function choisir(id) {
+        select.value = id;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    select.addEventListener('change', afficher);
+
+    liste.addEventListener('click', function (evenement) {
+        const carte = evenement.target.closest('.formule-carte');
+        if (!carte) { return; }
+        choisir(carte.dataset.formule);
+        changer.focus();
+    });
+
+    changer.addEventListener('click', function () {
+        choisir('');
+        liste.querySelector('.formule-carte')?.focus();
+    });
+
+    select.addEventListener('invalid', function (evenement) {
+        evenement.preventDefault();
+        erreur.classList.remove('d-none');
+        liste.scrollIntoView({ block: 'nearest' });
+    });
+
+    // La formule du client precedent ne doit pas rester retenue pour le
+    // suivant : le client est deja remis a zero a l'ouverture, elle aussi.
+    document.getElementById('paymentModal')?.addEventListener('show.bs.modal', function () {
+        erreur.classList.add('d-none');
+        choisir('');
+    });
+
+    afficher();
+});
+</script>
