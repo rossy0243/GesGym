@@ -112,12 +112,12 @@
                         </li>
                         <li class="nxl-item {% if nav_sub == 'pre_registrations' %}active{% endif %}" id="nav-clients-preinscriptions">
                             <a class="nxl-link" href="{% url 'members:pre_registration_list' %}">
-                                Preinscriptions
+                                Préinscriptions
                             </a>
                         </li>
                         <li class="nxl-item {% if nav_sub == 'etudiants' and nav_active == 'clients' %}active{% endif %}" id="nav-clients-etudiants">
                             <a class="nxl-link" href="{% url 'etudiants:liste' %}">
-                                Etudiants
+                                Étudiants
                             </a>
                         </li>
 
@@ -203,13 +203,13 @@
                     <ul class="nxl-submenu">
                         <li class="nxl-item {% if section == 'journalier' %}active{% endif %}">
                             <a class="nxl-link" href="{% url 'core:rapport' %}?section=journalier">
-                                Etat de lieu
+                                État des lieux
                             </a>
                         </li>
                         {% if module_members %}
                         <li class="nxl-item {% if nav_sub == 'etudiants' and nav_active == 'rapports' %}active{% endif %}">
                             <a class="nxl-link" href="{% url 'etudiants:statistiques' %}">
-                                Etudiants par universite
+                                Étudiants par université
                             </a>
                         </li>
                         {% endif %}
@@ -228,7 +228,7 @@
                     <ul class="nxl-submenu">
                         <li class="nxl-item {% if nav_sub == 'coaches' %}active{% endif %}">
                             <a class="nxl-link" href="{% url 'coaching:list' %}">
-                                Coaches
+                                Coachs
                             </a>
                         </li>
 
@@ -367,7 +367,7 @@
                 </li>
 
                 <li class="nxl-item nav-logout-link">
-                    <a class="nxl-link" href="{% url 'compte:logout' %}" onclick="return confirm('Se deconnecter de votre session ?');">
+                    <a class="nxl-link" href="{% url 'compte:logout' %}" onclick="return confirm('Se déconnecter de votre session ?');">
                         <span class="nxl-micon"><span class="material-icons">logout</span></span>
                         <span class="nxl-mtext">Déconnexion</span>
                     </a>

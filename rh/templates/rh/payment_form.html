@@ -10,21 +10,21 @@
                 </div>
                 <div class="card-body">
                     <div class="alert alert-info">
-                        <h5>Employe : {{ employee.name }}</h5>
+                        <h5>Employé : {{ employee.name }}</h5>
                         <p><strong>Mois :</strong> {{ month_name }} {{ year }}</p>
                         <p><strong>Type :</strong> {{ employee.get_compensation_label }}</p>
                         <p><strong>Base salariale :</strong> {{ slip.base_salary }} CDF</p>
-                        <p><strong>Jours presents :</strong> {{ present_days }}</p>
+                        <p><strong>Jours présents :</strong> {{ present_days }}</p>
                         <p><strong>Bulletin :</strong>
                             {% if slip.status == 'paid' %}
                             <span class="badge bg-success">Paye</span>
                             {% elif slip.status == 'approved' %}
-                            <span class="badge bg-primary">Approuve</span>
+                            <span class="badge bg-primary">Approuvé</span>
                             {% else %}
                             <span class="badge bg-warning text-dark">Brouillon</span>
                             {% endif %}
                         </p>
-                        <p><strong>Salaire a payer :</strong> {{ salary }} CDF</p>
+                        <p><strong>Salaire à payer :</strong> {{ salary }} CDF</p>
                     </div>
 
                     <form method="post">

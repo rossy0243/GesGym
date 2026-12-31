@@ -99,7 +99,7 @@ class OwnerLoginAndGymSwitchTests(TestCase):
     def test_owner_cannot_switch_to_gym_from_another_organization(self):
         organization = Organization.objects.create(name="Tenant A", slug="tenant-a")
         other_organization = Organization.objects.create(name="Tenant B", slug="tenant-b")
-        gym = self.create_gym(organization, "Tenant A Gym", "tenant-a-gym")
+        gym = self.create_gym(organization, "Tenant À Gym", "tenant-a-gym")
         other_gym = self.create_gym(other_organization, "Tenant B Gym", "tenant-b-gym")
         owner = self.create_owner("owner-tenant-a", organization)
 
@@ -478,10 +478,10 @@ class PasswordResetFlowTests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].to, ["reset@example.com"])
         self.assertEqual(mail.outbox[0].from_email, "noreply@example.com")
-        self.assertEqual(mail.outbox[0].subject, "SmartClub Pro - Reinitialisez votre mot de passe")
+        self.assertEqual(mail.outbox[0].subject, "SmartClub Pro - Réinitialisez votre mot de passe")
         self.assertIn("/compte/reset/", mail.outbox[0].body)
         self.assertTrue(mail.outbox[0].alternatives)
-        self.assertIn("Definir un nouveau mot de passe", mail.outbox[0].alternatives[0][0])
+        self.assertIn("Définir un nouveau mot de passe", mail.outbox[0].alternatives[0][0])
 
     def test_password_reset_request_uses_organization_brand_for_staff_user(self):
         organization = Organization.objects.create(name="Royal Gym", slug="royal-gym")
@@ -512,9 +512,9 @@ class PasswordResetFlowTests(TestCase):
         message = mail.outbox[0]
         self.assertEqual(message.to, ["manager@royalgym.example"])
         self.assertEqual(message.from_email, "Royal Gym <noreply@example.com>")
-        self.assertEqual(message.subject, "Royal Gym - Reinitialisez votre mot de passe")
+        self.assertEqual(message.subject, "Royal Gym - Réinitialisez votre mot de passe")
         self.assertIn("compte Royal Gym", message.body)
-        self.assertIn("L'equipe Royal Gym", message.body)
+        self.assertIn("L'équipe Royal Gym", message.body)
         self.assertIn("Royal Gym", message.alternatives[0][0])
 
     def test_password_reset_confirm_updates_password(self):
@@ -654,7 +654,7 @@ class SuperAdminOwnerCreationTests(TestCase):
         response = self.client.get(reverse("admin:create_owner_view"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Creer un Owner + organisation + gyms")
+        self.assertContains(response, "Créer un Owner + organisation + gyms")
         self.assertContains(response, "Pack client")
         self.assertContains(response, "Pack Club")
         self.assertContains(response, "Pack Premium")
@@ -679,7 +679,7 @@ class SuperAdminOwnerCreationTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Verifier le recapitulatif avant creation")
+        self.assertContains(response, "Vérifier le récapitulatif avant création")
         self.assertContains(response, "Client Demo Admin")
         self.assertContains(response, "Gombe Premium")
 
@@ -717,7 +717,7 @@ class SuperAdminOwnerCreationTests(TestCase):
                 is_active=True,
             ).exists()
         )
-        self.assertContains(response, "Login pret : Oui")
+        self.assertContains(response, "Login prêt : Oui")
         self.assertContains(response, "Pack Club")
         self.assertContains(response, owner.username)
 

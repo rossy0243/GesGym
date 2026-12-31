@@ -59,7 +59,7 @@ class MachinesTenantTests(TestCase):
         self.machine_b = Machine.objects.create(gym=self.gym_b, name="Tapis B", status="broken")
         MaintenanceLog.objects.create(
             machine=self.machine_a,
-            description="Courroie remplacee",
+            description="Courroie remplacée",
             cost=75,
         )
         MaintenanceLog.objects.create(
@@ -99,7 +99,7 @@ class MachinesTenantTests(TestCase):
         response = self.client.get(reverse("machines:maintenance_list"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Courroie remplacee")
+        self.assertContains(response, "Courroie remplacée")
         self.assertNotContains(response, "Intervention autre salle")
         self.assertContains(response, "75")
 
@@ -184,7 +184,7 @@ class MachinesTenantTests(TestCase):
         self.assertEqual(delete_response.status_code, 200)
         self.assertContains(
             delete_response,
-            "Impossible de supprimer cette maintenance car elle est deja liee a un paiement POS.",
+            "Impossible de supprimer cette maintenance car elle est déjà liée à un paiement POS.",
         )
         self.assertTrue(MaintenanceLog.objects.filter(id=log.id).exists())
         self.assertTrue(Payment.objects.filter(id=log.pos_payment_id).exists())
@@ -207,14 +207,14 @@ class MachinesTenantTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(
             response,
-            "Impossible de supprimer cette machine car certaines maintenances sont deja liees a des paiements POS.",
+            "Impossible de supprimer cette machine car certaines maintenances sont déjà liées à des paiements POS.",
         )
         self.assertTrue(Machine.objects.filter(id=self.machine_a.id).exists())
 
     def test_can_delete_maintenance_without_pos_payment(self):
         log = MaintenanceLog.objects.create(
             machine=self.machine_a,
-            description="Controle visuel",
+            description="Contrôle visuel",
             cost=None,
         )
 
@@ -420,7 +420,7 @@ class MaintenanceAlertTests(TestCase):
 
 
 class EquipmentNatureTests(TestCase):
-    """Une machine s'entretient ; un accessoire se declasse."""
+    """Une machine s'entretient ; un accessoire se déclasse."""
 
     def setUp(self):
         self.organization = Organization.objects.create(
@@ -484,7 +484,7 @@ class EquipmentNatureTests(TestCase):
         response = self.client.post(
             reverse("machines:create"),
             {
-                "name": "Corde a sauter",
+                "name": "Corde à sauter",
                 "equipment_type": Machine.TYPE_ACCESSORY,
                 "status": Machine.STATUS_OK,
                 "purchase_date": "",
@@ -493,7 +493,7 @@ class EquipmentNatureTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertFalse(Machine.objects.filter(name="Corde a sauter").exists())
+        self.assertFalse(Machine.objects.filter(name="Corde à sauter").exists())
         self.assertContains(response, "Un accessoire ne s&#x27;entretient pas")
 
     def test_the_maintenance_page_turns_an_accessory_away(self):
@@ -533,7 +533,7 @@ class EquipmentNatureTests(TestCase):
         self.assertTrue(self.halteres.is_declassed)
         self.assertEqual(self.halteres.declassed_on, self.aujourdhui)
         self.assertEqual(
-            self.halteres.declassed_reason, "Use / fin de vie - Revetement parti"
+            self.halteres.declassed_reason, "Usé / fin de vie - Revetement parti"
         )
 
     def test_a_machine_can_also_be_declassed_at_end_of_life(self):
@@ -549,7 +549,7 @@ class EquipmentNatureTests(TestCase):
 
         self.tapis.refresh_from_db()
         self.assertTrue(self.tapis.is_declassed)
-        self.assertEqual(self.tapis.declassed_reason, "Remplace par un neuf")
+        self.assertEqual(self.tapis.declassed_reason, "Remplacé par un neuf")
 
     def test_a_declassement_is_never_dated_in_the_future(self):
         self.client.post(
@@ -582,18 +582,18 @@ class EquipmentNatureTests(TestCase):
     def test_a_declassed_machine_no_longer_raises_a_maintenance_alert(self):
         self.assertIsNotNone(maintenance_alert_summary(self.gym))
 
-        self.tapis.declass(reason="Remplace par un neuf")
+        self.tapis.declass(reason="Remplacé par un neuf")
 
         self.assertIsNone(maintenance_alert_summary(self.gym))
 
     def test_a_declassed_machine_refuses_a_new_maintenance(self):
-        self.tapis.declass(reason="Casse irreparable")
+        self.tapis.declass(reason="Casse irréparable")
 
         response = self.client.get(
             reverse("machines:add_maintenance", args=[self.tapis.id]), follow=True
         )
 
-        self.assertContains(response, "Cet equipement est declasse")
+        self.assertContains(response, "Cet équipement est déclassé")
         self.assertFalse(self.tapis.maintenance_logs.exists())
 
     def test_a_declassement_can_be_undone(self):
@@ -643,7 +643,7 @@ class EquipmentNatureTests(TestCase):
         self.assertEqual(kpis["declassed_count"], 0)
 
     def test_a_declassed_item_leaves_the_availability_rate(self):
-        self.halteres.declass(reason="Use / fin de vie")
+        self.halteres.declass(reason="Usé / fin de vie")
 
         kpis = build_machine_kpis(self.gym)
 
@@ -662,7 +662,7 @@ class EquipmentNatureTests(TestCase):
         return reverse("machines:detail", args=[machine.id])
 
     def test_the_list_hides_declassed_items_unless_asked(self):
-        self.halteres.declass(reason="Use / fin de vie")
+        self.halteres.declass(reason="Usé / fin de vie")
 
         courant = self.client.get(reverse("machines:list"))
         avec = self.client.get(reverse("machines:list"), {"declasses": "1"})

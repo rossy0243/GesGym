@@ -25,18 +25,18 @@ OWNER_CREATION_RESULT_SESSION_KEY = "admin_owner_creation_result"
 
 
 class OwnerCreationForm(forms.Form):
-    first_name = forms.CharField(label="Prenom du Owner", max_length=150)
+    first_name = forms.CharField(label="Prénom du Owner", max_length=150)
     last_name = forms.CharField(label="Nom du Owner", max_length=150)
     email = forms.EmailField(label="Email du Owner", required=True)
     organization = forms.ModelChoiceField(
         label="Organisation existante",
         queryset=Organization.objects.none(),
         required=False,
-        help_text="Laisser vide pour creer une nouvelle organisation.",
+        help_text="Laisser vide pour créer une nouvelle organisation.",
     )
     organization_name = forms.CharField(label="Nom de la nouvelle organisation", max_length=255, required=False)
     organization_slug = forms.SlugField(label="Slug", max_length=255, required=False)
-    organization_phone = forms.CharField(label="Telephone organisation", max_length=30, required=False)
+    organization_phone = forms.CharField(label="Téléphone organisation", max_length=30, required=False)
     organization_email = forms.EmailField(label="Email organisation", required=False)
     organization_address = forms.CharField(
         label="Adresse organisation",
@@ -44,7 +44,7 @@ class OwnerCreationForm(forms.Form):
         widget=forms.Textarea(attrs={"rows": 2}),
     )
     gyms = forms.CharField(
-        label="Gyms a creer",
+        label="Gyms à créer",
         required=False,
         help_text="Un gym par ligne. Exemple: Gombe Premium",
         widget=forms.Textarea(attrs={"rows": 4}),
@@ -88,26 +88,26 @@ class OwnerCreationForm(forms.Form):
             raise forms.ValidationError("Choisissez une organisation existante ou renseignez une nouvelle organisation.")
 
         if organization and organization_name:
-            raise forms.ValidationError("Choisissez une organisation existante ou creez-en une nouvelle, mais pas les deux.")
+            raise forms.ValidationError("Choisissez une organisation existante ou créez-en une nouvelle, mais pas les deux.")
 
         if organization and any(
             cleaned.get(field_name)
             for field_name in ("organization_slug", "organization_phone", "organization_email", "organization_address")
         ):
-            raise forms.ValidationError("Les champs de creation d'organisation doivent rester vides si vous selectionnez une organisation existante.")
+            raise forms.ValidationError("Les champs de création d'organisation doivent rester vides si vous sélectionnez une organisation existante.")
 
         if not organization and not gyms:
-            raise forms.ValidationError("Creez au moins un gym pour une nouvelle organisation.")
+            raise forms.ValidationError("Créez au moins un gym pour une nouvelle organisation.")
 
         if organization and not gyms and not organization.gyms.filter(is_active=True).exists():
             raise forms.ValidationError("Cette organisation n'a aucun gym actif. Ajoutez au moins un gym.")
 
         if User.objects.filter(email__iexact=cleaned.get("email", "").strip()).exists():
-            self.add_error("email", "Un utilisateur existe deja avec cet email.")
+            self.add_error("email", "Un utilisateur existe déjà avec cet email.")
 
         for gym_name in gyms:
             if organization and Gym.objects.filter(organization=organization, name__iexact=gym_name).exists():
-                self.add_error("gyms", f"Le gym '{gym_name}' existe deja dans cette organisation.")
+                self.add_error("gyms", f"Le gym '{gym_name}' existe déjà dans cette organisation.")
 
         return cleaned
 
@@ -152,7 +152,7 @@ class UserAdmin(BaseUserAdmin):
             {
                 "fields": ("owned_organization", "force_password_change"),
                 "description": (
-                    "Si ce champ est rempli, l'utilisateur est Owner et accede a tous les gyms "
+                    "Si ce champ est rempli, l'utilisateur est Owner et accède à tous les gyms "
                     "actifs de cette organisation dans l'application."
                 ),
             },
@@ -175,13 +175,13 @@ class UserAdmin(BaseUserAdmin):
 
     def create_owner_view(self, request):
         if not request.user.is_superuser:
-            messages.error(request, "Seul un superuser peut creer un Owner.")
+            messages.error(request, "Seul un superuser peut créer un Owner.")
             return redirect("admin:compte_user_changelist")
 
         if request.method == "POST" and "_confirm_create" in request.POST:
             preview = request.session.get(OWNER_CREATION_PREVIEW_SESSION_KEY)
             if not preview:
-                messages.error(request, "Le recapitulatif a expire. Recommencez la creation du client.")
+                messages.error(request, "Le récapitulatif a expiré. Recommencez la création du client.")
                 return redirect("admin:create_owner_view")
 
             owner, organization, gyms, modules, temporary_password = self._create_owner_package(preview)
@@ -210,7 +210,7 @@ class UserAdmin(BaseUserAdmin):
                 request.session[OWNER_CREATION_PREVIEW_SESSION_KEY] = preview
                 context = {
                     **self.admin_site.each_context(request),
-                    "title": "Verifier le recapitulatif avant creation",
+                    "title": "Vérifier le récapitulatif avant création",
                     "preview": preview,
                     "opts": self.model._meta,
                 }
@@ -222,7 +222,7 @@ class UserAdmin(BaseUserAdmin):
 
         context = {
             **self.admin_site.each_context(request),
-            "title": "Creer un Owner + organisation + gyms",
+            "title": "Créer un Owner + organisation + gyms",
             "form": form,
             "opts": self.model._meta,
         }
@@ -230,17 +230,17 @@ class UserAdmin(BaseUserAdmin):
 
     def create_owner_success_view(self, request):
         if not request.user.is_superuser:
-            messages.error(request, "Seul un superuser peut consulter ce recapitulatif.")
+            messages.error(request, "Seul un superuser peut consulter ce récapitulatif.")
             return redirect("admin:compte_user_changelist")
 
         result = request.session.pop(OWNER_CREATION_RESULT_SESSION_KEY, None)
         if not result:
-            messages.info(request, "Aucun recapitulatif recent a afficher.")
+            messages.info(request, "Aucun récapitulatif récent à afficher.")
             return redirect("admin:create_owner_view")
 
         context = {
             **self.admin_site.each_context(request),
-            "title": "Client cree et verifie",
+            "title": "Client créé et vérifié",
             "result": result,
             "opts": self.model._meta,
         }
@@ -400,7 +400,7 @@ class UserAdmin(BaseUserAdmin):
 
     def save_model(self, request, obj, form, change):
         if form.cleaned_data.get("owned_organization") and not request.user.is_superuser:
-            messages.error(request, "Seul un superuser peut creer ou modifier un Owner.")
+            messages.error(request, "Seul un superuser peut créer ou modifier un Owner.")
             return
         super().save_model(request, obj, form, change)
 
@@ -420,7 +420,7 @@ class UserAdmin(BaseUserAdmin):
         labels = [f"{role.gym.organization.name} / {role.gym.name} : {role.get_role_display()}" for role in roles]
         return " | ".join(labels) if labels else "-"
 
-    gym_roles.short_description = "Roles gyms"
+    gym_roles.short_description = "Rôles gyms"
 
 
 @admin.register(UserGymRole)

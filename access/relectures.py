@@ -21,7 +21,7 @@ from .models import AccessLog
 FENETRE = timedelta(seconds=60)
 
 # Ce que lit l'equipe quand le passage etait deja enregistre.
-RELECTURE_REASON = "Passage deja enregistre"
+RELECTURE_REASON = "Passage déjà enregistré"
 
 
 def passage_recent(gym, *, member=None, employee=None, guest_pass=None,

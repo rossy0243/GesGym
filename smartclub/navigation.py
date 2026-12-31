@@ -7,7 +7,7 @@ les filtres : l'equipe devait tout refaire pour retrouver ou elle en etait.
 La regle est volontairement etroite : on ne revient sur l'adresse d'origine
 que si c'est *la meme page* que celle prevue (meme chemin), et on n'en garde
 que les parametres (page, recherche, filtres, tri). Une action lancee depuis
-une autre page - une fiche detail, par exemple, qui n'existe peut-etre plus -
+une autre page - une fiche detail, par exemple, qui n'existe peut-être plus -
 retombe sur la destination prevue, comme avant.
 """
 

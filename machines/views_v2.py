@@ -97,7 +97,7 @@ def machine_create(request):
             machine = form.save(commit=False)
             machine.gym = gym
             machine.save()
-            messages.success(request, f'Machine "{machine.name}" creee avec succes.')
+            messages.success(request, f'Machine "{machine.name}" créée avec succès.')
             return redirect("machines:detail", machine_id=machine.id)
     else:
         form = MachineForm()
@@ -105,7 +105,7 @@ def machine_create(request):
     return render(
         request,
         "machines/machine_form.html",
-        {"gym": gym, "form": form, "title": "Ajouter un equipement"},
+        {"gym": gym, "form": form, "title": "Ajouter un équipement"},
     )
 
 
@@ -119,7 +119,7 @@ def machine_update(request, machine_id):
         form = MachineForm(request.POST, instance=machine)
         if form.is_valid():
             form.save()
-            messages.success(request, f'Machine "{machine.name}" modifiee avec succes.')
+            messages.success(request, f'Machine "{machine.name}" modifiée avec succès.')
             return redirect("machines:detail", machine_id=machine.id)
     else:
         form = MachineForm(instance=machine)
@@ -131,7 +131,7 @@ def machine_update(request, machine_id):
             "gym": request.gym,
             "form": form,
             "machine": machine,
-            "title": "Modifier l'equipement",
+            "title": "Modifier l'équipement",
         },
     )
 
@@ -146,7 +146,7 @@ def machine_delete(request, machine_id):
         if machine.maintenance_logs.filter(pos_payment__isnull=False).exists():
             messages.error(
                 request,
-                "Impossible de supprimer cette machine car certaines maintenances sont deja liees a des paiements POS.",
+                "Impossible de supprimer cette machine car certaines maintenances sont déjà liées à des paiements POS.",
             )
             return redirect("machines:detail", machine_id=machine.id)
         machine_name = machine.name
@@ -160,7 +160,7 @@ def machine_delete(request, machine_id):
             metadata={"machine_id": machine_id, "maintenances_supprimees": maintenance_count},
             gym=request.gym,
         )
-        messages.success(request, f'Machine "{machine_name}" supprimee avec succes.')
+        messages.success(request, f'Machine "{machine_name}" supprimée avec succès.')
         return rester_sur_la_page(request, "machines:list")
 
     return render(
@@ -185,7 +185,7 @@ def machine_declass(request, machine_id):
     machine = get_object_or_404(Machine, id=machine_id, gym=request.gym)
 
     if machine.is_declassed:
-        messages.info(request, f'"{machine.name}" est deja declasse.')
+        messages.info(request, f'"{machine.name}" est déjà déclassé.')
         return redirect("machines:detail", machine_id=machine.id)
 
     if request.method == "POST":
@@ -206,7 +206,7 @@ def machine_declass(request, machine_id):
                 },
                 gym=request.gym,
             )
-            messages.success(request, f'"{machine.name}" a ete sorti du parc.')
+            messages.success(request, f'"{machine.name}" a été sorti du parc.')
             return redirect("machines:detail", machine_id=machine.id)
     else:
         form = DeclassementForm(initial={"date_declassement": timezone.localdate()})
@@ -227,7 +227,7 @@ def machine_return_to_service(request, machine_id):
     machine = get_object_or_404(Machine, id=machine_id, gym=request.gym)
 
     if not machine.is_declassed:
-        messages.info(request, f'"{machine.name}" est deja en service.')
+        messages.info(request, f'"{machine.name}" est déjà en service.')
         return redirect("machines:detail", machine_id=machine.id)
 
     ancien_motif = machine.declassed_reason
@@ -257,9 +257,9 @@ def maintenance_log_create(request, machine_id):
     if not machine.is_maintainable:
         messages.error(
             request,
-            "Un accessoire ne s'entretient pas : declassez-le s'il est hors d'usage."
+            "Un accessoire ne s'entretient pas : déclassez-le s'il est hors d'usage."
             if machine.is_accessory
-            else "Cet equipement est declasse : remettez-le en service avant d'y engager une depense.",
+            else "Cet équipement est déclassé : remettez-le en service avant d'y engager une dépense.",
         )
         return redirect("machines:detail", machine_id=machine.id)
 
@@ -322,7 +322,7 @@ def maintenance_log_create(request, machine_id):
                 },
                 gym=request.gym,
             )
-            messages.success(request, f'Maintenance ajoutee pour "{machine.name}" avec succes.')
+            messages.success(request, f'Maintenance ajoutée pour "{machine.name}" avec succès.')
             return redirect("machines:detail", machine_id=machine.id)
     else:
         form = MaintenanceLogForm()
@@ -428,7 +428,7 @@ def maintenance_delete(request, maintenance_id):
         if maintenance.pos_payment_id:
             messages.error(
                 request,
-                "Impossible de supprimer cette maintenance car elle est deja liee a un paiement POS.",
+                "Impossible de supprimer cette maintenance car elle est déjà liée à un paiement POS.",
             )
             return redirect("machines:detail", machine_id=machine.id)
         cost = maintenance.cost
@@ -446,7 +446,7 @@ def maintenance_delete(request, maintenance_id):
             },
             gym=request.gym,
         )
-        messages.success(request, "Log de maintenance supprime avec succes.")
+        messages.success(request, "Log de maintenance supprimé avec succès.")
         return redirect("machines:detail", machine_id=machine.id)
 
     return render(

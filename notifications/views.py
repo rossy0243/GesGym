@@ -30,7 +30,7 @@ def notification_dashboard(request):
             recipients = list(form.get_recipients().only("id", "first_name", "last_name"))
 
             if not recipients:
-                messages.warning(request, "Aucun membre ne correspond a cette audience.")
+                messages.warning(request, "Aucun membre ne correspond à cette audience.")
                 return redirect("notifications:dashboard")
 
             sent_at = timezone.now()
@@ -66,7 +66,7 @@ def notification_dashboard(request):
             target_label = InAppMessageForm.target_label(target).lower()
             messages.success(
                 request,
-                f"Message envoye a {len(recipients)} membre(s) - {target_label}.",
+                f"Message envoyé à {len(recipients)} membre(s) - {target_label}.",
             )
             return redirect("notifications:dashboard")
     else:
@@ -148,7 +148,7 @@ def cancel_message_batch(request, batch_id):
     total = batch.count()
 
     if not total:
-        messages.warning(request, "Cet envoi n'existe plus ou est deja annule.")
+        messages.warning(request, "Cet envoi n'existe plus ou est déjà annulé.")
         return rester_sur_la_page(request, "notifications:dashboard")
 
     already_read = batch.filter(read_at__isnull=False).count()
@@ -168,13 +168,13 @@ def cancel_message_batch(request, batch_id):
     )
 
     detail = (
-        f" {already_read} membre(s) l'avaient deja lu."
+        f" {already_read} membre(s) l'avaient déjà lu."
         if already_read
         else " Aucun membre ne l'avait encore lu."
     )
     messages.success(
         request,
-        f"Envoi annule : retire de la boite de reception de {total} membre(s).{detail}",
+        f"Envoi annulé : retiré de la boîte de réception de {total} membre(s).{detail}",
     )
     return rester_sur_la_page(request, "notifications:dashboard")
 
@@ -204,7 +204,7 @@ def delete_message_batch(request, batch_id):
         title,
         metadata={"recipients_count": total},
     )
-    messages.success(request, f"Envoi supprime pour {total} membre(s).")
+    messages.success(request, f"Envoi supprimé pour {total} membre(s).")
     return rester_sur_la_page(request, "notifications:dashboard")
 
 

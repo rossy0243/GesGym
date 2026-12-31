@@ -46,7 +46,7 @@ def role_required(allowed_roles):
                 return render(
                     request,
                     "errors/module_inactive.html",
-                    {"error": "Acces non autorise pour votre role."},
+                    {"error": "Accès non autorisé pour votre rôle."},
                     status=403,
                 )
             return view_func(request, *args, **kwargs)

@@ -34,9 +34,9 @@ from products.models import Product
 
 from .models import BenefitMovement, OfferItem
 
-MOTIF_STOCK_REMISE = "Avantage abonne"
-MOTIF_STOCK_REMISE_JOUR = "Avantage quotidien abonne"
-MOTIF_STOCK_ANNULATION = "Annulation d'avantage abonne"
+MOTIF_STOCK_REMISE = "Avantage abonné"
+MOTIF_STOCK_REMISE_JOUR = "Avantage quotidien abonné"
+MOTIF_STOCK_ANNULATION = "Annulation d'avantage abonné"
 
 # Les lignes du droit quotidien : ses remises, et les annulations de celles-ci.
 # Elles restent hors du solde, qui ne parle que de ce que les paiements ont
@@ -78,17 +78,17 @@ def definir_articles(offer, lignes):
         try:
             quantite = int(quantite)
         except (TypeError, ValueError) as exc:
-            raise ValidationError("Une quantite du kit est invalide.") from exc
+            raise ValidationError("Une quantité du kit est invalide.") from exc
         if quantite < 1:
-            raise ValidationError("Chaque article du kit compte au moins une unite.")
+            raise ValidationError("Chaque article du kit compte au moins une unité.")
         try:
             produit = Product.objects.get(id=product_id, gym=offer.gym)
         except (Product.DoesNotExist, ValueError) as exc:
-            raise ValidationError("Un article du kit n'appartient pas a cette salle.") from exc
+            raise ValidationError("Un article du kit n'appartient pas à cette salle.") from exc
         if frequences.setdefault(produit, frequence) != frequence:
             raise ValidationError(
                 f"{produit.name} figure deux fois dans l'offre, avec deux rythmes "
-                "differents. Gardez une seule ligne, ou faites deux offres."
+                "différents. Gardez une seule ligne, ou faites deux offres."
             )
         propres[produit] = propres.get(produit, 0) + quantite
 
@@ -162,8 +162,8 @@ def reprendre_kit(subscription, motif="", par=None):
     ).exists()
     if deja_remis:
         raise ValidationError(
-            "Des articles de ce kit ont deja ete remis au membre : ce geste ne "
-            "peut plus etre annule."
+            "Des articles de ce kit ont déjà été remis au membre : ce geste ne "
+            "peut plus être annulé."
         )
 
     credits = BenefitMovement.objects.filter(
@@ -208,15 +208,15 @@ def remettre(member, product_id, quantite, par=None):
     try:
         quantite = int(quantite)
     except (TypeError, ValueError) as exc:
-        raise ValidationError("La quantite est invalide.") from exc
+        raise ValidationError("La quantité est invalide.") from exc
     if quantite < 1:
-        raise ValidationError("La quantite doit etre d'au moins un article.")
+        raise ValidationError("La quantité doit être d'au moins un article.")
 
     abonnement = member.active_subscription
     if abonnement is None:
         raise ValidationError(
-            "Ce membre n'a pas d'abonnement actif : son solde est conserve et "
-            "redeviendra utilisable a son prochain paiement."
+            "Ce membre n'a pas d'abonnement actif : son solde est conservé et "
+            "redeviendra utilisable à son prochain paiement."
         )
 
     try:
@@ -235,7 +235,7 @@ def remettre(member, product_id, quantite, par=None):
     if produit.quantity < quantite:
         raise ValidationError(
             f"Stock insuffisant : {produit.quantity} {produit.name} en stock. "
-            "Le solde du membre n'est pas touche."
+            "Le solde du membre n'est pas touché."
         )
 
     produit.update_stock(quantite, "out", f"{MOTIF_STOCK_REMISE} : {_nom_membre(member)}")
@@ -318,9 +318,9 @@ def remettre_du_jour(member, product_id, quantite=1, par=None):
     try:
         quantite = int(quantite)
     except (TypeError, ValueError) as exc:
-        raise ValidationError("La quantite est invalide.") from exc
+        raise ValidationError("La quantité est invalide.") from exc
     if quantite < 1:
-        raise ValidationError("La quantite doit etre d'au moins un article.")
+        raise ValidationError("La quantité doit être d'au moins un article.")
 
     abonnement = member.active_subscription
     if abonnement is None:
@@ -346,12 +346,12 @@ def remettre_du_jour(member, product_id, quantite=1, par=None):
     restant = droit - pris_aujourdhui(member, produit)
     if restant <= 0:
         raise ValidationError(
-            f"{produit.name} deja remis aujourd'hui. Le droit revient demain ; "
+            f"{produit.name} déjà remis aujourd'hui. Le droit revient demain ; "
             "il ne se cumule pas."
         )
     if quantite > restant:
         raise ValidationError(
-            f"Il ne reste que {restant} {produit.name} a remettre aujourd'hui."
+            f"Il ne reste que {restant} {produit.name} à remettre aujourd'hui."
         )
 
     if produit.quantity < quantite:
@@ -386,7 +386,7 @@ def annuler(remise, motif, par=None):
     ).get(pk=remise.pk)
 
     if remise.kind not in _REMISES:
-        raise ValidationError("Seule une remise peut etre annulee.")
+        raise ValidationError("Seule une remise peut être annulée.")
 
     motif = (motif or "").strip()
     if not motif:
@@ -397,12 +397,12 @@ def annuler(remise, motif, par=None):
 
     if timezone.localtime(remise.created_at).date() != timezone.localdate():
         raise ValidationError(
-            "Une remise ne s'annule que le jour meme : passe ce delai, les "
+            "Une remise ne s'annule que le jour même : passé ce délai, les "
             "comptes du jour sont clos."
         )
 
     if remise.cancellations.exists():
-        raise ValidationError("Cette remise a deja ete annulee.")
+        raise ValidationError("Cette remise a déjà été annulée.")
 
     produit = Product.objects.select_for_update().get(pk=remise.product_id)
     quantite = -remise.quantity
@@ -432,7 +432,7 @@ def etat(member):
     """
     Ce que montrent le scan et la fiche : les soldes, et les remises du jour.
 
-    Une remise du jour porte son adresse d'annulation ; au-dela, elle n'est
+    Une remise du jour porte son adresse d'annulation ; au-delà, elle n'est
     plus annulable et n'apparait plus ici.
     """
     abonnement = member.active_subscription
@@ -507,7 +507,7 @@ def offerts_sur_periode(gym, debut, fin):
     """
     Ce que les avantages ont fait sortir du stock sur la periode.
 
-    Ni une recette ni une depense : c'est ce que l'avantage coute en
+    Ni une recette ni une dépense : c'est ce que l'avantage coute en
     marchandise. Valorise au prix de vente - le stock ne connait pas de prix
     d'achat. Un article en dollars sans taux de change connu est compte en
     quantite, et la valeur le signale comme incomplete plutot que de l'ignorer

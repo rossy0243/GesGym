@@ -22,8 +22,8 @@ def email_deliverability_check(app_configs, **kwargs):
     if not from_domain:
         warnings.append(
             Warning(
-                "DJANGO_DEFAULT_FROM_EMAIL doit etre une adresse email valide.",
-                hint="Utilisez une adresse du domaine configure avec SPF, DKIM et DMARC, par exemple noreply@smartclubpro.org.",
+                "DJANGO_DEFAULT_FROM_EMAIL doit être une adresse email valide.",
+                hint="Utilisez une adresse du domaine configuré avec SPF, DKIM et DMARC, par exemple noreply@smartclubpro.org.",
                 id="core.W001",
             )
         )
@@ -31,7 +31,7 @@ def email_deliverability_check(app_configs, **kwargs):
         warnings.append(
             Warning(
                 "DJANGO_DEFAULT_FROM_EMAIL utilise un domaine local ou de test.",
-                hint="Pour limiter le spam en production, utilisez un domaine verifie avec SPF, DKIM et DMARC.",
+                hint="Pour limiter le spam en production, utilisez un domaine vérifié avec SPF, DKIM et DMARC.",
                 id="core.W002",
             )
         )
@@ -40,8 +40,8 @@ def email_deliverability_check(app_configs, **kwargs):
     if not settings.DEBUG and settings.EMAIL_BACKEND == smtp_backend and not settings.EMAIL_HOST_USER:
         warnings.append(
             Warning(
-                "EMAIL_HOST_USER n'est pas configure pour le backend SMTP.",
-                hint="Configurez un compte SMTP authentifie et aligne avec le domaine de DJANGO_DEFAULT_FROM_EMAIL.",
+                "EMAIL_HOST_USER n'est pas configuré pour le backend SMTP.",
+                hint="Configurez un compte SMTP authentifié et aligné avec le domaine de DJANGO_DEFAULT_FROM_EMAIL.",
                 id="core.W003",
             )
         )

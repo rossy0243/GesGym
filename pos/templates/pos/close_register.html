@@ -119,7 +119,7 @@
                     <span class="material-icons">payments</span>
                 </div>
                 <div>
-                    <div class="fs-12 text-muted">Especes attendues</div>
+                    <div class="fs-12 text-muted">Espèces attendues</div>
                     <h4 class="mb-0 {% if has_negative_cash %}text-danger{% endif %}">{{ expected_total|montant }} CDF</h4>
                     <div class="fs-12 text-muted">C'est ce que vous devez compter</div>
                 </div>
@@ -134,19 +134,19 @@
     <div>
         <strong>Mouvements hors tiroir-caisse</strong>
         <p class="mb-2">
-            Mobile money, virements, cartes et cheques transitent par les comptes de
-            l'organisation, pas par votre tiroir. Ils ne sont donc pas comptes dans
-            les especes attendues ci-dessus.
+            Mobile money, virements, cartes et chèques transitent par les comptes de
+            l'organisation, pas par votre tiroir. Ils ne sont donc pas comptés dans
+            les espèces attendues ci-dessus.
         </p>
         <div class="d-flex flex-wrap gap-3">
             <span class="badge bg-success-subtle text-success border px-3 py-2">
                 Encaisse : {{ non_cash_entries|montant }} CDF
             </span>
             <span class="badge bg-danger-subtle text-danger border px-3 py-2">
-                Decaisse : {{ non_cash_exits|montant }} CDF
+                Décaissé : {{ non_cash_exits|montant }} CDF
             </span>
             <span class="badge bg-secondary px-3 py-2">
-                Solde a rapprocher : {{ non_cash_balance|montant }} CDF
+                Solde à rapprocher : {{ non_cash_balance|montant }} CDF
             </span>
         </div>
     </div>
@@ -157,11 +157,11 @@
 <div class="alert alert-danger d-flex align-items-start gap-3 mb-4">
     <span class="material-icons" style="font-size:26px;">trending_down</span>
     <div>
-        <strong>Solde especes negatif</strong>
+        <strong>Solde espèces négatif</strong>
         <p class="mb-0">
-            Les sorties en especes depassent le fonds d'ouverture et les encaissements
-            de la session. Verifiez qu'aucun apport de fonds n'a ete oublie, ou qu'une
-            depense n'a pas ete saisie deux fois.
+            Les sorties en espèces dépassent le fonds d'ouverture et les encaissements
+            de la session. Vérifiez qu'aucun apport de fonds n'a été oublié, ou qu'une
+            depense n'a pas été saisie deux fois.
         </p>
     </div>
 </div>

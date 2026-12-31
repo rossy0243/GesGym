@@ -51,11 +51,11 @@ body.members-screen .modal.show .modal-dialog {
                 <button type="button" class="btn btn-light" data-bs-toggle="modal"
                     data-bs-target="#preRegistrationLinkModal">
                     <span class="material-icons me-2" style="font-size:18px;">link</span>
-                    <span>Lien de preinscription</span>
+                    <span>Lien de préinscription</span>
                 </button>
                 <a href="{% url 'members:pre_registration_list' %}" class="btn btn-light">
                     <span class="material-icons me-2" style="font-size:18px;">how_to_reg</span>
-                    <span>Preinscriptions</span>
+                    <span>Préinscriptions</span>
                     {% if pending_pre_registrations_count %}
                     <span class="badge bg-warning text-dark ms-1">{{ pending_pre_registrations_count }}</span>
                     {% endif %}
@@ -79,14 +79,14 @@ body.members-screen .modal.show .modal-dialog {
             <div class="modal-header">
                 <h5 class="modal-title">
                     <span class="material-icons me-2">link</span>
-                    Lien de preinscription
+                    Lien de préinscription
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <p class="text-muted">
-                    Ce lien est propre a {{ request.gym.name }}. Les demandes non confirmees
-                    sont supprimees automatiquement apres 7 jours.
+                    Ce lien est propre à {{ request.gym.name }}. Les demandes non confirmées
+                    sont supprimées automatiquement après 7 jours.
                 </p>
                 <label class="form-label">Lien public</label>
                 <div class="input-group">
@@ -139,7 +139,7 @@ body.members-screen .modal.show .modal-dialog {
             <div class="w-100">
                 <div class="fw-semibold mb-1">Nouveau mot de passe temporaire</div>
                 <div class="small text-muted mb-3">
-                    A remettre maintenant a {{ member_password_credentials.member_name }}. Le mot de passe ne sera plus affiche apres fermeture ou rechargement.
+                    À remettre maintenant à {{ member_password_credentials.member_name }}. Le mot de passe ne sera plus affiché après fermeture ou rechargement.
                 </div>
                 <div class="row g-2">
                     <div class="col-md-6">
@@ -479,9 +479,9 @@ body.members-screen .modal.show .modal-dialog {
                                         <span class="material-icons me-2">edit</span>Modifier
                                     </a>
                                     <a href="#"
-                                        onclick="if(confirm('Reinitialiser le mot de passe de ce membre ?')) { document.getElementById('reset-password-form-{{ member.id }}').submit(); } return false;"
+                                        onclick="if(confirm('Réinitialiser le mot de passe de ce membre ?')) { document.getElementById('reset-password-form-{{ member.id }}').submit(); } return false;"
                                         class="dropdown-item">
-                                        <span class="material-icons me-2">key</span>Reinitialiser mot de passe
+                                        <span class="material-icons me-2">key</span>Réinitialiser mot de passe
                                     </a>
                                     <form id="reset-password-form-{{ member.id }}" method="POST"
                                         action="{% url 'members:reset_member_password' member.id %}" style="display:none;">
@@ -842,11 +842,11 @@ body.members-screen .modal.show .modal-dialog {
                             <div class="badge-actif mb-3" id="viewMemberStatus">-</div>
                             <div class="d-flex gap-2 justify-content-end">
                                 <button class="btn btn-sm btn-light" onclick="downloadQRCode()"
-                                        title="Telecharger le QR code">
+                                        title="Télécharger le QR code">
                                     <span class="material-icons" style="font-size:20px;">qr_code</span>
                                 </button>
                                 <a id="viewMemberFaceLink" class="btn btn-sm btn-light" href="#"
-                                   title="Enroler le visage sur le lecteur">
+                                   title="Enrôler le visage sur le lecteur">
                                     <span class="material-icons" style="font-size:20px;">face</span>
                                 </a>
                             </div>
@@ -973,7 +973,7 @@ body.members-screen .modal.show .modal-dialog {
                             </div>
                             <small class="text-muted d-block mb-2" id="memberQrExpiry">Expiration : -</small>
                             <button class="btn btn-sm btn-outline-primary mb-2 d-none" id="regenerateQrBtn" type="button" onclick="regenerateMemberQr()">
-                                <span class="material-icons" style="font-size:18px;">sync</span> Regenerer le QR
+                                <span class="material-icons" style="font-size:18px;">sync</span> Régénérer le QR
                             </button>
                             <button class="btn btn-sm btn-primary" onclick="downloadQRCode()">
                                 <span class="material-icons" style="font-size:18px;">download</span> Télécharger QR Code
@@ -1056,29 +1056,29 @@ body.members-screen .modal.show .modal-dialog {
             <div class="modal-header">
                 <h5 class="modal-title d-flex align-items-center gap-2">
                     <span class="material-icons text-warning" style="font-size:22px;">event_repeat</span>
-                    Corriger la periode
+                    Corriger la période
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <p class="text-muted small mb-3">
-                    Seule la date de debut se saisit : la fin se recalcule sur la duree
-                    de la formule. Le paiement n'est pas touche.
+                    Seule la date de début se saisit : la fin se recalcule sur la durée
+                    de la formule. Le paiement n'est pas touché.
                 </p>
                 <div class="alert alert-light border small">
                     <div class="fw-semibold" id="correctionPlan">-</div>
-                    <div class="text-muted">Periode actuelle : <span id="correctionCurrent">-</span></div>
+                    <div class="text-muted">Période actuelle : <span id="correctionCurrent">-</span></div>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Nouvelle date de debut</label>
+                    <label class="form-label fw-semibold">Nouvelle date de début</label>
                     <input type="date" class="form-control" id="correctionStart">
                 </div>
                 <div class="mb-2">
                     <label class="form-label fw-semibold">Motif</label>
                     <input type="text" class="form-control" id="correctionReason"
-                           maxlength="255" placeholder="Ex : date saisie a l'envers a l'accueil">
+                           maxlength="255" placeholder="Ex : date saisie à l'envers à l'accueil">
                     <div class="form-text">
-                        Obligatoire : c'est ce que le proprietaire lira dans son bandeau.
+                        Obligatoire : c'est ce que le propriétaire lira dans son bandeau.
                     </div>
                 </div>
                 <div class="alert alert-danger d-none" id="correctionError"></div>
@@ -1325,7 +1325,7 @@ body.members-screen .modal.show .modal-dialog {
 
     function regenerateMemberQr() {
         if (!currentMemberId || !currentMemberData) return;
-        if (!confirm("Regenerer le QR code de ce membre ? L'ancien QR cessera de fonctionner.")) return;
+        if (!confirm("Régénérer le QR code de ce membre ? L'ancien QR cessera de fonctionner.")) return;
 
         fetch(`/members/${currentMemberId}/regenerate-qr/`, {
             method: "POST",
@@ -1335,7 +1335,7 @@ body.members-screen .modal.show .modal-dialog {
             }
         })
             .then(response => {
-                if (!response.ok) throw new Error("Regeneration impossible");
+                if (!response.ok) throw new Error("Régénération impossible");
                 return response.json();
             })
             .then(data => {
@@ -1350,7 +1350,7 @@ body.members-screen .modal.show .modal-dialog {
             })
             .catch(error => {
                 console.error(error);
-                alert("Impossible de regenerer le QR code.");
+                alert("Impossible de régénérer le QR code.");
             });
     }
 </script>
@@ -1551,7 +1551,7 @@ body.members-screen .modal.show .modal-dialog {
                 document.getElementById("viewSubscriptionOffers").innerText =
                     data.subscription_offers && data.subscription_offers.length
                     ? data.subscription_offers.join(", ")
-                    : "Aucune offre affectee";
+                    : "Aucune offre affectée";
 
                 renderSubscriptionHistory(data);
                 const zoneAvantages = document.getElementById("memberAvantages");
@@ -1639,7 +1639,7 @@ body.members-screen .modal.show .modal-dialog {
 
         const lignes = data.subscriptions || [];
         if (!lignes.length) {
-            bloc.innerHTML = '<p class="text-muted small mb-0">Aucun abonnement enregistre.</p>';
+            bloc.innerHTML = '<p class="text-muted small mb-0">Aucun abonnement enregistré.</p>';
             return;
         }
 
@@ -1841,12 +1841,12 @@ body.members-screen .modal.show .modal-dialog {
                     window.location.reload();
                     return;
                 }
-                erreur.innerText = donnees.error || "La correction a ete refusee.";
+                erreur.innerText = donnees.error || "La correction a été refusée.";
                 erreur.classList.remove("d-none");
                 bouton.disabled = false;
             })
             .catch(function () {
-                erreur.innerText = "La correction n'a pas pu etre envoyee.";
+                erreur.innerText = "La correction n'a pas pu être envoyée.";
                 erreur.classList.remove("d-none");
                 bouton.disabled = false;
             });
@@ -1878,12 +1878,12 @@ body.members-screen .modal.show .modal-dialog {
                     window.location.reload();
                     return;
                 }
-                erreur.innerText = donnees.error || "La correction a ete refusee.";
+                erreur.innerText = donnees.error || "La correction a été refusée.";
                 erreur.classList.remove("d-none");
                 bouton.disabled = false;
             })
             .catch(function () {
-                erreur.innerText = "La correction n'a pas pu etre envoyee.";
+                erreur.innerText = "La correction n'a pas pu être envoyée.";
                 erreur.classList.remove("d-none");
                 bouton.disabled = false;
             });
@@ -2075,7 +2075,7 @@ body.members-screen .modal.show .modal-dialog {
         ]);
         const fullName = `${member.first_name || ""} ${member.last_name || ""}`.trim() || "Membre";
         const memberNumber = member.member_code || (member.id ? `MEM-${String(member.id).padStart(5, "0")}` : "-");
-        const username = member.username || "Non defini";
+        const username = member.username || "Non défini";
         const organizationName = (member.organization_name || "Organisation").toUpperCase();
 
         ctx.clearRect(0, 0, width, height);
@@ -2185,7 +2185,7 @@ body.members-screen .modal.show .modal-dialog {
         ctx.textAlign = "left";
         ctx.fillStyle = "rgba(255,255,255,0.55)";
         ctx.font = `600 ${12 * s}px Arial`;
-        ctx.fillText("Carte personnelle - acces reserve au membre identifie.", 60 * s, 582 * s);
+        ctx.fillText("Carte personnelle - accès réservé au membre identifié.", 60 * s, 582 * s);
 
         ctx.textAlign = "right";
         ctx.fillStyle = "rgba(255,255,255,0.48)";
@@ -2205,7 +2205,7 @@ body.members-screen .modal.show .modal-dialog {
             return;
         }
 
-        /* Le serveur pose lui-meme l'en-tete de telechargement et le nom du
+        /* Le serveur pose lui-même l'en-tete de telechargement et le nom du
            fichier : l'URL ouverte directement se telecharge aussi. */
         window.location.href =
             currentMemberData.card_download_url || currentMemberData.card_image_url;

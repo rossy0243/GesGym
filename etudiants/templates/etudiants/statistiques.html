@@ -1,14 +1,14 @@
 {% extends 'base.html' %}
 {% load formats %}
 
-{% block page_titre %}Etudiants par universite{% endblock %}
+{% block page_titre %}Étudiants par université{% endblock %}
 
 {% block content %}
 <div class="page-header mb-3">
     <div class="page-header-left d-flex align-items-center">
         <div class="page-header-title d-flex align-items-center gap-2">
             <span class="material-icons text-primary" style="font-size:28px;">school</span>
-            <h5 class="m-b-10 mb-0">Formule etudiant : statistiques par universite</h5>
+            <h5 class="m-b-10 mb-0">Formule étudiant : statistiques par université</h5>
         </div>
     </div>
 </div>
@@ -18,7 +18,7 @@
 <form method="get" class="card border-0 shadow-sm mb-3">
     <div class="card-body d-flex flex-wrap align-items-end gap-2">
         <div>
-            <label class="form-label small mb-1" for="periode">Periode</label>
+            <label class="form-label small mb-1" for="periode">Période</label>
             <select name="periode" id="periode" class="form-select">
                 {% for code, libelle in periodes %}
                 <option value="{{ code }}" {% if code == choix_periode %}selected{% endif %}>{{ libelle }}</option>
@@ -40,8 +40,8 @@
 
 {% if not formules %}
 <div class="alert alert-warning">
-    Aucune formule n'est encore marquee « formule etudiant » : il n'y a rien a compter.
-    {% if can_subscriptions %}<a href="{% url 'etudiants:reglages' %}">Choisir les formules etudiant</a>.{% endif %}
+    Aucune formule n'est encore marquée « formule étudiant » : il n'y a rien à compter.
+    {% if can_subscriptions %}<a href="{% url 'etudiants:reglages' %}">Choisir les formules étudiant</a>.{% endif %}
 </div>
 {% endif %}
 
@@ -49,8 +49,8 @@
 <div class="alert alert-info d-flex align-items-center gap-2">
     <span class="material-icons">info</span>
     <div>
-        <strong>{{ nb_a_rattacher }} etudiant{{ nb_a_rattacher|pluralize }} sans universite.</strong>
-        Leurs chiffres sont dans la ligne « Universite non renseignee » tant qu'ils ne sont pas rattaches.
+        <strong>{{ nb_a_rattacher }} étudiant{{ nb_a_rattacher|pluralize }} sans université.</strong>
+        Leurs chiffres sont dans la ligne « Université non renseignée » tant qu'ils ne sont pas rattachés.
         <a href="{% url 'etudiants:liste' %}">Les rattacher</a>
     </div>
 </div>
@@ -59,13 +59,13 @@
 <div class="row g-3 mb-3">
     <div class="col-6 col-lg-2">
         <div class="card border-0 shadow-sm h-100"><div class="card-body">
-            <small class="text-muted d-block">Etudiants actifs aujourd'hui</small>
+            <small class="text-muted d-block">Étudiants actifs aujourd'hui</small>
             <h3 class="fw-bold mb-0">{{ total.actifs }}</h3>
         </div></div>
     </div>
     <div class="col-6 col-lg-2">
         <div class="card border-0 shadow-sm h-100"><div class="card-body">
-            <small class="text-muted d-block">Nouveaux etudiants</small>
+            <small class="text-muted d-block">Nouveaux étudiants</small>
             <h3 class="fw-bold mb-0">{{ total.nouveaux }}</h3>
         </div></div>
     </div>
@@ -77,7 +77,7 @@
     </div>
     <div class="col-6 col-lg-2">
         <div class="card border-0 shadow-sm h-100"><div class="card-body">
-            <small class="text-muted d-block">Recettes encaissees</small>
+            <small class="text-muted d-block">Recettes encaissées</small>
             <h3 class="fw-bold mb-0">{{ total.recettes_cdf|montant }} <small class="fs-6">CDF</small></h3>
         </div></div>
     </div>
@@ -92,35 +92,35 @@
         <div class="card border-0 shadow-sm h-100"><div class="card-body">
             <small class="text-muted d-block">Passages</small>
             <h3 class="fw-bold mb-0">{{ total.passages }}</h3>
-            <small class="text-muted">{% if total.passages_par_etudiant is not None %}{{ total.passages_par_etudiant }} par etudiant abonne{% else %}aucun etudiant abonne{% endif %}</small>
+            <small class="text-muted">{% if total.passages_par_etudiant is not None %}{{ total.passages_par_etudiant }} par étudiant abonné{% else %}aucun étudiant abonné{% endif %}</small>
         </div></div>
     </div>
 </div>
 
 <div class="card border-0 shadow-sm mb-3">
-    <div class="card-header bg-white"><strong>Detail par universite</strong></div>
+    <div class="card-header bg-white"><strong>Détail par université</strong></div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr>
-                    <th>Universite</th>
-                    <th class="text-end" title="Tous les etudiants connus, quelle que soit la periode">Etudiants</th>
+                    <th>Université</th>
+                    <th class="text-end" title="Tous les étudiants connus, quelle que soit la période">Étudiants</th>
                     <th class="text-end">Actifs aujourd'hui</th>
-                    <th class="text-end">Abonnes sur la periode</th>
+                    <th class="text-end">Abonnés sur la période</th>
                     <th class="text-end">Nouveaux</th>
                     <th class="text-end">Abonnements vendus</th>
                     <th class="text-end">Recettes (CDF)</th>
                     <th class="text-end">Renouvellement</th>
                     <th class="text-end">Passages</th>
-                    <th class="text-end">Passages / etudiant</th>
-                    <th class="text-end">Carte non verifiee</th>
-                    <th class="text-end">Carte expiree</th>
+                    <th class="text-end">Passages / étudiant</th>
+                    <th class="text-end">Carte non vérifiée</th>
+                    <th class="text-end">Carte expirée</th>
                 </tr>
             </thead>
             <tbody>
                 {% for ligne in lignes %}
                 <tr {% if not ligne.universite %}class="table-warning"{% endif %}>
-                    <td>{{ ligne.libelle }}{% if ligne.universite and not ligne.universite.est_active %} <span class="badge bg-secondary">retiree</span>{% endif %}</td>
+                    <td>{{ ligne.libelle }}{% if ligne.universite and not ligne.universite.est_active %} <span class="badge bg-secondary">retirée</span>{% endif %}</td>
                     <td class="text-end">{{ ligne.etudiants }}</td>
                     <td class="text-end fw-semibold">{{ ligne.actifs }}</td>
                     <td class="text-end">{{ ligne.abonnes_periode }}</td>
@@ -134,7 +134,7 @@
                     <td class="text-end">{% if ligne.universite %}{{ ligne.cartes_expirees }}{% else %}-{% endif %}</td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="12" class="text-center text-muted py-4">Aucun etudiant pour l'instant.</td></tr>
+                <tr><td colspan="12" class="text-center text-muted py-4">Aucun étudiant pour l'instant.</td></tr>
                 {% endfor %}
             </tbody>
             {% if lignes %}
@@ -164,33 +164,33 @@
         <strong><span class="material-icons text-primary align-middle me-1" style="font-size:20px;">help_outline</span>Comment lire ces chiffres</strong>
     </div>
     <div class="card-body small">
-        <p class="mb-2"><strong>Qui est etudiant ?</strong> Un membre qui a achete au moins une fois une formule etudiant
+        <p class="mb-2"><strong>Qui est étudiant ?</strong> Un membre qui a acheté au moins une fois une formule étudiant
             ({% for f in formules %}{{ f.plan.name }}{% if not forloop.last %}, {% endif %}{% empty %}aucune pour l'instant{% endfor %}),
-            ou qu'on a rattache a une universite. Ses chiffres vont a l'universite inscrite sur sa fiche etudiant.
-            S'il change d'universite, tout son historique la suit.</p>
+            ou qu'on a rattaché à une université. Ses chiffres vont à l'université inscrite sur sa fiche étudiant.
+            S'il change d'université, tout son historique la suit.</p>
         <dl class="row mb-0">
-            <dt class="col-md-3">Etudiants</dt>
-            <dd class="col-md-9">Tous les etudiants connus de l'universite, sans tenir compte de la periode.</dd>
+            <dt class="col-md-3">Étudiants</dt>
+            <dd class="col-md-9">Tous les étudiants connus de l'université, sans tenir compte de la période.</dd>
             <dt class="col-md-3">Actifs aujourd'hui</dt>
-            <dd class="col-md-9">Etudiants dont un abonnement etudiant couvre la date du jour, non mis en pause. Ce chiffre ne depend pas de la periode choisie.</dd>
-            <dt class="col-md-3">Abonnes sur la periode</dt>
-            <dd class="col-md-9">Etudiants dont un abonnement etudiant couvre au moins un jour de la periode.</dd>
+            <dd class="col-md-9">Étudiants dont un abonnement étudiant couvre la date du jour, non mis en pause. Ce chiffre ne dépend pas de la période choisie.</dd>
+            <dt class="col-md-3">Abonnés sur la période</dt>
+            <dd class="col-md-9">Étudiants dont un abonnement étudiant couvre au moins un jour de la période.</dd>
             <dt class="col-md-3">Nouveaux</dt>
-            <dd class="col-md-9">Etudiants dont le tout premier abonnement etudiant a ete vendu pendant la periode.</dd>
+            <dd class="col-md-9">Étudiants dont le tout premier abonnement étudiant a été vendu pendant la période.</dd>
             <dt class="col-md-3">Abonnements vendus</dt>
-            <dd class="col-md-9">Abonnements etudiant enregistres pendant la periode (date de vente, pas date de debut). Un renouvellement compte comme une vente.</dd>
+            <dd class="col-md-9">Abonnements étudiant enregistrés pendant la période (date de vente, pas date de début). Un renouvellement compte comme une vente.</dd>
             <dt class="col-md-3">Recettes</dt>
-            <dd class="col-md-9">Argent reellement encaisse en caisse pour ces abonnements pendant la periode, converti en francs. Un abonnement offert vaut zero. C'est la meme regle que le rapport financier.</dd>
+            <dd class="col-md-9">Argent réellement encaissé en caisse pour ces abonnements pendant la période, converti en francs. Un abonnement offert vaut zéro. C'est la même règle que le rapport financier.</dd>
             <dt class="col-md-3">Renouvellement</dt>
-            <dd class="col-md-9">Parmi les abonnements etudiant termines pendant la periode (jusqu'a hier), la part dont l'etudiant a repris un abonnement, quelle que soit la formule, au plus tard {{ delai_renouvellement }} jours apres la fin. Un renouvellement en avance compte. Un etudiant dont l'abonnement vient de finir a encore {{ delai_renouvellement }} jours : le taux des dernieres semaines peut encore monter.</dd>
+            <dd class="col-md-9">Parmi les abonnements étudiant terminés pendant la période (jusqu'à hier), la part dont l'étudiant a repris un abonnement, quelle que soit la formule, au plus tard {{ delai_renouvellement }} jours après la fin. Un renouvellement en avance compte. Un étudiant dont l'abonnement vient de finir a encore {{ delai_renouvellement }} jours : le taux des dernières semaines peut encore monter.</dd>
             <dt class="col-md-3">Passages</dt>
-            <dd class="col-md-9">Entrees accordees a ces etudiants pendant la periode. Un deuxieme passage le meme jour (sortie a la voiture, oubli) ne compte pas.</dd>
-            <dt class="col-md-3">Passages / etudiant</dt>
-            <dd class="col-md-9">Passages divises par les etudiants abonnes sur la periode.</dd>
-            <dt class="col-md-3">Carte non verifiee</dt>
-            <dd class="col-md-9">Etudiants rattaches dont personne n'a encore note avoir vu la carte d'etudiant. La carte n'est pas obligatoire : ce chiffre sert a savoir ou en est la verification.</dd>
-            <dt class="col-md-3">Carte expiree</dt>
-            <dd class="col-md-9">Etudiants rattaches dont la date de validite de la carte, si elle a ete saisie, est depassee. Cela ne bloque ni la vente ni l'entree : c'est un rappel pour demander la nouvelle carte. Une carte sans date saisie n'est jamais comptee comme expiree.</dd>
+            <dd class="col-md-9">Entrées accordées à ces étudiants pendant la période. Un deuxième passage le même jour (sortie à la voiture, oubli) ne compte pas.</dd>
+            <dt class="col-md-3">Passages / étudiant</dt>
+            <dd class="col-md-9">Passages divisés par les étudiants abonnés sur la période.</dd>
+            <dt class="col-md-3">Carte non vérifiée</dt>
+            <dd class="col-md-9">Étudiants rattachés dont personne n'a encore noté avoir vu la carte d'étudiant. La carte n'est pas obligatoire : ce chiffre sert à savoir où en est la vérification.</dd>
+            <dt class="col-md-3">Carte expirée</dt>
+            <dd class="col-md-9">Étudiants rattachés dont la date de validité de la carte, si elle a été saisie, est dépassée. Cela ne bloque ni la vente ni l'entrée : c'est un rappel pour demander la nouvelle carte. Une carte sans date saisie n'est jamais comptée comme expirée.</dd>
         </dl>
     </div>
 </div>

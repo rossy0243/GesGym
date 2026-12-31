@@ -13,18 +13,18 @@ class CoachForm(forms.ModelForm):
         required=False,
         choices=[],
         widget=forms.Select(attrs={"class": "form-select"}),
-        label="Specialite",
+        label="Spécialité",
     )
 
     user = forms.ModelChoiceField(
         queryset=User.objects.none(),
         required=False,
         label="Compte utilisateur",
-        empty_label="Aucun compte rattache",
+        empty_label="Aucun compte rattaché",
         widget=forms.Select(attrs={"class": "form-select"}),
         help_text=(
-            "Compte avec lequel ce coach se connectera a son portail. Seuls les "
-            "employes ayant le role coach dans cette salle sont proposes."
+            "Compte avec lequel ce coach se connectera à son portail. Seuls les "
+            "employés ayant le rôle coach dans cette salle sont proposés."
         ),
     )
 
@@ -32,7 +32,7 @@ class CoachForm(forms.ModelForm):
         gym = kwargs.pop("gym", None)
         super().__init__(*args, **kwargs)
         self.fields["user"].queryset = self._selectable_users(gym)
-        choices = [("", "Choisir une specialite")]
+        choices = [("", "Choisir une spécialité")]
         if gym:
             choices.extend(
                 (specialty.name, specialty.name)
@@ -71,13 +71,13 @@ class CoachForm(forms.ModelForm):
         fields = ["name", "phone", "specialty", "is_active", "user"]
         widgets = {
             "name": forms.TextInput(attrs={"class": "form-control", "placeholder": "Nom complet"}),
-            "phone": forms.TextInput(attrs={"class": "form-control", "placeholder": "Telephone"}),
+            "phone": forms.TextInput(attrs={"class": "form-control", "placeholder": "Téléphone"}),
             "is_active": forms.CheckboxInput(attrs={"class": "form-check-input"}),
         }
         labels = {
             "name": "Nom",
-            "phone": "Telephone",
-            "specialty": "Specialite",
+            "phone": "Téléphone",
+            "specialty": "Spécialité",
             "is_active": "Actif",
         }
 
@@ -103,7 +103,7 @@ class GroupCoachingProgramForm(forms.ModelForm):
     coach = forms.ModelChoiceField(
         queryset=Coach.objects.none(),
         widget=forms.Select(attrs={"class": "form-select"}),
-        label="Coach referent",
+        label="Coach référent",
     )
 
     class Meta:
@@ -111,8 +111,8 @@ class GroupCoachingProgramForm(forms.ModelForm):
         fields = ["name", "objective", "description", "coach", "capacity", "is_active"]
         widgets = {
             "name": forms.TextInput(attrs={"class": "form-control", "placeholder": "Ex: Transformation 8 semaines"}),
-            "objective": forms.TextInput(attrs={"class": "form-control", "placeholder": "Ex: Perte de poids, reprise, debutants"}),
-            "description": forms.Textarea(attrs={"class": "form-control", "rows": 4, "placeholder": "Decris le programme et ce que les membres vont y trouver."}),
+            "objective": forms.TextInput(attrs={"class": "form-control", "placeholder": "Ex: Perte de poids, reprise, débutants"}),
+            "description": forms.Textarea(attrs={"class": "form-control", "rows": 4, "placeholder": "Décris le programme et ce que les membres vont y trouver."}),
             "capacity": forms.NumberInput(attrs={"class": "form-control", "min": 1}),
             "is_active": forms.CheckboxInput(attrs={"class": "form-check-input"}),
         }
@@ -120,8 +120,8 @@ class GroupCoachingProgramForm(forms.ModelForm):
             "name": "Nom du programme",
             "objective": "Objectif",
             "description": "Description",
-            "coach": "Coach referent",
-            "capacity": "Capacite",
+            "coach": "Coach référent",
+            "capacity": "Capacité",
             "is_active": "Actif",
         }
 
@@ -142,7 +142,7 @@ class CoachingFollowUpForm(forms.ModelForm):
                 attrs={
                     "class": "form-control",
                     "rows": 4,
-                    "placeholder": "Resume rapidement ce qui a ete fait, constate ou decide.",
+                    "placeholder": "Résume rapidement ce qui a été fait, constaté ou décidé.",
                 }
             ),
             "next_action": forms.TextInput(
@@ -155,7 +155,7 @@ class CoachingFollowUpForm(forms.ModelForm):
         }
         labels = {
             "interaction_type": "Type d'action",
-            "summary": "Resume du suivi",
+            "summary": "Résumé du suivi",
             "next_action": "Prochaine action",
             "next_follow_up_at": "Date de relance",
         }
@@ -186,17 +186,17 @@ class CoachingFeedbackForm(forms.ModelForm):
                 attrs={
                     "class": "form-control",
                     "rows": 3,
-                    "placeholder": "Qu'est-ce qui vous a aide ou qu'est-ce qu'on peut ameliorer ?",
+                    "placeholder": "Qu'est-ce qui vous a aidé ou qu'est-ce qu'on peut améliorer ?",
                 }
             ),
             "wants_contact": forms.CheckboxInput(attrs={"class": "form-check-input"}),
         }
         labels = {
             "overall_rating": "Satisfaction globale",
-            "listening_rating": "Ecoute",
-            "clarity_rating": "Clarte des conseils",
+            "listening_rating": "Écoute",
+            "clarity_rating": "Clarté des conseils",
             "motivation_rating": "Motivation transmise",
             "availability_rating": "Disponibilite / suivi",
             "comment": "Commentaire",
-            "wants_contact": "Je souhaite etre recontacte",
+            "wants_contact": "Je souhaite être recontacté",
         }

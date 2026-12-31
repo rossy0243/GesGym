@@ -324,7 +324,7 @@ def render_member_card_png(member):
     photo = _open_image(member.photo)
     full_name = f"{member.first_name or ''} {member.last_name or ''}".strip() or "Membre"
     member_number = f"MEM-{member.id:05d}" if member.id else "-"
-    username = member.user.username if getattr(member, "user", None) else "Non defini"
+    username = member.user.username if getattr(member, "user", None) else "Non défini"
     organization_name = (organization.name if organization else "Organisation").upper()
 
     card = Image.new("RGBA", (CARD_WIDTH, CARD_HEIGHT), (0, 0, 0, 0))
@@ -430,7 +430,7 @@ def render_member_card_png(member):
     draw.rectangle((60, 548, 660, 550), fill=(255, 255, 255, 54))
     draw_readable_text(
         (60, 582),
-        "Carte personnelle - acces reserve au membre identifie.",
+        "Carte personnelle - accès réservé au membre identifié.",
         _font(18, bold=True),
         (255, 255, 255, 190),
     )

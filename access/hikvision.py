@@ -57,7 +57,7 @@ class HikvisionError(Exception):
 
 
 class HikvisionAuthError(HikvisionError):
-    """Identifiants refuses par le lecteur."""
+    """Identifiants refusés par le lecteur."""
 
 
 class HikvisionUnreachable(HikvisionError):
@@ -76,10 +76,10 @@ CODES_PASSERELLE = frozenset(
 # Le tunnel numerote ses propres pannes dans le corps de la reponse. Les citer
 # tels quels - "error code: 1033" - n'aide personne : on les nomme.
 MOTIFS_TUNNEL = {
-    "1033": "le tunnel n'est pas demarre sur le poste de la salle",
-    "1016": "le tunnel ne sait pas ou joindre le lecteur (adresse introuvable)",
+    "1033": "le tunnel n'est pas démarré sur le poste de la salle",
+    "1016": "le tunnel ne sait pas où joindre le lecteur (adresse introuvable)",
     "1000": "le tunnel refuse cette adresse",
-    "1010": "le tunnel a refuse la signature du client",
+    "1010": "le tunnel a refusé la signature du client",
 }
 
 
@@ -97,9 +97,9 @@ def _erreur_http(code, chemin, exc):
         corps = _corps_erreur(exc)
         motif = _motif_tunnel(corps)
         return HikvisionUnreachable(
-            f"le terminal n'a pas repondu (HTTP {code} rendu par le tunnel)"
+            f"le terminal n'a pas répondu (HTTP {code} rendu par le tunnel)"
             + (f" : {motif}." if motif else ".")
-            + " Verifiez que le terminal est allume et que le tunnel tourne."
+            + " Vérifiez que le terminal est allumé et que le tunnel tourne."
         )
     return HikvisionError(f"HTTP {code} sur {chemin} : {_corps_erreur(exc)}")
 
@@ -375,7 +375,7 @@ class HikvisionClient:
             except urllib.error.HTTPError as retry_exc:
                 if retry_exc.code == 401:
                     raise HikvisionAuthError(
-                        "Identifiants refuses par le lecteur."
+                        "Identifiants refusés par le lecteur."
                     ) from retry_exc
                 raise _erreur_http(retry_exc.code, path, retry_exc) from retry_exc
             except urllib.error.URLError as retry_exc:
@@ -383,7 +383,7 @@ class HikvisionClient:
         except urllib.error.URLError as exc:
             raise HikvisionUnreachable(str(exc.reason)) from exc
         except (socket.timeout, TimeoutError) as exc:
-            raise HikvisionUnreachable("Delai d'attente depasse.") from exc
+            raise HikvisionUnreachable("Délai d'attente dépassé.") from exc
 
     def device_info(self):
         """Modele, numero de serie, firmware et nom du lecteur."""
@@ -391,7 +391,7 @@ class HikvisionClient:
         try:
             root = ET.fromstring(payload)
         except ET.ParseError as exc:
-            raise HikvisionError("Reponse deviceInfo illisible.") from exc
+            raise HikvisionError("Réponse deviceInfo illisible.") from exc
 
         def value(tag):
             node = root.find(f"{{*}}{tag}")
@@ -441,7 +441,7 @@ class HikvisionClient:
         try:
             return json.loads(brut) if brut.strip() else {}
         except json.JSONDecodeError as exc:
-            raise HikvisionError(f"Reponse illisible sur {path} : {brut[:200]}") from exc
+            raise HikvisionError(f"Réponse illisible sur {path} : {brut[:200]}") from exc
 
     def user_count(self):
         """Nombre de fiches et de visages enregistres sur le lecteur."""
@@ -635,7 +635,7 @@ class HikvisionClient:
             payload={"FPID": [{"value": str(employee_no)}]},
         )
 
-    # --- Messages affiches sur l'ecran du lecteur ---------------------------
+    # --- Messages affichés sur l'ecran du lecteur ---------------------------
     #
     # Le terminal affiche trois phrases courtes selon l'issue de la lecture.
     # Il ne sait pas les colorer : c'est du texte simple, seize caracteres au
@@ -669,13 +669,13 @@ class HikvisionClient:
             contenu = (messages.get(type_message) or "").strip()
             if len(contenu) > self.PROMPT_LONGUEUR_MAX:
                 raise HikvisionError(
-                    f"Message trop long pour l'ecran du lecteur : "
-                    f"{self.PROMPT_LONGUEUR_MAX} caracteres au maximum."
+                    f"Message trop long pour l'écran du lecteur : "
+                    f"{self.PROMPT_LONGUEUR_MAX} caractères au maximum."
                 )
             liste.append({
                 "promptType": type_message,
                 # Un tiret tient lieu de vide : le materiel refuse une chaine
-                # vide, et le contenu ne s'affiche pas quand c'est desactive.
+                # vide, et le contenu ne s'affiche pas quand c'est désactivé.
                 "promptContent": contenu or "-",
             })
 
@@ -706,12 +706,12 @@ class HikvisionClient:
             return self._opener().open(request, timeout=self.timeout).read()
         except urllib.error.HTTPError as exc:
             if exc.code == 401:
-                raise HikvisionAuthError("Identifiants refuses par le lecteur.") from exc
+                raise HikvisionAuthError("Identifiants refusés par le lecteur.") from exc
             raise _erreur_http(exc.code, path, exc) from exc
         except urllib.error.URLError as exc:
             raise HikvisionUnreachable(str(exc.reason)) from exc
         except (socket.timeout, TimeoutError) as exc:
-            raise HikvisionUnreachable("Delai d'attente depasse.") from exc
+            raise HikvisionUnreachable("Délai d'attente dépassé.") from exc
 
     def capture_face(self, infrared=False):
         """
@@ -740,8 +740,8 @@ class HikvisionClient:
             # Pas d'image : le lecteur explique pourquoi dans la partie texte.
             texte = " ".join(donnees.decode("utf-8", "replace").split())
             raise HikvisionError(
-                "Le lecteur n'a renvoye aucune image. "
-                f"Reponse : {texte[:300] or '(vide)'}"
+                "Le lecteur n'a renvoyé aucune image. "
+                f"Réponse : {texte[:300] or '(vide)'}"
             )
 
         return donnees[debut : fin + len(JPEG_FIN)]
@@ -776,12 +776,12 @@ class HikvisionClient:
         if len(chemin) > URL_LONGUEUR_MAX:
             raise HikvisionError(
                 f"Chemin de notification trop long pour le lecteur "
-                f"({len(chemin)} caracteres, maximum {URL_LONGUEUR_MAX})."
+                f"({len(chemin)} caractères, maximum {URL_LONGUEUR_MAX})."
             )
         if len(hote) > HOTE_LONGUEUR_MAX:
             raise HikvisionError(
-                f"Nom d'hote trop long pour le lecteur ({len(hote)} "
-                f"caracteres, maximum {HOTE_LONGUEUR_MAX})."
+                f"Nom d'hôte trop long pour le lecteur ({len(hote)} "
+                f"caractères, maximum {HOTE_LONGUEUR_MAX})."
             )
 
         # Une adresse IP et un nom de domaine ne se declarent pas de la meme

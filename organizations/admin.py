@@ -48,9 +48,9 @@ class OrganizationAdmin(admin.ModelAdmin):
     search_fields = ("name", "slug", "email", "phone")
     prepopulated_fields = {"slug": ("name",)}
     fieldsets = (
-        ("Identite", {"fields": ("name", "slug", "subscription_pack", "logo", "is_active")}),
-        ("Coordonnees", {"fields": ("address", "city", "phone", "whatsapp_number", "email", "opening_hours")}),
-        ("Reseaux sociaux", {"fields": ("facebook_url", "instagram_url", "tiktok_url")}),
+        ("Identité", {"fields": ("name", "slug", "subscription_pack", "logo", "is_active")}),
+        ("Coordonnées", {"fields": ("address", "city", "phone", "whatsapp_number", "email", "opening_hours")}),
+        ("Réseaux sociaux", {"fields": ("facebook_url", "instagram_url", "tiktok_url")}),
         (
             "Page vitrine publique",
             {
@@ -106,22 +106,22 @@ class OrganizationAdmin(admin.ModelAdmin):
             messages.SUCCESS,
         )
 
-    @admin.action(description="Basculer les organisations selectionnees vers le Pack Club")
+    @admin.action(description="Basculer les organisations sélectionnées vers le Pack Club")
     def switch_to_club_pack(self, request, queryset):
         self._switch_pack(
             request,
             queryset,
             PACK_CLUB,
-            "{organizations} organisation(s) basculee(s) vers le Pack Club, {gyms} gym(s) resynchronise(s).",
+            "{organizations} organisation(s) basculée(s) vers le Pack Club, {gyms} gym(s) resynchronise(s).",
         )
 
-    @admin.action(description="Basculer les organisations selectionnees vers le Pack Premium")
+    @admin.action(description="Basculer les organisations sélectionnées vers le Pack Premium")
     def switch_to_premium_pack(self, request, queryset):
         self._switch_pack(
             request,
             queryset,
             PACK_PREMIUM,
-            "{organizations} organisation(s) basculee(s) vers le Pack Premium, {gyms} gym(s) resynchronise(s).",
+            "{organizations} organisation(s) basculée(s) vers le Pack Premium, {gyms} gym(s) resynchronise(s).",
         )
 
 
@@ -153,17 +153,17 @@ class GymAdmin(admin.ModelAdmin):
 
     active_modules_count.short_description = "Modules actifs"
 
-    @admin.action(description="Activer tous les modules V1 sur les gyms selectionnes")
+    @admin.action(description="Activer tous les modules V1 sur les gyms sélectionnés")
     def activate_all_modules(self, request, queryset):
         for gym in queryset:
             ensure_default_gym_modules(gym)
             gym.modules.update(is_active=True)
-        self.message_user(request, "Tous les modules V1 ont ete actives.", messages.SUCCESS)
+        self.message_user(request, "Tous les modules V1 ont été activés.", messages.SUCCESS)
 
-    @admin.action(description="Desactiver tous les modules sur les gyms selectionnes")
+    @admin.action(description="Désactiver tous les modules sur les gyms sélectionnés")
     def deactivate_all_modules(self, request, queryset):
         GymModule.objects.filter(gym__in=queryset).update(is_active=False)
-        self.message_user(request, "Tous les modules ont ete desactives.", messages.WARNING)
+        self.message_user(request, "Tous les modules ont été désactivés.", messages.WARNING)
 
 
 @admin.register(GymModule)

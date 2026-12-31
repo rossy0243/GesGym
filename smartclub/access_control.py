@@ -2,7 +2,7 @@
 Matrice centrale des permissions par role.
 
 Les vues restent protegees cote serveur; les templates utilisent les memes
-flags pour masquer la navigation non autorisee.
+flags pour masquer la navigation non autorisée.
 """
 
 DASHBOARD_ROLES = frozenset({"owner", "manager"})
@@ -53,7 +53,7 @@ PRE_REGISTRATION_LINK_ROLES = frozenset({"owner", "manager", "commercial"})
 # maintenance, qui reste au proprietaire et au gerant.
 SETTINGS_GYM_CONTACT_ROLES = frozenset({"owner", "manager", "commercial"})
 
-# Vitrine publique : pied de page, accroches, photos, questions frequentes.
+# Vitrine publique : pied de page, accroches, photos, questions fréquentes.
 # Separee de l'identite de l'organisation, que seul le proprietaire renomme.
 SETTINGS_LANDING_ROLES = frozenset({"owner", "commercial"})
 

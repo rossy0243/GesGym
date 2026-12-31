@@ -12,7 +12,7 @@
     <div class="d-flex gap-2">
         <div class="card border-0 shadow-sm">
             <div class="card-body py-2 px-3">
-                <span class="d-block text-muted small">Envoyes</span>
+                <span class="d-block text-muted small">Envoyés</span>
                 <strong>{{ sent_count }}</strong>
             </div>
         </div>
@@ -41,7 +41,7 @@
                     <div class="mb-3">
                         <label class="form-label" for="{{ form.target.id_for_label }}">{{ form.target.label }}</label>
                         {{ form.target }}
-                        <small class="text-muted d-block mt-1">Pour une campagne simple: actifs, expires, suspendus ou tout le monde.</small>
+                        <small class="text-muted d-block mt-1">Pour une campagne simple: actifs, expirés, suspendus ou tout le monde.</small>
                         {% for error in form.target.errors %}
                             <div class="invalid-feedback d-block">{{ error }}</div>
                         {% endfor %}
@@ -50,7 +50,7 @@
                     <div class="mb-3">
                         <label class="form-label" for="{{ form.member.id_for_label }}">{{ form.member.label }}</label>
                         {{ form.member }}
-                        <small class="text-muted d-block mt-1">Obligatoire seulement si l'audience est "Un membre precis".</small>
+                        <small class="text-muted d-block mt-1">Obligatoire seulement si l'audience est "Un membre précis".</small>
                         {% for error in form.member.errors %}
                             <div class="invalid-feedback d-block">{{ error }}</div>
                         {% endfor %}
@@ -97,8 +97,8 @@
 
         <div class="card border-0 shadow-sm">
             <div class="card-header bg-white border-0 pb-0">
-                <h5 class="mb-1">Historique recent</h5>
-                <p class="text-muted small mb-0">Vue par campagne d'envoi pour eviter une liste interminable quand vous contactez beaucoup de membres.</p>
+                <h5 class="mb-1">Historique récent</h5>
+                <p class="text-muted small mb-0">Vue par campagne d'envoi pour éviter une liste interminable quand vous contactez beaucoup de membres.</p>
             </div>
             <div class="card-body">
                 <div class="d-grid gap-3">
@@ -129,17 +129,17 @@
                                     <div class="d-flex gap-2">
                                         {% if not batch.is_cancelled %}
                                         <form method="post" action="{% url 'notifications:cancel_message_batch' batch.batch_id %}"
-                                              onsubmit="return confirm('Annuler cet envoi ? Il disparaitra de la boite de reception des {{ batch.total_count }} membre(s) concernes, mais restera dans votre historique.');">
+                                              onsubmit="return confirm('Annuler cet envoi ? Il disparaîtra de la boîte de réception des {{ batch.total_count }} membre(s) concernés, mais restera dans votre historique.');">
                                             {% csrf_token %}
                                             <button type="submit" class="btn btn-sm btn-outline-warning"
-                                                    title="Retire le message des boites de reception">
+                                                    title="Retire le message des boîtes de réception">
                                                 <span class="material-icons me-1" style="font-size:15px;">undo</span>
                                                 Annuler l'envoi
                                             </button>
                                         </form>
                                         {% endif %}
                                         <form method="post" action="{% url 'notifications:delete_message_batch' batch.batch_id %}"
-                                              onsubmit="return confirm('Supprimer definitivement cet envoi ? Il disparaitra aussi de votre historique, cette action est irreversible.');">
+                                              onsubmit="return confirm('Supprimer définitivement cet envoi ? Il disparaîtra aussi de votre historique, cette action est irréversible.');">
                                             {% csrf_token %}
                                             <button type="submit" class="btn btn-sm btn-outline-danger"
                                                     title="Efface l'envoi, y compris de l'historique">
@@ -152,7 +152,7 @@
                                 </div>
                             </div>
 
-                            <div class="small text-muted mb-2">Apercu des destinataires</div>
+                            <div class="small text-muted mb-2">Aperçu des destinataires</div>
                             <div class="d-flex flex-wrap gap-2">
                                 {% for member_name in batch.preview_members %}
                                     <span class="badge rounded-pill text-bg-light border">{{ member_name }}</span>
@@ -206,7 +206,7 @@
                     {% empty %}
                         <div class="text-center text-muted py-5">
                             <span class="material-icons d-block mb-2" style="font-size: 42px;">forum</span>
-                            Aucun message envoye pour le moment.
+                            Aucun message envoyé pour le moment.
                         </div>
                     {% endfor %}
                 </div>

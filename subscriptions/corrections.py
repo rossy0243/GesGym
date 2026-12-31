@@ -9,7 +9,7 @@ La formule, elle, porte un prix. Un gerant qui vend une annuelle a la place
 d'une mensuelle a inscrit une recette que personne n'a versee : le montant
 n'est pas saisi, il vient de la formule. Corriger la formule demande donc de
 corriger aussi les comptes, sans jamais reecrire la vente d'origine - elle a
-ete comptee dans sa journee, et cette journee a peut-etre ete contre-signee.
+ete comptee dans sa journee, et cette journee a peut-être ete contre-signee.
 
 Ce module ne connait donc que deux gestes : **corriger une periode** et
 **corriger une formule**. Annuler une vente en est un troisieme, ou l'argent
@@ -67,25 +67,25 @@ def corriger(subscription, nouveau_debut, motif, par, acquitte=False):
     jamais touche.
 
     ``acquitte`` vaut vrai quand c'est le proprietaire qui corrige : il n'a pas
-    a s'accuser reception a lui-meme.
+    a s'accuser reception a lui-même.
     """
     motif = (motif or "").strip()
     if not motif:
         raise ValidationError(
-            "Le motif est obligatoire : c'est ce que le proprietaire lira."
+            "Le motif est obligatoire : c'est ce que le propriétaire lira."
         )
 
     if nouveau_debut is None:
-        raise ValidationError("La nouvelle date de debut est obligatoire.")
+        raise ValidationError("La nouvelle date de début est obligatoire.")
 
     if subscription.plan is None:
         raise ValidationError(
-            "Cet abonnement n'a plus de formule : sa duree est inconnue."
+            "Cet abonnement n'a plus de formule : sa durée est inconnue."
         )
 
     # Pas de plafond. Il protegeait contre un gerant qui deplacerait une periode
     # a repetition ; la correction est desormais reservee au proprietaire, qui
-    # ne se controle pas lui-meme, et ce risque a disparu avec le geste.
+    # ne se controle pas lui-même, et ce risque a disparu avec le geste.
 
     nouvelle_fin = fin_de_periode(nouveau_debut, subscription.plan.duration_days)
 
@@ -94,13 +94,13 @@ def corriger(subscription, nouveau_debut, motif, par, acquitte=False):
     # Le « corriger » a la meme date lui retirerait ce jour sans rien reparer.
     if nouveau_debut == subscription.start_date:
         raise ValidationError(
-            "Cette date est deja celle de l'abonnement : rien a corriger."
+            "Cette date est déjà celle de l'abonnement : rien à corriger."
         )
 
     voisin = _chevauchement(subscription, nouveau_debut, nouvelle_fin)
     if voisin is not None:
         raise ValidationError(
-            f"Cette periode chevauche un autre abonnement du membre, "
+            f"Cette période chevauche un autre abonnement du membre, "
             f"du {voisin.start_date:%d/%m/%Y} au {voisin.end_date:%d/%m/%Y}."
         )
 
@@ -215,18 +215,18 @@ def corriger_formule(subscription, nouveau_plan, motif, par, acquitte=False):
     motif = (motif or "").strip()
     if not motif:
         raise ValidationError(
-            "Le motif est obligatoire : c'est ce que le proprietaire lira."
+            "Le motif est obligatoire : c'est ce que le propriétaire lira."
         )
 
     if nouveau_plan is None:
         raise ValidationError("La nouvelle formule est obligatoire.")
 
     if nouveau_plan.gym_id != subscription.gym_id:
-        raise ValidationError("Cette formule appartient a une autre salle.")
+        raise ValidationError("Cette formule appartient à une autre salle.")
 
     if subscription.plan_id == nouveau_plan.id:
         raise ValidationError(
-            "C'est deja la formule de cet abonnement : rien a corriger."
+            "C'est déjà la formule de cet abonnement : rien à corriger."
         )
 
     nouvelle_fin = fin_de_periode(subscription.start_date, nouveau_plan.duration_days)
@@ -234,7 +234,7 @@ def corriger_formule(subscription, nouveau_plan, motif, par, acquitte=False):
     voisin = _chevauchement(subscription, subscription.start_date, nouvelle_fin)
     if voisin is not None:
         raise ValidationError(
-            f"Cette periode chevauche un autre abonnement du membre, "
+            f"Cette période chevauche un autre abonnement du membre, "
             f"du {voisin.start_date:%d/%m/%Y} au {voisin.end_date:%d/%m/%Y}."
         )
 
@@ -268,7 +268,7 @@ def corriger_formule(subscription, nouveau_plan, motif, par, acquitte=False):
     trace.save()
 
     # Le lecteur porte ses propres dates : sans cela, une formule raccourcie
-    # ouvrirait encore la porte jusqu'a la prochaine synchronisation.
+    # ouvrirait encore la porte jusqu'à la prochaine synchronisation.
     from access import enrollment
 
     enrollment.propager(subscription.member)

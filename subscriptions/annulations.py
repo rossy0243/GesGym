@@ -7,10 +7,10 @@ arrete un abonnement reellement vendu et reellement paye : une partie de
 l'argent, ou sa totalite, ou rien, revient au membre.
 
 Ce qui ne bouge jamais : la vente d'origine. Elle a ete comptee dans sa
-journee, et cette journee a peut-etre ete contre-signee. Le remboursement est
+journee, et cette journee a peut-être ete contre-signee. Le remboursement est
 une ligne de plus, datee du jour ou il est verse, rattachee a la vente qu'il
 rend. Les rapports la deduisent des encaissements de ce jour-la, sans la
-compter comme une depense : la salle n'a rien achete.
+compter comme une dépense : la salle n'a rien achete.
 """
 
 from dataclasses import dataclass, field
@@ -69,7 +69,7 @@ def remboursement_propose(subscription, aujourd_hui=None):
     """
     Le prorata des jours non consommes, arrondi au franc.
 
-    C'est une proposition : l'administrateur peut rendre moins, jusqu'a zero.
+    C'est une proposition : l'administrateur peut rendre moins, jusqu'à zero.
     Il ne peut pas rendre plus que ``montant_encaisse``.
     """
     encaisse = montant_encaisse(subscription)
@@ -96,9 +96,9 @@ def _montant(valeur):
     try:
         montant = Decimal(str(valeur).replace(" ", "").replace(",", "."))
     except Exception as exc:
-        raise ValidationError("Le montant rembourse est invalide.") from exc
+        raise ValidationError("Le montant remboursé est invalide.") from exc
     if not montant.is_finite():
-        raise ValidationError("Le montant rembourse est invalide.")
+        raise ValidationError("Le montant remboursé est invalide.")
     return montant.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
@@ -124,20 +124,20 @@ def annuler(subscription, motif, par, montant_rembourse=None, methode=None):
     motif = (motif or "").strip()
     if not motif:
         raise ValidationError(
-            "Le motif est obligatoire : c'est ce que le proprietaire relira."
+            "Le motif est obligatoire : c'est ce que le propriétaire relira."
         )
 
     if subscription.is_cancelled:
-        raise ValidationError("Cet abonnement est deja annule.")
+        raise ValidationError("Cet abonnement est déjà annulé.")
 
     montant = _montant(montant_rembourse)
     if montant < 0:
-        raise ValidationError("Le montant rembourse ne peut pas etre negatif.")
+        raise ValidationError("Le montant remboursé ne peut pas être négatif.")
 
     plafond = montant_encaisse(subscription)
     if montant > plafond:
         raise ValidationError(
-            f"On ne peut pas rendre plus que ce qui a ete encaisse pour cet "
+            f"On ne peut pas rendre plus que ce qui a été encaissé pour cet "
             f"abonnement : {plafond:.0f} CDF au maximum."
         )
 
@@ -147,14 +147,14 @@ def annuler(subscription, motif, par, montant_rembourse=None, methode=None):
         vente = _ventes(subscription).last()
         methode = methode or (vente.method if vente else CashRegister.CASH_METHOD)
         if methode not in dict(Payment.PAYMENT_METHODS):
-            raise ValidationError("Methode de remboursement inconnue.")
+            raise ValidationError("Méthode de remboursement inconnue.")
 
         caisse = caisse_cible(subscription.gym, par)
         if methode == CashRegister.CASH_METHOD and caisse.expected_total() < montant:
             raise ValidationError(
                 f"Le tiroir de la caisse {caisse} ne contient que "
                 f"{caisse.expected_total():.0f} CDF : impossible de rendre "
-                f"{montant:.0f} CDF en especes."
+                f"{montant:.0f} CDF en espèces."
             )
 
         resultat.remboursement = record_payment(
@@ -200,7 +200,7 @@ def annuler(subscription, motif, par, montant_rembourse=None, methode=None):
     )
 
     # Le lecteur porte ses propres dates : sans cela, la porte s'ouvrirait
-    # encore jusqu'a la prochaine synchronisation.
+    # encore jusqu'à la prochaine synchronisation.
     enrollment.propager(subscription.member)
 
     return resultat

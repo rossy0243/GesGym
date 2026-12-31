@@ -385,7 +385,7 @@ class AccountingReportExportTests(TestCase):
         content = response.content.decode("utf-8")
 
         self.assertIn("Rapport comptable GesGym", content)
-        self.assertIn("Compte debit", content)
+        self.assertIn("Compte débit", content)
         self.assertIn("5710 - Caisse", content)
         self.assertIn("7060 - Ventes abonnements", content)
         self.assertIn("6280 - Charges diverses", content)
@@ -414,7 +414,7 @@ class AccountingReportExportTests(TestCase):
             journal = archive.read("xl/worksheets/sheet2.xml").decode("utf-8")
 
         self.assertIn("Abonnement Alice", journal)
-        self.assertIn("Compte debit", journal)
+        self.assertIn("Compte débit", journal)
         self.assertNotIn("Other Tenant Subscription", journal)
 
     def test_report_page_uses_selected_gym_and_shows_accounting_summary(self):
@@ -422,7 +422,7 @@ class AccountingReportExportTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         content = response.content.decode("utf-8")
-        self.assertIn("Synthese du fichier comptable", content)
+        self.assertIn("Synthèse du fichier comptable", content)
         self.assertIn("Alice", content)
         self.assertNotIn("Other Tenant Subscription", content)
 
@@ -521,7 +521,7 @@ class AccountingReportExportTests(TestCase):
                         "Aujourd'hui ou demain",
                         "Dans 2 a 7 jours",
                         "Dans 8 a 15 jours",
-                        "Au-dela de 15 jours",
+                        "Au-delà de 15 jours",
                     ],
                 )
 
@@ -644,7 +644,7 @@ class AccountingReportExportTests(TestCase):
             type="in",
             category="subscription",
             status="success",
-            description="Paiement dans la periode",
+            description="Paiement dans la période",
             created_by=self.owner,
         )
         Payment.objects.filter(pk=in_period_payment.pk).update(created_at=timezone.now())
@@ -659,7 +659,7 @@ class AccountingReportExportTests(TestCase):
             type="in",
             category="subscription",
             status="success",
-            description="Paiement hors periode",
+            description="Paiement hors période",
             created_by=self.owner,
         )
         Payment.objects.filter(pk=old_payment.pk).update(created_at=timezone.now() - timedelta(days=90))
@@ -700,7 +700,7 @@ class AccountingReportExportTests(TestCase):
 
         row = next(row for row in report["rows"] if row["reference"] == self.register_a.session_code)
         self.assertIn("Ouverture", row["description"])
-        self.assertIn("Solde theorique", row["description"])
+        self.assertIn("Solde théorique", row["description"])
         self.assertEqual(row["amount_cdf"], Decimal("24000.00"))
 
     def test_dashboard_excludes_future_subscriptions_from_active_metrics(self):
@@ -763,7 +763,7 @@ class AccountingReportExportTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         content = response.content.decode("utf-8")
-        self.assertIn("Apercu du rapport personnalise", content)
+        self.assertIn("Aperçu du rapport personnalisé", content)
         self.assertIn("Abonnement Alice", content)
         self.assertIn("Achat fournitures", content)
         self.assertNotIn("Other Tenant Subscription", content)
@@ -773,9 +773,9 @@ class AccountingReportExportTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         content = response.content.decode("utf-8")
-        self.assertIn("Synthese RH", content)
+        self.assertIn("Synthèse RH", content)
         self.assertIn("Alice RH", content)
-        self.assertIn("Retenues salarie", content)
+        self.assertIn("Retenues salarié", content)
         self.assertIn("Cotis. employeur", content)
 
     def test_custom_report_preview_supports_payroll_dataset(self):
@@ -811,7 +811,7 @@ class AccountingReportExportTests(TestCase):
         self.assertEqual(response.status_code, 200)
         content = response.content.decode("utf-8")
         self.assertIn("Regroupement : Par jour", content)
-        self.assertIn(f"Synthese RH - Du 01/{timezone.localdate():%m/%Y} au {timezone.localdate():%d/%m/%Y}", content)
+        self.assertIn(f"Synthèse RH - Du 01/{timezone.localdate():%m/%Y} au {timezone.localdate():%d/%m/%Y}", content)
 
     def test_custom_report_export_is_scoped_to_current_gym(self):
         response = self.client.get(
@@ -827,7 +827,7 @@ class AccountingReportExportTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         content = response.content.decode("utf-8")
-        self.assertIn("Rapport personnalise GesGym", content)
+        self.assertIn("Rapport personnalisé GesGym", content)
         self.assertIn("Abonnement Alice", content)
         self.assertIn("Achat fournitures", content)
         self.assertNotIn("Other Tenant Subscription", content)
@@ -856,7 +856,7 @@ class AccountingReportExportTests(TestCase):
             self.assertIn("xl/worksheets/sheet1.xml", names)
             sheet = archive.read("xl/worksheets/sheet1.xml").decode("utf-8")
 
-        self.assertIn("Rapport personnalise GesGym", sheet)
+        self.assertIn("Rapport personnalisé GesGym", sheet)
         self.assertIn("Abonnement Alice", sheet)
         self.assertNotIn("Other Tenant Subscription", sheet)
 
@@ -897,7 +897,7 @@ class AccountingReportExportTests(TestCase):
         self.assertNotEqual(employee_role.role, "owner")
         self.assertTrue(employee_role.user.force_password_change)
         self.assertTrue(employee_role.user.check_password("EmployeeTemp123!"))
-        self.assertContains(response, "Identifiants du nouvel employe")
+        self.assertContains(response, "Identifiants du nouvel employé")
         self.assertContains(response, employee_role.user.username)
         self.assertContains(response, "EmployeeTemp123!")
         self.assertTrue(
@@ -921,7 +921,7 @@ class AccountingReportExportTests(TestCase):
         response = self.client.get(reverse("core:settings"), {"tab": "employees", "edit_role": role.id})
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Modifier un employe interne")
+        self.assertContains(response, "Modifier un employé interne")
         self.assertContains(response, "settings-edit")
         self.assertContains(response, 'value="Old"', html=False)
         self.assertContains(response, "Enregistrer les modifications")
@@ -1117,16 +1117,16 @@ class AccountingReportExportTests(TestCase):
         self.assertEqual(response.status_code, 200)
         content = response.content.decode("utf-8")
         self.assertIn("Paramètres", content)
-        self.assertIn("Gerer l'organisation", content)
-        self.assertIn("Utilisateurs & roles", content)
-        self.assertIn("Journal d'activite sensible", content)
+        self.assertIn("Gérer l'organisation", content)
+        self.assertIn("Utilisateurs & rôles", content)
+        self.assertIn("Journal d'activité sensible", content)
 
     def test_settings_can_update_organization_and_log_activity(self):
         response = self.client.post(
             reverse("core:settings"),
             {
                 "action": "organization",
-                "name": "Org A Updated",
+                "name": "Org À Updated",
                 "address": "1 Avenue Test",
                 "phone": "+243900000000",
                 "email": "org@example.com",
@@ -1136,7 +1136,7 @@ class AccountingReportExportTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response["Location"], f"{reverse('core:settings')}?tab=organization")
         self.org_a.refresh_from_db()
-        self.assertEqual(self.org_a.name, "Org A Updated")
+        self.assertEqual(self.org_a.name, "Org À Updated")
         self.assertEqual(self.org_a.email, "org@example.com")
         self.assertTrue(
             SensitiveActivityLog.objects.filter(
@@ -1280,8 +1280,8 @@ class RoleAccessMatrixTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         content = response.content.decode("utf-8")
-        self.assertIn("Utilisateurs & roles", content)
-        self.assertNotIn("Gerer l'organisation", content)
+        self.assertIn("Utilisateurs & rôles", content)
+        self.assertNotIn("Gérer l'organisation", content)
 
     def test_manager_cannot_create_employee_for_another_gym(self):
         self.client.force_login(self.manager)
@@ -1443,7 +1443,7 @@ class RoleAccessMatrixTests(TestCase):
             {
                 "action": "employee_update",
                 "role_id": role.id,
-                "first_name": "Reception",
+                "first_name": "Réception",
                 "last_name": "New",
                 "email": "reception-new@example.com",
                 "gym": self.gym.id,
@@ -1455,7 +1455,7 @@ class RoleAccessMatrixTests(TestCase):
         self.assertRedirects(response, f"{reverse('core:settings')}?tab=employees", fetch_redirect_response=False)
         employee.refresh_from_db()
         role.refresh_from_db()
-        self.assertEqual(employee.first_name, "Reception")
+        self.assertEqual(employee.first_name, "Réception")
         self.assertEqual(employee.email, "reception-new@example.com")
         self.assertEqual(role.role, "reception")
 
@@ -1852,7 +1852,7 @@ class AccountingReportCoverageMatrixTests(TestCase):
     def test_report_period_matrix_returns_expected_windows(self):
         # Toutes les periodes s'arretent au jour courant : un rapport ne couvre
         # pas des journees a venir. Seule une periode personnalisee peut aller
-        # au-dela, l'utilisateur l'ayant explicitement demandee.
+        # au-delà, l'utilisateur l'ayant explicitement demandee.
         expectations = {
             "today": (date(2026, 5, 21), date(2026, 5, 21), "today"),
             "yesterday": (date(2026, 5, 20), date(2026, 5, 20), "yesterday"),
@@ -1935,7 +1935,7 @@ class AccountingReportCoverageMatrixTests(TestCase):
         expected_dataset_labels = {
             "transactions": "Transaction POS",
             "members": "Membre",
-            "access": "Acces",
+            "access": "Accès",
             "subscriptions": "Abonnement",
             "registers": "Session de caisse",
         }
@@ -2630,7 +2630,7 @@ class SettingsRefusalAuditTests(TestCase):
             {
                 "action": "employee_create",
                 "first_name": "Nouveau",
-                "last_name": "Gerant",
+                "last_name": "Gérant",
                 "email": "nouveau@refus.test",
                 "phone": "+243920000001",
                 "role": "manager",
@@ -2639,8 +2639,8 @@ class SettingsRefusalAuditTests(TestCase):
         )
 
         errors = response.context["employee_form"].errors["role"]
-        self.assertIn("Vous ne pouvez pas attribuer ce role", errors[0])
-        self.assertNotIn("Selectionnez un choix valide", errors[0])
+        self.assertIn("Vous ne pouvez pas attribuer ce rôle", errors[0])
+        self.assertNotIn("Sélectionnez un choix valide", errors[0])
 
     def test_the_message_lists_the_roles_actually_allowed(self):
         response = self.client.post(
@@ -2648,7 +2648,7 @@ class SettingsRefusalAuditTests(TestCase):
             {
                 "action": "employee_create",
                 "first_name": "Nouveau",
-                "last_name": "Gerant",
+                "last_name": "Gérant",
                 "email": "nouveau2@refus.test",
                 "phone": "+243920000002",
                 "role": "owner",
@@ -2923,7 +2923,7 @@ class DashboardKpiConsistencyTests(TestCase):
         self._member("Demain", self.today + timedelta(days=1))
         self._member("Cinq", self.today + timedelta(days=5))
         self._member("Quinze", self.today + timedelta(days=15))
-        self._member("Echu", self.today - timedelta(days=5))
+        self._member("Échu", self.today - timedelta(days=5))
         self._member("Jamais")
         self._member("Suspendu", self.today - timedelta(days=5), status="suspended")
 
@@ -3115,7 +3115,7 @@ class CommercialRoleTests(TestCase):
     def _refuse(self, url):
         reponse = self.client.get(url)
         self.assertIn(
-            reponse.status_code, (302, 403, 404), f"{url} devrait etre refuse"
+            reponse.status_code, (302, 403, 404), f"{url} devrait être refusé"
         )
 
     # --- Ce qu'il peut faire ---------------------------------------------------
@@ -3235,7 +3235,7 @@ class CommercialRoleTests(TestCase):
             {
                 "action": "employee_create",
                 "first_name": "Nouvel",
-                "last_name": "Employe",
+                "last_name": "Employé",
                 "role": "cashier",
                 "gym": self.gym.id,
             },
@@ -3323,7 +3323,7 @@ class CommercialRoleWiringTests(TestCase):
         self.assertEqual(
             declares - creables,
             set(),
-            "Ces roles sont declares mais personne ne peut les creer.",
+            "Ces rôles sont declares mais personne ne peut les créer.",
         )
 
     def test_an_unknown_role_gets_no_permission_at_all(self):
@@ -3396,7 +3396,7 @@ class GymPurgeTests(TestCase):
             is_active=True,
         )
         self.device = AccessDevice.objects.create(
-            gym=self.gym, name="Entree", host="10.0.0.9", password="secret"
+            gym=self.gym, name="Entrée", host="10.0.0.9", password="secret"
         )
         AccessLog.objects.create(gym=self.gym, member=self.member, device=self.device)
 
@@ -3485,7 +3485,7 @@ class GymPurgeTests(TestCase):
         self.assertTrue(Member.objects.filter(gym=self.gym).exists())
 
     def test_a_manager_cannot_do_it(self):
-        # Reserve au proprietaire : un gerant administre, il ne detruit pas.
+        # Réservé au proprietaire : un gerant administre, il ne detruit pas.
         gerant = User.objects.create_user(username="gerant-purge", password="pass12345")
         UserGymRole.objects.create(
             user=gerant, gym=self.gym, role="manager", is_active=True
@@ -4058,7 +4058,7 @@ class DashboardHonestyTests(TestCase):
                 self.assertTrue(contexte[cle]["basis"])
 
     def test_the_base_is_shown_on_the_page(self):
-        self.assertContains(self._vue(), "Periode precedente")
+        self.assertContains(self._vue(), "Période précédente")
 
     # --- Les definitions ------------------------------------------------------------------
 
@@ -4239,7 +4239,7 @@ class DashboardRegisterBlockTests(TestCase):
 
         self.assertEqual(
             self._caisse_du_tableau()["sessions"][0]["responsable"],
-            "Compte supprime",
+            "Compte supprimé",
         )
 
     # --- Les totaux --------------------------------------------------------------------
@@ -4444,10 +4444,10 @@ class PaymentOperationColumnTests(TestCase):
 
     def setUp(self):
         self.organization = Organization.objects.create(
-            name="Org Operation", slug="org-operation"
+            name="Org Opération", slug="org-operation"
         )
         self.gym = Gym.objects.create(
-            organization=self.organization, name="Gym Operation",
+            organization=self.organization, name="Gym Opération",
             slug="gym-operation", subdomain="gym-operation",
         )
         for code in ("MEMBERS", "POS"):
@@ -4534,7 +4534,7 @@ class PaymentOperationColumnTests(TestCase):
 
         page = self._page()
 
-        self.assertContains(page, "Especes")
+        self.assertContains(page, "Espèces")
         self.assertNotContains(page, ">Cash<")
 
 
@@ -4689,7 +4689,7 @@ class DashboardUrgentAlertTests(TestCase):
     def test_a_quiet_day_says_so(self):
         self.assertContains(
             self.client.get(reverse("core:gym_dashboard", args=[self.gym.id])),
-            "Rien a signaler",
+            "Rien à signaler",
         )
 
     # --- La caisse -----------------------------------------------------------------
@@ -4706,7 +4706,7 @@ class DashboardUrgentAlertTests(TestCase):
 
         titres = [alerte["titre"] for alerte in self._alertes()]
 
-        self.assertTrue(any("non clôturee" in titre for titre in titres))
+        self.assertTrue(any("non clôturée" in titre for titre in titres))
 
     def test_a_register_opened_today_raises_nothing(self):
         CashRegister.objects.create(
@@ -5273,11 +5273,11 @@ class RegisterValidationTests(TestCase):
         registre = self._caisse_close(ecart="-2000.00")
         self._connecter(self.gerant)
 
-        self._valider(registre, motif="Rendu de monnaie non enregistre")
+        self._valider(registre, motif="Rendu de monnaie non enregistré")
 
         registre.refresh_from_db()
         self.assertTrue(registre.is_validated)
-        self.assertEqual(registre.validation_note, "Rendu de monnaie non enregistre")
+        self.assertEqual(registre.validation_note, "Rendu de monnaie non enregistré")
 
     def test_a_balanced_register_needs_no_reason(self):
         registre = self._caisse_close(ecart="0.00")
@@ -5538,7 +5538,7 @@ class GlobalSearchTests(TestCase):
         self.assertEqual(self._sections("Mbala")["Paiements"]["total"], 1)
 
     def test_a_payment_is_found_by_its_reason(self):
-        # C'est le seul texte libre d'un decaissement : sans lui, une depense
+        # C'est le seul texte libre d'un decaissement : sans lui, une dépense
         # est introuvable.
         self.assertEqual(self._sections("portail")["Paiements"]["total"], 1)
 
@@ -5763,7 +5763,7 @@ class SearchResultDestinationTests(TestCase):
     def test_expanding_lifts_the_limit(self):
         for index in range(12):
             Member.objects.create(
-                gym=self.gym, first_name="Ada", last_name=f"Numero{index}",
+                gym=self.gym, first_name="Ada", last_name=f"Numéro{index}",
                 phone=f"+2438706{index:05d}",
             )
 
@@ -6167,7 +6167,7 @@ class IndicatorHelpTests(TestCase):
         # un second repere ne ferait que du bruit.
         page = self._page().content.decode("utf-8")
 
-        self.assertIn("Periode precedente", page)
+        self.assertIn("Période précédente", page)
         self.assertNotIn('class="badge bg-soft-secondary text-secondary aide"', page)
 
     # --- Elles s'ouvrent au doigt ------------------------------------------------------
@@ -6433,7 +6433,7 @@ class CashReturnTests(TestCase):
     # --- Ce qui est refuse ------------------------------------------------------------------
 
     def test_returning_more_than_was_taken_is_refused(self):
-        # Au-dela, ce n'est plus un retour : c'est un apport, et il ne se
+        # Au-delà, ce n'est plus un retour : c'est un apport, et il ne se
         # justifie pas de la meme facon.
         depense = self._depense("50000")
 
@@ -6689,7 +6689,7 @@ class AnalyticsRevenueGridTests(TestCase):
         page = self._page().content.decode("utf-8")
 
         self.assertEqual(page.count("Revenus de la période"), 1)
-        self.assertNotIn("Revenus periode", page)
+        self.assertNotIn("Revenus période", page)
 
     # --- Le revenu reflete le total ----------------------------------------------------
 
@@ -6796,7 +6796,7 @@ class AnalyticsRevenueGridTests(TestCase):
 
         bilan = self._bilan("month")
 
-        # Le mois courant n'a aucune depense, donc rien a deduire.
+        # Le mois courant n'a aucune dépense, donc rien a deduire.
         self.assertEqual(bilan["decaissements"], Decimal("0.00"))
         # Le mois precedent a coute 30 000, et non 50 000.
         self.assertEqual(bilan["resultat_precedent"], Decimal("-30000.00"))
@@ -7225,7 +7225,7 @@ class TranchesDExpirationTests(TestCase):
         self.assertEqual(tranches["Aujourd'hui ou demain"], 2)
         self.assertEqual(tranches["Dans 2 a 7 jours"], 1)
         self.assertEqual(tranches["Dans 8 a 15 jours"], 1)
-        self.assertEqual(tranches["Au-dela de 15 jours"], 1)
+        self.assertEqual(tranches["Au-delà de 15 jours"], 1)
 
     def test_the_buckets_add_up_to_the_active_subscriptions(self):
         for fin in (0, 2, 9, 20, 31):
@@ -7244,7 +7244,7 @@ class TranchesDExpirationTests(TestCase):
 
         self.assertEqual(tranches["Dans 2 a 7 jours"], 2)
         self.assertEqual(tranches["Dans 8 a 15 jours"], 2)
-        self.assertEqual(tranches["Au-dela de 15 jours"], 1)
+        self.assertEqual(tranches["Au-delà de 15 jours"], 1)
 
     def test_an_ended_subscription_is_in_no_bucket(self):
         membre = self._abonne(5)
@@ -7278,9 +7278,9 @@ class VocabulaireDeLaTresorerieTests(TestCase):
     """
 
     def setUp(self):
-        self.organisation = Organization.objects.create(name="Org Tresorerie", slug="org-tresorerie")
+        self.organisation = Organization.objects.create(name="Org Trésorerie", slug="org-tresorerie")
         self.gym = Gym.objects.create(
-            organization=self.organisation, name="Gym Tresorerie",
+            organization=self.organisation, name="Gym Trésorerie",
             slug="gym-tresorerie", subdomain="gym-tresorerie",
         )
         for code in ("MEMBERS", "POS"):

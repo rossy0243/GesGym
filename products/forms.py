@@ -20,20 +20,20 @@ class ProductForm(forms.ModelForm):
             'is_active': 'Actif',
         }
         help_texts = {
-            'currency': "Devise dans laquelle le prix est affiche en rayon. "
+            'currency': "Devise dans laquelle le prix est affiché en rayon. "
                         "La caisse convertit au taux de la session si le client paie dans l'autre devise.",
         }
 
     def clean_price(self):
         price = self.cleaned_data.get('price')
         if price is not None and price < 0:
-            raise forms.ValidationError("Le prix ne peut pas etre negatif.")
+            raise forms.ValidationError("Le prix ne peut pas être négatif.")
         return price
 
     def clean_quantity(self):
         quantity = self.cleaned_data.get('quantity')
         if quantity is not None and quantity < 0:
-            raise forms.ValidationError("La quantite ne peut pas etre negative.")
+            raise forms.ValidationError("La quantité ne peut pas être négative.")
         return quantity
 
 class StockMovementForm(forms.ModelForm):
@@ -41,7 +41,7 @@ class StockMovementForm(forms.ModelForm):
     Saisie manuelle d'une entree de stock.
 
     Les sorties ne sont plus saisies ici : elles decoulent uniquement d'une
-    vente encaissee, qui decremente le stock elle-meme. Laisser une sortie
+    vente encaissee, qui decremente le stock elle-même. Laisser une sortie
     manuelle a cote de la caisse permettait de sortir deux fois le meme
     produit, une fois a la vente et une fois a la main.
     """
@@ -61,5 +61,5 @@ class StockMovementForm(forms.ModelForm):
     def clean_quantity(self):
         quantity = self.cleaned_data.get('quantity')
         if quantity is not None and quantity <= 0:
-            raise forms.ValidationError("La quantite doit etre superieure a zero.")
+            raise forms.ValidationError("La quantité doit être supérieure à zéro.")
         return quantity

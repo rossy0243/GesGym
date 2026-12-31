@@ -16,7 +16,7 @@ from django.utils import timezone
 
 from .models import AccessDevice
 
-# Au-dela de ce delai sans nouvelles, on considere le lecteur hors ligne.
+# Au-delà de ce delai sans nouvelles, on considere le lecteur hors ligne.
 # Trois heures laissent passer une coupure courte sans alarmer l'equipe, et
 # restent assez courtes pour qu'une panne du matin soit vue avant midi.
 SILENCE_TOLERE = timedelta(hours=3)

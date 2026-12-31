@@ -206,7 +206,7 @@
                     </div>
                     {% if request.gym %}
                     <a href="{% url 'core:gym_dashboard' gym_id=request.gym.id %}?{% if context_view == "analytics" %}view=dashboard{% else %}view=analytics{% endif %}&period={{ selected_period }}" class="btn btn-outline-primary btn-sm">
-                        {% if context_view == "analytics" %}Revenir a la vue d'ensemble{% else %}Vue analytique{% endif %}
+                        {% if context_view == "analytics" %}Revenir à la vue d'ensemble{% else %}Vue analytique{% endif %}
                     </a>
                     {% endif %}
                 </div>
@@ -257,7 +257,7 @@
                         </div>
                         <div class="col-lg-3 col-6">
                             <div class="fs-12 text-muted aide"
-                                 title="Différence entre le montant compté à la clôture et le solde théorique. Tant que le tiroir n'a pas été compté, il n'y a pas d'écart : la case reste « À déterminer ». Compté : vert si rien ne manque, rouge s'il manque de l'argent, orange s'il y en a en trop.">Écart de caisse</div>
+                                 title="Différence entre le montant compté à la clôture et le solde théorique. Tant que le tiroir n'a pas été compté, il n'y a pas d'écart : la case reste « À déterminer ». Compté : vert si rien ne manque, rouge s'il manque de l'argent, orange s'il y en à en trop.">Écart de caisse</div>
                             {% if caisse.ecart_connu %}
                             <div class="chiffre-cle ton-{{ caisse.ton_ecart }}">{{ caisse.ecart|montant_signe }} CDF</div>
                             {% if caisse.en_cours_non_comptees %}
@@ -351,7 +351,7 @@
                                             <span class="badge badge-ton-normal">Clôturée</span>
                                             {% if session.cloture_forcee %}
                                                 <span class="badge badge-ton-attention"
-                                                      title="Clôturee par quelqu'un d'autre que son titulaire.">clôture forcée</span>
+                                                      title="Clôturée par quelqu'un d'autre que son titulaire.">clôture forcée</span>
                                             {% endif %}
                                         {% elif session.oubliee %}
                                             <span class="badge badge-ton-urgent">Ouverte depuis hier</span>
@@ -418,7 +418,7 @@
                     <span class="fs-12 fw-medium text-muted aide"
                           title="Créneau horaire où les passages sont les plus nombreux sur la période sélectionnée.">Heure de pointe</span>
                     <div class="chiffre-cle ton-strategique">{% if peak_hour.has_data %}{{ peak_hour.label }}{% else %}-{% endif %}</div>
-                    <div class="fs-12 text-muted">{% if peak_hour.has_data %}{{ peak_hour.count }} passage{{ peak_hour.count|pluralize }}{% else %}Pas encore de donnees{% endif %}</div>
+                    <div class="fs-12 text-muted">{% if peak_hour.has_data %}{{ peak_hour.count }} passage{{ peak_hour.count|pluralize }}{% else %}Pas encore de données{% endif %}</div>
                 </div>
             </div>
         </div>
@@ -462,7 +462,7 @@
                href="{% url 'members:member_list' %}?status=expiring&expiring_days=7">
                 <div class="card-body">
                     <span class="fs-12 fw-medium text-muted aide"
-                          title="Abonnements en cours dont la fin tombe dans les 7 jours. Cliquez pour la liste a rappeler, du plus urgent au moins urgent.">Expirent sous 7 jours</span>
+                          title="Abonnements en cours dont la fin tombe dans les 7 jours. Cliquez pour la liste à rappeler, du plus urgent au moins urgent.">Expirent sous 7 jours</span>
                     <div class="chiffre-cle {% if expiry_7_days %}ton-attention{% endif %}">{{ expiry_7_days }}</div>
                     <div class="fs-12 text-muted">dont {{ expiry_2_days }} sous 48 h</div>
                 </div>
@@ -489,45 +489,45 @@
             <div class="card stretch stretch-full">
                 <div class="card-header d-flex align-items-center justify-content-between">
                     <h5 class="card-title mb-0 d-flex align-items-center gap-2">
-                        <span class="material-icons text-primary">school</span> Formule etudiant
+                        <span class="material-icons text-primary">school</span> Formule étudiant
                     </h5>
-                    <a href="{% url 'etudiants:statistiques' %}" class="btn btn-sm btn-light">Detail par universite</a>
+                    <a href="{% url 'etudiants:statistiques' %}" class="btn btn-sm btn-light">Détail par université</a>
                 </div>
                 <div class="card-body">
                     <div class="row g-3">
                         <div class="col-xl-2 col-md-4 col-6">
-                            <span class="fs-12 fw-medium text-muted aide" title="Etudiants dont un abonnement etudiant couvre aujourd'hui, hors pause.">Etudiants actifs</span>
+                            <span class="fs-12 fw-medium text-muted aide" title="Étudiants dont un abonnement étudiant couvre aujourd'hui, hors pause.">Étudiants actifs</span>
                             <div class="chiffre-cle ton-normal">{{ etudiants.total.actifs }}</div>
                         </div>
                         <div class="col-xl-2 col-md-4 col-6">
-                            <span class="fs-12 fw-medium text-muted aide" title="Etudiants dont le premier abonnement etudiant a ete vendu pendant la periode.">Nouveaux etudiants</span>
+                            <span class="fs-12 fw-medium text-muted aide" title="Étudiants dont le premier abonnement étudiant a été vendu pendant la période.">Nouveaux étudiants</span>
                             <div class="chiffre-cle">{{ etudiants.total.nouveaux }}</div>
                         </div>
                         <div class="col-xl-2 col-md-4 col-6">
-                            <span class="fs-12 fw-medium text-muted aide" title="Encaissements des formules etudiant pendant la periode, en francs.">Recettes etudiants</span>
+                            <span class="fs-12 fw-medium text-muted aide" title="Encaissements des formules étudiant pendant la période, en francs.">Recettes étudiants</span>
                             <div class="chiffre-cle">{{ etudiants.total.recettes_cdf|montant }}</div>
                             <div class="fs-12 text-muted">CDF - {{ etudiants.total.ventes }} vente{{ etudiants.total.ventes|pluralize }}</div>
                         </div>
                         <div class="col-xl-2 col-md-4 col-6">
-                            <span class="fs-12 fw-medium text-muted aide" title="Part des abonnements etudiant termines pendant la periode suivis d'une reprise dans les 30 jours.">Renouvellement</span>
+                            <span class="fs-12 fw-medium text-muted aide" title="Part des abonnements étudiant terminés pendant la période suivis d'une reprise dans les 30 jours.">Renouvellement</span>
                             <div class="chiffre-cle">{% if etudiants.total.taux_renouvellement is not None %}{{ etudiants.total.taux_renouvellement }} %{% else %}-{% endif %}</div>
                             <div class="fs-12 text-muted">{{ etudiants.total.renouveles }} sur {{ etudiants.total.termines }}</div>
                         </div>
                         <div class="col-xl-4 col-md-8">
-                            <span class="fs-12 fw-medium text-muted">Universites les plus representees (etudiants actifs)</span>
+                            <span class="fs-12 fw-medium text-muted">Universités les plus représentées (étudiants actifs)</span>
                             {% for ligne in etudiants.top %}
                             <div class="d-flex justify-content-between border-bottom py-1 small">
                                 <span>{{ ligne.libelle }}</span><strong>{{ ligne.actifs }}</strong>
                             </div>
                             {% empty %}
-                            <div class="small text-muted">Aucun etudiant rattache pour l'instant.</div>
+                            <div class="small text-muted">Aucun étudiant rattaché pour l'instant.</div>
                             {% endfor %}
                         </div>
                     </div>
                     {% if etudiants.a_rattacher or etudiants.total.cartes_expirees %}
                     <div class="small mt-3">
-                        {% if etudiants.a_rattacher %}<a href="{% url 'etudiants:liste' %}" class="me-3 text-warning fw-semibold">{{ etudiants.a_rattacher }} etudiant{{ etudiants.a_rattacher|pluralize }} sans universite</a>{% endif %}
-                        {% if etudiants.total.cartes_expirees %}<a href="{% url 'etudiants:liste' %}?carte=expiree" class="text-danger fw-semibold">{{ etudiants.total.cartes_expirees }} carte{{ etudiants.total.cartes_expirees|pluralize }} expiree{{ etudiants.total.cartes_expirees|pluralize }}</a>{% endif %}
+                        {% if etudiants.a_rattacher %}<a href="{% url 'etudiants:liste' %}" class="me-3 text-warning fw-semibold">{{ etudiants.a_rattacher }} étudiant{{ etudiants.a_rattacher|pluralize }} sans université</a>{% endif %}
+                        {% if etudiants.total.cartes_expirees %}<a href="{% url 'etudiants:liste' %}?carte=expiree" class="text-danger fw-semibold">{{ etudiants.total.cartes_expirees }} carte{{ etudiants.total.cartes_expirees|pluralize }} expirée{{ etudiants.total.cartes_expirees|pluralize }}</a>{% endif %}
                     </div>
                     {% endif %}
                 </div>
@@ -551,7 +551,7 @@
                     {% if alertes_urgentes %}
                         <span class="badge badge-ton-urgent">{{ alertes_urgentes|length }}</span>
                     {% else %}
-                        <span class="badge badge-ton-normal">Rien a signaler</span>
+                        <span class="badge badge-ton-normal">Rien à signaler</span>
                     {% endif %}
                 </div>
                 {% if alertes_urgentes %}
@@ -686,14 +686,14 @@
                         </div>
                         <div class="col-lg-3 col-6">
                             <div class="fs-12 text-muted aide"
-                                 title="Somme des écarts constatés aux clôtures de caisse de la période. Sans caisse comptée, il n'y a pas d'écart à montrer. Vert si rien ne manque, rouge s'il manque de l'argent, orange s'il y en a en trop.">Écart de caisse</div>
+                                 title="Somme des écarts constatés aux clôtures de caisse de la période. Sans caisse comptée, il n'y a pas d'écart à montrer. Vert si rien ne manque, rouge s'il manque de l'argent, orange s'il y en à en trop.">Écart de caisse</div>
                             {% if bilan_periode.ecart_connu %}
                             <div class="chiffre-cle ton-{{ bilan_periode.ton_ecart }}">{{ bilan_periode.ecart|montant_signe }} CDF</div>
                             {% else %}
                             <div class="chiffre-cle ton-neutre">À déterminer</div>
                             <div class="fs-11 text-muted">aucune caisse comptée sur la période</div>
                             {% endif %}
-                            <div class="fs-11 text-muted mt-1">cumule des clôtures</div>
+                            <div class="fs-11 text-muted mt-1">cumul des clôtures</div>
                         </div>
                     </div>
 
@@ -838,7 +838,7 @@
                                 </table>
                             </div>
                             {% if liste.page.paginator.num_pages > 1 %}
-                            <nav class="d-flex justify-content-between align-items-center mt-2" aria-label="Pages des decaissements">
+                            <nav class="d-flex justify-content-between align-items-center mt-2" aria-label="Pages des décaissements">
                                 {% if liste.precedente %}<a href="{{ liste.precedente }}" class="btn btn-sm btn-light">&larr; Précédente</a>{% else %}<span></span>{% endif %}
                                 <span class="fs-12 text-muted">{{ liste.page.start_index }}-{{ liste.page.end_index }} sur {{ liste.page.paginator.count }}</span>
                                 {% if liste.suivante %}<a href="{{ liste.suivante }}" class="btn btn-sm btn-light">Suivante &rarr;</a>{% else %}<span></span>{% endif %}
@@ -859,7 +859,7 @@
                                     <thead>
                                         <tr>
                                             <th><a href="{{ liste.tri_date }}" class="text-reset text-decoration-none">Date{% if liste.tri == '-date' %} &darr;{% elif liste.tri == 'date' %} &uarr;{% endif %}</a></th>
-                                            <th>Beneficiaire</th>
+                                            <th>Bénéficiaire</th>
                                             <th>Opération</th>
                                             <th>Motif</th>
                                             <th>Offert par</th>
@@ -870,7 +870,7 @@
                                         {% for geste in liste.page %}
                                         <tr>
                                             <td class="fs-12 text-nowrap">{{ geste.created_at|date:"d/m/Y H:i" }}</td>
-                                            <td>{% if geste.member %}{{ geste.member.first_name }} {{ geste.member.last_name }}{% elif geste.beneficiaire %}{{ geste.beneficiaire }}{% else %}Non precise{% endif %}</td>
+                                            <td>{% if geste.member %}{{ geste.member.first_name }} {{ geste.member.last_name }}{% elif geste.beneficiaire %}{{ geste.beneficiaire }}{% else %}Non précisé{% endif %}</td>
                                             <td class="fs-12">{{ geste.description }}</td>
                                             <td class="fs-12">
                                                 {{ geste.motif_offert|default:"Sans motif" }}
@@ -1133,7 +1133,7 @@
         </div>
         <div class="col-xxl col-md-4 col-sm-6">
             <div class="analytics-kpi-card">
-                <div class="analytics-kpi-card__label">A relancer sous 15 jours</div>
+                <div class="analytics-kpi-card__label">À relancer sous 15 jours</div>
                 <div class="analytics-kpi-card__value {% if expiry_soon %}ton-attention{% endif %}">{{ expiry_soon }}</div>
                 <div class="analytics-kpi-card__meta">
                     {% for tranche in tranches_expiration %}{% if tranche.jusqu_a %}{{ tranche.libelle|lower }} : {{ tranche.nombre }}{% if not forloop.last %} &middot; {% endif %}{% endif %}{% endfor %}
@@ -1541,7 +1541,7 @@
                             <strong>{{ machines_ok|default:0 }} / {{ total_machines|default:0 }}</strong>
                         </div>
                         <div class="d-flex justify-content-between">
-                            <span>A surveiller</span>
+                            <span>À surveiller</span>
                             <strong>{{ attention_count|default:0 }}</strong>
                         </div>
                         <div class="d-flex justify-content-between">
@@ -1567,7 +1567,7 @@
                 <div class="card-body">
                     <div class="vstack gap-3">
                         <div class="d-flex justify-content-between">
-                            <span>Coaches actifs</span>
+                            <span>Coachs actifs</span>
                             <strong>{{ active_coaches|default:0 }} / {{ total_coaches|default:0 }}</strong>
                         </div>
                         <div class="d-flex justify-content-between">
@@ -1620,7 +1620,7 @@
                         </div>
                     </div>
                     <div class="fs-12 text-muted mt-3">
-                        Top coaches par nombre de membres assignés, toujours limité au gym courant.
+                        Top coachs par nombre de membres assignés, toujours limité au gym courant.
                     </div>
                 </div>
             </div>
@@ -1800,7 +1800,7 @@ function renderLineChart(canvasId, labels, values, label, color, formatter) {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
 
-    const data = normalizeSeries(labels, values, "Aucune donnee");
+    const data = normalizeSeries(labels, values, "Aucune donnée");
     new Chart(canvas, {
         type: "line",
         data: {
@@ -1824,7 +1824,7 @@ function renderBarChart(canvasId, labels, values, label, color, formatter) {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
 
-    const data = normalizeSeries(labels, values, "Aucune donnee");
+    const data = normalizeSeries(labels, values, "Aucune donnée");
     new Chart(canvas, {
         type: "bar",
         data: {
@@ -1859,7 +1859,7 @@ renderDoughnutChart(
     "accessDecisionChart",
     series("access.labels", []),
     series("access.values", []),
-    "Aucun acces"
+    "Aucun accès"
 );
 
 renderBarChart(
@@ -1884,7 +1884,7 @@ if (coachingWorkloadCanvas) {
         data: {
             labels: {{ coaching_workload_chart_labels_json|default:"[]"|safe }},
             datasets: [{
-                label: "Membres assignes",
+                label: "Membres assignés",
                 data: {{ coaching_workload_chart_values_json|default:"[]"|safe }},
                 backgroundColor: "rgba(102, 16, 242, 0.72)",
                 borderColor: "#6610f2",

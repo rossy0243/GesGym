@@ -22,10 +22,10 @@ class SubscriptionOfferForm(forms.ModelForm):
         ]
         labels = {
             "name": "Nom de l'offre",
-            "category": "Categorie",
+            "category": "Catégorie",
             "description": "Description",
-            "grants_individual_coaching": "Donne acces au coaching individuel",
-            "grants_group_coaching": "Donne acces au coaching groupe",
+            "grants_individual_coaching": "Donne accès au coaching individuel",
+            "grants_group_coaching": "Donne accès au coaching groupe",
             "is_active": "Offre active",
         }
         widgets = {
@@ -49,8 +49,8 @@ class SubscriptionOfferForm(forms.ModelForm):
             ).exclude(pk=self.instance.pk).exists()
             if exists:
                 raise forms.ValidationError(
-                    "Une offre porte deja ce nom. Si vous ne la voyez pas dans "
-                    "la liste, c'est qu'elle est desactivee : modifiez-la et "
+                    "Une offre porte déjà ce nom. Si vous ne la voyez pas dans "
+                    "la liste, c'est qu'elle est désactivée : modifiez-la et "
                     "cochez « Activer l'offre »."
                 )
         return name
@@ -73,7 +73,7 @@ class SubscriptionPlanForm(forms.ModelForm):
     guest_sessions_per_invite = forms.IntegerField(
         required=False,
         min_value=1,
-        label="Seances offertes a chaque invite",
+        label="Séances offertes à chaque invité",
         widget=forms.NumberInput(attrs={"class": "form-control", "min": 1}),
     )
 
@@ -149,13 +149,13 @@ class SubscriptionPlanForm(forms.ModelForm):
                     if jumelle.is_active
                     else (
                         "Retrouvez-la dans la liste, elle porte le badge "
-                        "« Desactive » : modifiez-la, cochez « Activer la "
+                        "« Désactivé » : modifiez-la, cochez « Activer la "
                         "formule », et ajustez son prix au passage."
                     )
                 )
                 raise forms.ValidationError(
                     f"La formule {etat} « {jumelle.name} » (n° {jumelle.id}) "
-                    f"porte deja ce nom. {suite}"
+                    f"porte déjà ce nom. {suite}"
                 )
 
         return name
@@ -186,11 +186,11 @@ class SubscriptionPlanForm(forms.ModelForm):
 
 class MemberSubscriptionForm(forms.ModelForm):
     PAYMENT_METHOD_CHOICES = (
-        ("cash", "Especes"),
+        ("cash", "Espèces"),
         ("card", "Carte bancaire"),
         ("mobile_money", "Mobile Money"),
         ("bank_transfer", "Virement bancaire"),
-        ("check", "Cheque"),
+        ("check", "Chèque"),
     )
 
     CURRENCY_CHOICES = (
@@ -216,7 +216,7 @@ class MemberSubscriptionForm(forms.ModelForm):
     # plutot que de l'interdire.
     confirm_closed_period = forms.BooleanField(
         required=False,
-        label="Periode deja terminee : je confirme cette regularisation",
+        label="Période déjà terminée : je confirme cette régularisation",
         widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
     )
 
@@ -272,10 +272,10 @@ class MemberSubscriptionForm(forms.ModelForm):
                 raise forms.ValidationError("Cette formule n'appartient pas au gym courant.")
 
         if member and plan and member.gym_id != plan.gym_id:
-            raise forms.ValidationError("Le membre et la formule doivent appartenir au meme gym.")
+            raise forms.ValidationError("Le membre et la formule doivent appartenir au même gym.")
 
         if start_date and start_date > timezone.localdate():
-            self.add_error("start_date", "La date de debut ne peut pas etre dans le futur pour un abonnement encaisse.")
+            self.add_error("start_date", "La date de début ne peut pas être dans le futur pour un abonnement encaissé.")
 
         return cleaned_data
 

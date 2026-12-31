@@ -12,7 +12,7 @@ from subscriptions.models import MemberSubscription, fin_de_periode
 from .models import CashRegister, Payment, _money
 
 
-# Un abonnement se paie d'avance, mais pas indefiniment : au-dela, une date
+# Un abonnement se paie d'avance, mais pas indefiniment : au-delà, une date
 # est plus probablement une faute de frappe qu'une intention.
 DELAI_DEBUT_FUTUR_MAX = 90
 
@@ -55,7 +55,7 @@ def get_open_register(gym, user=None):
 
 def derniere_cloture(gym):
     """
-    La derniere caisse clôturee et comptee de la salle.
+    La derniere caisse clôturée et comptee de la salle.
 
     C'est elle qui detient l'argent de la veille : le fonds d'ouverture du
     lendemain en sort, et ne peut pas la depasser.
@@ -91,7 +91,7 @@ def caisse_cible(gym, utilisateur):
         )
     if len(ouvertes) > 1:
         raise ValidationError(
-            "Plusieurs caisses sont ouvertes : precisez celle qui recoit "
+            "Plusieurs caisses sont ouvertes : précisez celle qui reçoit "
             "l'argent."
         )
     return ouvertes[0]
@@ -126,9 +126,9 @@ def record_payment(
 ):
     register = register or get_open_register(gym, created_by)
     if register.gym_id != gym.id:
-        raise ValidationError("La caisse n'appartient pas a ce gym.")
+        raise ValidationError("La caisse n'appartient pas à ce gym.")
     if register.is_closed:
-        raise ValidationError("Impossible d'enregistrer un mouvement sur une caisse fermee.")
+        raise ValidationError("Impossible d'enregistrer un mouvement sur une caisse fermée.")
 
     return Payment.objects.create(
         gym=gym,
@@ -174,11 +174,11 @@ def record_subscription_payment(
     motif="",
 ):
     if member.gym_id != gym.id:
-        raise ValidationError("Le membre n'appartient pas a ce gym.")
+        raise ValidationError("Le membre n'appartient pas à ce gym.")
     if plan.gym_id != gym.id:
-        raise ValidationError("La formule d'abonnement n'appartient pas a ce gym.")
+        raise ValidationError("La formule d'abonnement n'appartient pas à ce gym.")
     if not member.is_active:
-        raise ValidationError("Le membre doit etre actif pour acheter un abonnement.")
+        raise ValidationError("Le membre doit être actif pour acheter un abonnement.")
 
     if offert:
         motif = (motif or "").strip()
@@ -196,8 +196,8 @@ def record_subscription_payment(
     # fantome que personne ne remarquerait avant des mois.
     if start > today + timedelta(days=DELAI_DEBUT_FUTUR_MAX):
         raise ValidationError(
-            "La date de debut ne peut pas depasser "
-            f"{DELAI_DEBUT_FUTUR_MAX // 30} mois. Verifiez l'annee saisie."
+            "La date de début ne peut pas dépasser "
+            f"{DELAI_DEBUT_FUTUR_MAX // 30} mois. Vérifiez l'année saisie."
         )
 
     # Tout ce qui suit lit l'etat des abonnements du membre puis le modifie :
@@ -267,8 +267,8 @@ def _enregistrer_abonnement(
     if doublon:
         raise ValidationError(
             f"L'abonnement {plan.name} de {member.first_name} {member.last_name} "
-            f"vient deja d'etre enregistre (echeance au "
-            f"{doublon.end_date:%d/%m/%Y}). Aucun second encaissement n'a ete "
+            f"vient déjà d'être enregistré (échéance au "
+            f"{doublon.end_date:%d/%m/%Y}). Aucun second encaissement n'a été "
             "fait.",
             code="doublon_abonnement",
         )
@@ -323,8 +323,8 @@ def _enregistrer_abonnement(
     # anticipe dans ce projet.
     if end < today and not confirm_closed_period:
         raise ValidationError(
-            f"Cette periode s'est terminee le {end:%d/%m/%Y} : le membre "
-            "n'aura aucun acces. Cochez la confirmation s'il s'agit d'une "
+            f"Cette période s'est terminée le {end:%d/%m/%Y} : le membre "
+            "n'aura aucun accès. Cochez la confirmation s'il s'agit d'une "
             "regularisation.",
             code="periode_close",
         )
@@ -410,9 +410,9 @@ def record_product_sale(
     try:
         quantity = int(quantity)
     except (TypeError, ValueError) as exc:
-        raise ValidationError("La quantite vendue est invalide.") from exc
+        raise ValidationError("La quantité vendue est invalide.") from exc
     if quantity <= 0:
-        raise ValidationError("La quantite vendue doit etre superieure a zero.")
+        raise ValidationError("La quantité vendue doit être supérieure à zéro.")
 
     if offert:
         motif = (motif or "").strip()
@@ -503,7 +503,7 @@ def record_expense(
     CDF est recalcule par le modele a partir du taux de la session.
     """
     if currency not in {"CDF", "USD"}:
-        raise ValidationError("Devise de decaissement invalide.")
+        raise ValidationError("Devise de décaissement invalide.")
 
     return record_payment(
         gym=gym,
@@ -541,15 +541,15 @@ def record_expense_refund(
     rien gagne, elle recupere ce qu'elle avait avance.
     """
     if expense.gym_id != gym.id:
-        raise ValidationError("Ce decaissement n'appartient pas a ce gym.")
+        raise ValidationError("Ce décaissement n'appartient pas à ce gym.")
     if expense.type != "out":
         raise ValidationError("On ne rend que de l'argent sorti de la caisse.")
     if expense.status != "success":
-        raise ValidationError("Ce decaissement n'a pas abouti.")
+        raise ValidationError("Ce décaissement n'a pas abouti.")
 
     amount = _money(amount)
     if amount <= 0:
-        raise ValidationError("Le montant rendu doit etre superieur a zero.")
+        raise ValidationError("Le montant rendu doit être supérieur à zéro.")
 
     register = caisse_cible(gym, created_by)
 
@@ -557,12 +557,12 @@ def record_expense_refund(
         amount if currency == "CDF" else _money(amount * register.exchange_rate)
     )
     reste = expense.reste_a_rendre
-    # On ne rend pas plus qu'on n'a pris : au-dela, ce n'est plus un retour,
+    # On ne rend pas plus qu'on n'a pris : au-delà, ce n'est plus un retour,
     # c'est un apport - et il ne se justifie pas de la meme facon.
     if montant_cdf > reste:
         raise ValidationError(
-            f"Ce decaissement de {expense.amount_cdf:.0f} CDF n'a plus que "
-            f"{reste:.0f} CDF a rendre. Pour ajouter de l'argent au-dela, "
+            f"Ce décaissement de {expense.amount_cdf:.0f} CDF n'a plus que "
+            f"{reste:.0f} CDF à rendre. Pour ajouter de l'argent au-delà, "
             "utilisez un apport en caisse."
         )
 
@@ -606,7 +606,7 @@ def record_cash_injection(
     """
     amount = _money(amount)
     if amount <= 0:
-        raise ValidationError("Le montant apporte doit etre superieur a zero.")
+        raise ValidationError("Le montant apporté doit être supérieur à zéro.")
 
     motif = (description or "").strip()
     if not motif:
@@ -637,7 +637,7 @@ def annuler_geste_offert(payment, motif, par=None):
     """
     Annule un geste offert saisi par erreur : le jour meme, avec un motif.
 
-    Le produit revient en stock ; l'abonnement offert est desactive, son kit
+    Le produit revient en stock ; l'abonnement offert est désactivé, son kit
     repris et le lecteur prevenu. La ligne, elle, reste au journal, marquee
     annulee : les comptes d'une journee ne se reecrivent pas.
     """
@@ -651,7 +651,7 @@ def annuler_geste_offert(payment, motif, par=None):
     if not payment.offert:
         raise ValidationError("Seul un geste offert s'annule ici.")
     if payment.annule_le is not None:
-        raise ValidationError("Ce geste a deja ete annule.")
+        raise ValidationError("Ce geste a déjà été annulé.")
     if not motif:
         raise ValidationError(
             "Le motif est obligatoire : une annulation corrige une erreur, elle "
@@ -659,7 +659,7 @@ def annuler_geste_offert(payment, motif, par=None):
         )
     if timezone.localtime(payment.created_at).date() != timezone.localdate():
         raise ValidationError(
-            "Un geste offert ne s'annule que le jour meme : passe ce delai, les "
+            "Un geste offert ne s'annule que le jour même : passé ce délai, les "
             "comptes du jour sont clos."
         )
 
@@ -680,7 +680,7 @@ def annuler_geste_offert(payment, motif, par=None):
     payment.save(update_fields=["annule_le", "annule_par", "motif_annulation"])
 
     # Le lecteur porte ses propres dates : sans cela, l'abonnement annule
-    # ouvrirait encore la porte jusqu'a la prochaine synchronisation.
+    # ouvrirait encore la porte jusqu'à la prochaine synchronisation.
     if payment.member_id is not None and payment.subscription_id is not None:
         from access import enrollment
 

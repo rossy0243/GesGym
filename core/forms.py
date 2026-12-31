@@ -61,7 +61,7 @@ class OrganizationSettingsForm(forms.ModelForm):
             "opening_hours": forms.Textarea(attrs={
                 "class": "form-control",
                 "rows": 4,
-                "placeholder": "Lundi au samedi : 06h - 21h\nDimanche : ferme",
+                "placeholder": "Lundi au samedi : 06h - 21h\nDimanche : fermé",
             }),
             "footer_services": forms.Textarea(attrs={
                 "class": "form-control",
@@ -86,11 +86,11 @@ class OrganizationSettingsForm(forms.ModelForm):
             }),
             "landing_kicker": forms.TextInput(attrs={
                 "class": "form-control",
-                "placeholder": "Salle de sport premium a Kinshasa",
+                "placeholder": "Salle de sport premium à Kinshasa",
             }),
             "landing_title": forms.TextInput(attrs={
                 "class": "form-control",
-                "placeholder": "Entrainez-vous comme un roi",
+                "placeholder": "Entraînez-vous comme un roi",
             }),
             "landing_intro": forms.Textarea(attrs={
                 "class": "form-control",
@@ -116,11 +116,11 @@ class OrganizationSettingsForm(forms.ModelForm):
             "name": "Nom de l'organisation",
             "logo": "Logo",
             "address": "Adresse",
-            "phone": "Telephone",
+            "phone": "Téléphone",
             "email": "Email",
-            "whatsapp_number": "Numero WhatsApp",
-            "opening_hours": "Horaires affiches sur le site public",
-            "footer_services": "Services listes en pied de page",
+            "whatsapp_number": "Numéro WhatsApp",
+            "opening_hours": "Horaires affichés sur le site public",
+            "footer_services": "Services listés en pied de page",
             "facebook_url": "Page Facebook",
             "instagram_url": "Compte Instagram",
             "tiktok_url": "Compte TikTok",
@@ -137,30 +137,30 @@ class OrganizationSettingsForm(forms.ModelForm):
             "landing_image_3": "Photo espace 3",
         }
         help_texts = {
-            "address": "Affichee dans le pied de page du site public.",
-            "phone": "Affiche dans le pied de page du site public.",
-            "email": "Affiche en pied de page, et destinataire du formulaire de contact.",
-            "whatsapp_number": "Indicatif et numero, sans + ni espaces. Ex : 243810000000",
-            "opening_hours": "Affiches dans le bloc \"Horaires & localisation\" de la page d'accueil.",
-            "footer_services": "Un service par ligne. Laisser vide pour la liste par defaut.",
-            "city": "Reprise dans les accroches et la fiche etablissement.",
-            "landing_kicker": "Petit texte au-dessus du titre. Sert aussi de sous-titre a l'onglet.",
-            "landing_title": "Affiche sous le nom de l'organisation.",
+            "address": "Affichée dans le pied de page du site public.",
+            "phone": "Affiché dans le pied de page du site public.",
+            "email": "Affiché en pied de page, et destinataire du formulaire de contact.",
+            "whatsapp_number": "Indicatif et numéro, sans + ni espaces. Ex : 243810000000",
+            "opening_hours": "Affichés dans le bloc \"Horaires & localisation\" de la page d'accueil.",
+            "footer_services": "Un service par ligne. Laisser vide pour la liste par défaut.",
+            "city": "Reprise dans les accroches et la fiche établissement.",
+            "landing_kicker": "Petit texte au-dessus du titre. Sert aussi de sous-titre à l'onglet.",
+            "landing_title": "Affiché sous le nom de l'organisation.",
             "landing_intro": "Le paragraphe sous le titre principal.",
-            "seo_description": "Environ 160 caracteres. Reprise lors d'un partage sur les reseaux.",
-            "seo_keywords": "Separes par des virgules.",
+            "seo_description": "Environ 160 caractères. Reprise lors d'un partage sur les réseaux.",
+            "seo_keywords": "Séparés par des virgules.",
             "show_public_prices": (
-                "Decochee, la page presente les formules et leur contenu sans "
-                "montant, et invite le prospect a contacter la salle."
+                "Décochée, la page présente les formules et leur contenu sans "
+                "montant, et invite le prospect à contacter la salle."
             ),
-            "landing_hero_image": "Grande photo a droite du titre.",
+            "landing_hero_image": "Grande photo à droite du titre.",
             "landing_image_1": "Vignette de la section \"Nos espaces\".",
             "landing_image_2": "Vignette de la section \"Nos espaces\".",
             "landing_image_3": "Vignette de la section \"Nos espaces\".",
         }
 
     # Champs d'identite : renommer l'organisation ou changer son logo engage
-    # toute la marque. Reserve au proprietaire, meme quand le commercial a le
+    # toute la marque. Réservé au proprietaire, meme quand le commercial a le
     # droit de retoucher la vitrine.
     CHAMPS_IDENTITE = ("name", "logo")
 
@@ -203,7 +203,7 @@ class OrganizationSettingsForm(forms.ModelForm):
         chiffres = "".join(c for c in brut if c.isdigit())
         if len(chiffres) < 8:
             raise forms.ValidationError(
-                "Numero WhatsApp incomplet : indiquez l'indicatif et le numero, "
+                "Numéro WhatsApp incomplet : indiquez l'indicatif et le numéro, "
                 "par exemple 243810000000."
             )
         return chiffres
@@ -238,20 +238,20 @@ class GymContactForm(forms.ModelForm):
             "opening_hours": forms.Textarea(attrs={
                 "class": "form-control",
                 "rows": 4,
-                "placeholder": "Lundi au vendredi : 06h - 21h\nSamedi : 08h - 18h\nDimanche : ferme",
+                "placeholder": "Lundi au vendredi : 06h - 21h\nSamedi : 08h - 18h\nDimanche : fermé",
             }),
         }
         labels = {
             "address": "Adresse",
-            "phone": "Telephone",
+            "phone": "Téléphone",
             "email": "E-mail",
             "opening_hours": "Horaires d'ouverture",
         }
         help_texts = {
             "address": "Laisser vide pour reprendre l'adresse de l'organisation.",
-            "phone": "Laisser vide pour reprendre le telephone de l'organisation.",
+            "phone": "Laisser vide pour reprendre le téléphone de l'organisation.",
             "email": "Laisser vide pour reprendre l'e-mail de l'organisation.",
-            "opening_hours": "Texte libre, une ligne par plage. Propre a cette salle.",
+            "opening_hours": "Texte libre, une ligne par plage. Propre à cette salle.",
         }
 
     def clean_phone(self):
@@ -284,15 +284,15 @@ class GymMaintenanceSettingsForm(forms.ModelForm):
             }),
         }
         labels = {
-            "maintenance_alert_lead_days": "Prevenir combien de jours a l'avance",
+            "maintenance_alert_lead_days": "Prévenir combien de jours à l'avance",
         }
 
     def clean_maintenance_alert_lead_days(self):
         jours = self.cleaned_data.get("maintenance_alert_lead_days")
         if jours is None or jours < 1:
-            raise forms.ValidationError("Le delai doit valoir au moins un jour.")
+            raise forms.ValidationError("Le délai doit valoir au moins un jour.")
         if jours > 365:
-            raise forms.ValidationError("Un delai de plus d'un an n'a pas de sens.")
+            raise forms.ValidationError("Un délai de plus d'un an n'a pas de sens.")
         return jours
 
 
@@ -300,7 +300,7 @@ class InternalEmployeeForm(forms.Form):
     first_name = forms.CharField(
         max_length=150,
         widget=forms.TextInput(attrs={"class": "form-control"}),
-        label="Prenom",
+        label="Prénom",
     )
     last_name = forms.CharField(
         max_length=150,
@@ -320,7 +320,7 @@ class InternalEmployeeForm(forms.Form):
     role = forms.ChoiceField(
         choices=INTERNAL_ROLE_CHOICES,
         widget=forms.Select(attrs={"class": "form-select"}),
-        label="Role",
+        label="Rôle",
     )
     is_active = forms.BooleanField(
         required=False,
@@ -361,7 +361,7 @@ class InternalEmployeeForm(forms.Form):
             # de Django (« Selectionnez un choix valide. manager n'en fait pas
             # partie. »), qui ressemble a une panne plutot qu'a une regle.
             self.fields["role"].error_messages["invalid_choice"] = (
-                "Vous ne pouvez pas attribuer ce role. Votre niveau d'acces permet "
+                "Vous ne pouvez pas attribuer ce rôle. Votre niveau d'accès permet "
                 "d'affecter : %(roles)s."
             ) % {"roles": self._readable_roles()}
 
@@ -377,12 +377,12 @@ class InternalEmployeeForm(forms.Form):
         role = self.cleaned_data["role"]
         if role == "owner":
             raise forms.ValidationError(
-                "Seul un proprietaire peut exister par organisation : ce role ne "
-                "s'attribue pas depuis les parametres."
+                "Seul un propriétaire peut exister par organisation : ce rôle ne "
+                "s'attribue pas depuis les paramètres."
             )
         if self.allowed_roles is not None and role not in self.allowed_roles:
             raise forms.ValidationError(
-                "Vous ne pouvez pas attribuer ce role. Votre niveau d'acces permet "
+                "Vous ne pouvez pas attribuer ce rôle. Votre niveau d'accès permet "
                 f"d'affecter : {self._readable_roles()}."
             )
         return role
@@ -408,7 +408,7 @@ class InternalEmployeeProfileForm(InternalEmployeeForm):
             user=self.role_instance.user,
             gym=gym,
         ).exclude(id=self.role_instance.id).exists():
-            raise forms.ValidationError("Cet employe a deja un acces dans cette salle.")
+            raise forms.ValidationError("Cet employé a déjà un accès dans cette salle.")
         return gym
 
 
@@ -425,5 +425,5 @@ class CoachSpecialtyForm(forms.ModelForm):
             )
         }
         labels = {
-            "name": "Specialite",
+            "name": "Spécialité",
         }
