@@ -777,6 +777,7 @@
                                             <td>
                                                 {% if paiement.member %}{{ paiement.member.first_name }} {{ paiement.member.last_name }}{% else %}Vente au comptoir{% endif %}
                                                 {% if paiement.description %}<div class="fs-11 text-muted">{{ paiement.description }}</div>{% endif %}
+                                                {% if paiement.formule_corrigee %}<div class="fs-11 text-muted fst-italic">{{ paiement.formule_corrigee }}</div>{% endif %}
                                             </td>
                                             <td class="fs-12">{{ paiement.get_category_display }}</td>
                                             <td class="fs-12">{{ paiement.get_method_display }}</td>

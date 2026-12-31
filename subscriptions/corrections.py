@@ -24,6 +24,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
+from . import complements
 from .models import MemberSubscription, SubscriptionCorrection, fin_de_periode
 
 
@@ -129,38 +130,22 @@ def corriger(subscription, nouveau_debut, motif, par, acquitte=False):
     return trace
 
 
-def _ventes_de(subscription):
-    """
-    Les recettes rattachees a cet abonnement.
-
-    Un geste offert n'en fait pas partie : il vaut zero et ne se corrige pas
-    en argent.
-    """
-    return subscription.payments.recettes().filter(
-        category="subscription"
-    ).order_by("created_at")
-
-
 def ecart_de_prix(subscription, nouveau_plan):
     """
-    Ce que la correction de formule change aux comptes, en francs.
+    Ce que la correction de formule change aux comptes, en dollars.
 
     Positif : la salle a inscrit plus qu'elle n'a recu, il faut retirer la
     difference. Negatif : la bonne formule coute plus cher, et il reste a
     encaisser. Aucune vente rattachee : rien a corriger.
 
-    Le prix juste est calcule au taux de la vente d'origine, jamais a celui du
-    jour : au taux d'aujourd'hui, les deux lignes ne s'annuleraient pas.
+    Ce qu'une correction precedente a deja retire ne compte plus comme paye :
+    sinon, revenir a la premiere formule semblerait ne rien couter.
     """
-    ventes = list(_ventes_de(subscription))
-    if not ventes:
+    vente = complements.derniere_vente(subscription)
+    if vente is None:
         return None, Decimal("0.00")
-
-    vente = ventes[-1]
-    paye = sum((v.amount_cdf for v in ventes), Decimal("0.00"))
-    taux = vente.exchange_rate or Decimal("1")
-    juste = (Decimal(nouveau_plan.price) * taux).quantize(Decimal("0.01"))
-    return vente, (paye - juste).quantize(Decimal("0.01"))
+    juste = complements.prix_formule_usd(subscription, nouveau_plan)
+    return vente, complements.paye_net_usd(subscription) - juste
 
 
 def _corriger_les_comptes(subscription, vente, ecart, motif, par):
@@ -175,9 +160,9 @@ def _corriger_les_comptes(subscription, vente, ecart, motif, par):
     journee, tout se neutralise - et sinon dans celle du jour, ou elle devient
     une contre-ecriture assumee.
 
-    Rien n'est cree quand la bonne formule coute plus cher : la salle
-    encaissera un vrai paiement le jour ou le membre versera la difference. On
-    n'inscrit pas une recette que personne n'a remise.
+    Rien n'est cree quand la bonne formule coute plus cher : la salle encaisse
+    un vrai paiement le jour ou le membre verse la difference (voir
+    ``complements``). On n'inscrit pas une recette que personne n'a remise.
     """
     from pos.services import caisse_cible, record_payment
 
@@ -204,13 +189,20 @@ def _corriger_les_comptes(subscription, vente, ecart, motif, par):
 
 
 @transaction.atomic
-def corriger_formule(subscription, nouveau_plan, motif, par, acquitte=False):
+def corriger_formule(
+    subscription, nouveau_plan, motif, par, acquitte=False,
+    complement_methode=None, complement_devise="USD",
+):
     """
     Repose la formule d'un abonnement, sa fin et les comptes.
 
     La fin se recalcule sur la duree de la nouvelle formule, depuis le meme
     debut : une correction ne deplace pas la vente dans le temps, elle repare
     ce qui a ete vendu.
+
+    ``complement_methode`` : le membre a deja verse la difference vers une
+    formule plus chere, on l'encaisse dans le meme geste. Vide, elle reste a
+    encaisser depuis la caisse.
     """
     motif = (motif or "").strip()
     if not motif:
@@ -241,10 +233,16 @@ def corriger_formule(subscription, nouveau_plan, motif, par, acquitte=False):
     vente, ecart = ecart_de_prix(subscription, nouveau_plan)
     correction = None
     reste_a_encaisser = Decimal("0.00")
-    if vente is not None and ecart > 0:
-        correction = _corriger_les_comptes(subscription, vente, ecart, motif, par)
-    elif vente is not None and ecart < 0:
-        reste_a_encaisser = -ecart
+    if vente is not None:
+        # Au taux de la vente d'origine, jamais a celui du jour : sinon les
+        # deux lignes ne s'annuleraient pas.
+        ecart_cdf = (abs(ecart) * (vente.exchange_rate or Decimal("1"))).quantize(
+            Decimal("0.01")
+        )
+        if ecart > 0:
+            correction = _corriger_les_comptes(subscription, vente, ecart_cdf, motif, par)
+        elif ecart < 0:
+            reste_a_encaisser = ecart_cdf
 
     trace = SubscriptionCorrection(
         gym=subscription.gym,
@@ -257,6 +255,7 @@ def corriger_formule(subscription, nouveau_plan, motif, par, acquitte=False):
         new_end=nouvelle_fin,
         reason=motif,
         corrected_by=par,
+        prix_usd=complements.prix_formule_usd(subscription, nouveau_plan),
     )
     if acquitte:
         trace.acknowledged_by = par
@@ -267,6 +266,19 @@ def corriger_formule(subscription, nouveau_plan, motif, par, acquitte=False):
     subscription.save(update_fields=["plan", "end_date"])
     trace.save()
 
+    complement = None
+    if complement_methode and reste_a_encaisser > 0:
+        from pos.services import caisse_cible
+
+        complement = complements.encaisser(
+            subscription,
+            register=caisse_cible(subscription.gym, par),
+            currency=complement_devise,
+            method=complement_methode,
+            par=par,
+        )
+        reste_a_encaisser = Decimal("0.00")
+
     # Le lecteur porte ses propres dates : sans cela, une formule raccourcie
     # ouvrirait encore la porte jusqu'à la prochaine synchronisation.
     from access import enrollment
@@ -274,6 +286,7 @@ def corriger_formule(subscription, nouveau_plan, motif, par, acquitte=False):
     enrollment.propager(subscription.member)
 
     trace.correction_de_caisse = correction
+    trace.complement = complement
     trace.reste_a_encaisser = reste_a_encaisser
     return trace
 

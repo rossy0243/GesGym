@@ -49,6 +49,7 @@ from notifications.models import Notification
 from organizations.models import Organization
 from pos.models import Payment
 from subscriptions import avantages as subscription_avantages
+from subscriptions import complements as subscription_complements
 from subscriptions import corrections as subscription_corrections
 from subscriptions.models import MemberSubscription, SubscriptionPlan, SubscriptionRequest
 from smartclub.navigation import rester_sur_la_page
@@ -2163,6 +2164,11 @@ def _subscription_history(request, member):
     # La correction d'une periode est reservee au proprietaire.
     peut_corriger = has_role(request, SETTINGS_ORGANIZATION_ROLES)
     historique = []
+    formules = (
+        list(SubscriptionPlan.objects.filter(gym=request.gym, is_active=True))
+        if peut_corriger
+        else []
+    )
 
     abonnements = (
         member.subscriptions.select_related("plan")
@@ -2170,6 +2176,7 @@ def _subscription_history(request, member):
             "corrections__corrected_by",
             "corrections__previous_plan",
             "corrections__new_plan",
+            "payments__vente_corrigee",
         )
         .order_by("-start_date", "-id")
     )
@@ -2204,8 +2211,16 @@ def _subscription_history(request, member):
                 "at": timezone.localtime(trace.corrected_at).strftime("%d/%m/%Y"),
             })
 
+        complement = subscription_complements.complement_de(abonnement) if traces else None
         historique.append({
             "id": abonnement.id,
+            "complement_due_usd": str(complement.montant_usd) if complement else "",
+            # Ce que chaque formule changerait a ce qui est deja paye : la
+            # fenetre de correction annonce la difference avant de valider.
+            "plan_gaps": {
+                formule.id: str(-subscription_corrections.ecart_de_prix(abonnement, formule)[1])
+                for formule in formules
+            } if not abonnement.is_cancelled else {},
             "plan": abonnement.plan.name if abonnement.plan else "Formule supprimée",
             "start_date": abonnement.start_date.strftime("%d/%m/%Y"),
             "end_date": abonnement.end_date.strftime("%d/%m/%Y"),
