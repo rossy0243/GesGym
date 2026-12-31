@@ -164,11 +164,9 @@ def prix_du(subscription, plan):
     passerait pour une somme que le membre doit encore. Un code reserve a
     certaines formules ne suit pas vers une formule qu'il ne couvre pas.
     """
-    utilisation = (
-        UtilisationCode.objects.filter(subscription=subscription)
-        .select_related("code")
-        .first()
-    )
+    # Relation inverse, gardee en memoire par Django : la fiche membre appelle
+    # cette fonction une fois par formule.
+    utilisation = getattr(subscription, "utilisation_code", None)
     if utilisation is None or not _couvre(utilisation.code, plan):
         return plan.price
     return plan.price - calculer_reduction(

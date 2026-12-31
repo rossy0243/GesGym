@@ -34,6 +34,9 @@
 
     function verifier() {
         const demande = cle();
+        // Deja accepte : quitter le champ pour cliquer « Encaisser » relancerait
+        // la verification et retiendrait l'envoi pour rien.
+        if (applique && applique.cle === demande) { return; }
         const numero = ++jeton;
         applique = null;
         dire('');
