@@ -1537,7 +1537,7 @@ document.addEventListener("DOMContentLoaded", function () {
             liste.innerHTML = '<div class="vide">Aucun client ne correspond à cette recherche.</div>';
         } else {
             liste.innerHTML = resultats.map(function (m, i) {
-                return '<div class="résultat" role="option" data-index="' + i + '">' +
+                return '<div class="resultat" role="option" data-index="' + i + '">' +
                     '<img src="' + echapper(m.photo || window.STATIC_AVATAR_URL || '') + '" alt="">' +
                     '<div class="flex-grow-1">' +
                         '<strong>' + echapper(m.name) + '</strong>' +
