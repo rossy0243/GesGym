@@ -11,7 +11,7 @@ from members.models import Member
 from organizations.models import Gym, GymModule, Module, Organization
 from pos.models import CashRegister, Payment
 from pos.services import record_subscription_payment
-from subscriptions import annulations, corrections
+from subscriptions import annulations, complements, corrections
 from subscriptions.models import MemberSubscription, SubscriptionPlan
 
 from . import services
@@ -206,13 +206,32 @@ class ApresVenteTests(Base):
         self.code()
         abonnement, _ = self.vendre(plan=self.grand)
         _, ecart = corrections.ecart_de_prix(abonnement, self.plan)
-        self.assertEqual(ecart, Decimal("54.00") * 2800)
+        self.assertEqual(ecart, Decimal("54.00"))
 
     def test_changement_vers_une_formule_non_couverte(self):
         self.code(formules=[self.grand])
         abonnement, _ = self.vendre(plan=self.grand)
         _, ecart = corrections.ecart_de_prix(abonnement, self.plan)
-        self.assertEqual(ecart, Decimal("50.00") * 2800)
+        self.assertEqual(ecart, Decimal("50.00"))
+
+    def test_complement_d_une_vente_avec_code(self):
+        """Mensuel a 36 $ corrige en Premium a 90 $ : il reste 54 $, pas 60 $."""
+        self.code()
+        abonnement, _ = self.vendre()
+        corrections.corriger_formule(abonnement, self.grand, "Pas mensuel", self.owner)
+
+        complement = complements.complement_de(abonnement)
+        self.assertEqual(complement.montant_usd, Decimal("54.00"))
+
+        paiement = complements.encaisser(
+            abonnement, register=self.caisse, currency="USD", method="cash", par=self.owner
+        )
+        self.assertEqual(paiement.amount_usd, Decimal("54.00"))
+        self.assertIsNone(complements.complement_de(abonnement))
+        self.assertEqual(
+            services.encaisse_par_abonnement([abonnement.pk])[abonnement.pk],
+            Decimal("90.00") * 2800,
+        )
 
     def test_modifier_le_code_ne_reecrit_pas_la_vente(self):
         promo = self.code()
