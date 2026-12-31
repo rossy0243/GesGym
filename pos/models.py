@@ -741,6 +741,35 @@ class Payment(models.Model):
         return f"{self.amount} - {self.gym}"
     
     
+class CadeauPersonnel(models.Model):
+    """
+    Un produit offert par le gerant ou la reception.
+
+    La ligne de caisse dit tout du cadeau : qui, a qui, quoi, pourquoi. Ici on
+    garde ce qu'elle ignore : la raison d'un second produit le meme jour, et si
+    le proprietaire en a pris connaissance.
+    """
+
+    gym = models.ForeignKey(Gym, on_delete=models.CASCADE, related_name="cadeaux_personnel")
+    payment = models.OneToOneField(
+        Payment, on_delete=models.CASCADE, related_name="cadeau_personnel"
+    )
+    motif_depassement = models.CharField(max_length=255, blank=True, default="")
+    vu_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="cadeaux_vus",
+    )
+    vu_le = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "Cadeau du personnel"
+        verbose_name_plural = "Cadeaux du personnel"
+        indexes = [models.Index(fields=["gym", "vu_le"])]
+
+    def __str__(self):
+        return self.payment.description or "Cadeau"
+
+
 class ExchangeRate(models.Model):
     """
     Taux du jour défini manuellement par le gym

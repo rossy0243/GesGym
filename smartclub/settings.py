@@ -204,6 +204,7 @@ TEMPLATES = [
                 'smartclub.context_processors.access_device_health_processor',
                 'smartclub.context_processors.subscription_corrections_processor',
                 'smartclub.context_processors.register_acknowledgements_processor',
+                'smartclub.context_processors.staff_gifts_processor',
             ],
         },
     },

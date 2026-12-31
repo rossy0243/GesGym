@@ -14,7 +14,7 @@ from members.models import Member
 from organizations.models import Gym, GymModule, Module, Organization, SensitiveActivityLog
 from products.models import Product, StockMovement
 from subscriptions.models import MemberSubscription, SubscriptionPlan
-from .models import CashRegister, ExchangeRate, Payment
+from .models import CadeauPersonnel, CashRegister, ExchangeRate, Payment
 from .views import MEMBER_SEARCH_LIMIT
 from .services import (
     annuler_geste_offert,
@@ -2191,6 +2191,184 @@ class GestesOffertsTests(TestCase):
         self.assertEqual(operations["encaissements"]["page"].paginator.count, 1)
         self.assertEqual(operations["valeur_offerte"], self.valeur_abonnement)
 
+
+
+class CadeauxDuPersonnelTests(TestCase):
+    """Le gerant et la reception offrent un produit par jour et par client."""
+
+    def setUp(self):
+        self.organisation = Organization.objects.create(name="Org Cadeaux", slug="org-cadeaux")
+        self.gym = Gym.objects.create(
+            organization=self.organisation, name="Gym Cadeaux",
+            slug="gym-cadeaux", subdomain="gym-cadeaux",
+        )
+        module, _ = Module.objects.get_or_create(code="POS", defaults={"name": "POS"})
+        GymModule.objects.get_or_create(gym=self.gym, module=module, defaults={"is_active": True})
+        self.comptes = {}
+        for role in ("owner", "manager", "reception", "cashier"):
+            compte = User.objects.create_user(username=f"{role}-cadeau", password="pass12345")
+            UserGymRole.objects.create(user=compte, gym=self.gym, role=role, is_active=True)
+            self.comptes[role] = compte
+        self.eau = Product.objects.create(
+            gym=self.gym, name="Eau", price=Decimal("2000.00"), currency="CDF", quantity=10,
+        )
+        self.alice, self.bob = (
+            Member.objects.create(
+                gym=self.gym, first_name=prenom, last_name="Nzuzi", phone=telephone,
+            )
+            for prenom, telephone in (("Alice", "+243870000001"), ("Bob", "+243870000002"))
+        )
+        self.caisse = CashRegister.objects.create(
+            gym=self.gym, opened_by=self.comptes["cashier"],
+            opening_amount=Decimal("10000.00"), exchange_rate=Decimal("2800.00"),
+        )
+
+    def _connecter(self, role):
+        self.client.force_login(self.comptes[role])
+        session = self.client.session
+        session["current_gym_id"] = self.gym.id
+        session.save()
+
+    def _offrir(self, role, motif="Anniversaire", membre=None, **champs):
+        self._connecter(role)
+        return self.client.post(
+            reverse("pos:offrir_produit"),
+            {
+                "product": self.eau.id,
+                "member": (membre or self.alice).id,
+                "motif_offert": motif,
+                **champs,
+            },
+        )
+
+    def _stock(self):
+        self.eau.refresh_from_db()
+        return self.eau.quantity
+
+    def test_an_employee_may_offer_to_several_clients(self):
+        self._offrir("manager")
+        self._offrir("manager", membre=self.bob)
+
+        self.assertEqual(self._stock(), 8)
+        self.assertEqual(Payment.objects.offerts_valides().count(), 2)
+        self.assertEqual(Payment.objects.recettes().count(), 0)
+        paiement = Payment.objects.offerts().get(member=self.bob)
+        self.assertEqual(paiement.created_by, self.comptes["manager"])
+
+    def test_a_cashier_cannot_offer_a_product(self):
+        self._offrir("cashier")
+
+        self.assertFalse(CadeauPersonnel.objects.exists())
+        self.assertEqual(self._stock(), 10)
+
+    def test_a_second_product_the_same_day_needs_an_explanation(self):
+        self._offrir("manager")
+        # La limite suit le client : changer d'employe ne la contourne pas.
+        self._offrir("reception")
+        self.assertEqual(self._stock(), 9)
+
+        self._offrir("reception", motif_depassement="Bouteille percée")
+
+        self.assertEqual(self._stock(), 8)
+        cadeau = CadeauPersonnel.objects.latest("id")
+        self.assertEqual(cadeau.motif_depassement, "Bouteille percée")
+        self._connecter("owner")
+        self.assertContains(
+            self.client.get(reverse("pos:cashier_dashboard")), "Bouteille percée"
+        )
+
+    def test_a_first_product_keeps_no_explanation(self):
+        self._offrir("manager", motif_depassement="Inutile")
+
+        self.assertEqual(CadeauPersonnel.objects.get().motif_depassement, "")
+
+    def test_a_double_click_offers_once(self):
+        for _ in range(2):
+            self._offrir("reception")
+        self.assertEqual(self._stock(), 9)
+
+        for _ in range(2):
+            self._offrir("reception", motif_depassement="Bouteille percée")
+        self.assertEqual(self._stock(), 8)
+
+    def test_the_right_returns_the_next_day_or_after_a_cancellation(self):
+        self._offrir("reception")
+        annuler_geste_offert(Payment.objects.get(), "Erreur", par=self.comptes["owner"])
+        self._offrir("reception", motif="Le bon produit")
+        self.assertEqual(Payment.objects.offerts_valides().count(), 1)
+
+        Payment.objects.update(created_at=timezone.now() - timedelta(days=1))
+        self._offrir("reception", motif="Le lendemain")
+        self.assertEqual(Payment.objects.offerts_valides().count(), 2)
+
+    def test_a_reason_and_a_client_are_required(self):
+        self._offrir("reception", motif="  ")
+        self._offrir("reception", member="")
+
+        self.assertFalse(CadeauPersonnel.objects.exists())
+        self.assertEqual(self._stock(), 10)
+
+    def test_the_owner_banner_stays_until_seen(self):
+        self._offrir("reception")
+        cadeau = CadeauPersonnel.objects.get()
+        caisse = reverse("pos:cashier_dashboard")
+        titre = "Produits offerts par le personnel"
+        vu = reverse("pos:cadeau_vu", args=[cadeau.id])
+
+        self.assertNotContains(self.client.get(caisse), titre)
+        self.assertEqual(self.client.post(vu).status_code, 403)
+
+        self._connecter("owner")
+        self.assertContains(self.client.get(caisse), titre + " (1)")
+        reponse = self.client.post(vu, {"next": "https://ailleurs.example/"})
+        self.assertRedirects(reponse, caisse)
+        self.assertNotContains(self.client.get(caisse), titre)
+
+    def test_each_role_sees_its_own_form(self):
+        attendus = {"owner": False, "manager": True, "reception": True, "cashier": False}
+        for role, visible in attendus.items():
+            self._connecter(role)
+            page = self.client.get(reverse("pos:cashier_dashboard")).content.decode()
+            self.assertEqual('id="offrirProduitModal"' in page, visible, role)
+
+    def test_another_gym_is_out_of_reach(self):
+        autre = Gym.objects.create(
+            organization=self.organisation, name="Autre", slug="autre-c", subdomain="autre-c",
+        )
+        produit = Product.objects.create(
+            gym=autre, name="Eau", price=Decimal("1.00"), currency="USD", quantity=5,
+        )
+        membre = Member.objects.create(
+            gym=autre, first_name="Zoé", last_name="Ailleurs", phone="+243870000999",
+        )
+
+        self.assertEqual(self._offrir("manager", product=produit.id).status_code, 404)
+        self.assertEqual(self._offrir("manager", membre=membre).status_code, 404)
+
+    def test_the_daily_bottle_and_the_gift_ignore_each_other(self):
+        from subscriptions import avantages
+        from subscriptions.models import OfferItem, SubscriptionOffer
+
+        formule = SubscriptionPlan.objects.create(
+            gym=self.gym, name="Premium", duration_days=30, price=Decimal("25.00"),
+        )
+        offre = SubscriptionOffer.objects.create(gym=self.gym, name="Bouteille quotidienne")
+        OfferItem.objects.create(offer=offre, product=self.eau, quantity=1, frequency="jour")
+        formule.offers.add(offre)
+        for membre in (self.alice, self.bob):
+            record_subscription_payment(
+                gym=self.gym, member=membre, plan=formule, currency="USD",
+                method="cash", created_by=self.comptes["cashier"],
+            )
+
+        # Le cadeau d'abord, la bouteille ensuite - puis l'inverse.
+        self._offrir("reception")
+        avantages.remettre_du_jour(self.alice, self.eau.id, par=self.comptes["reception"])
+        avantages.remettre_du_jour(self.bob, self.eau.id, par=self.comptes["reception"])
+        self._offrir("reception", membre=self.bob)
+
+        self.assertEqual(self._stock(), 6)
+        self.assertEqual(CadeauPersonnel.objects.filter(motif_depassement="").count(), 2)
 
 
 class AnnulationGesteOffertTests(TestCase):

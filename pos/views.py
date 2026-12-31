@@ -9,6 +9,7 @@ from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from django.utils import timezone
 
@@ -18,6 +19,7 @@ from products.models import Product
 from subscriptions.models import SubscriptionPlan
 from smartclub.access_control import (
     POS_CASHIER_ROLES,
+    POS_GIFT_PRODUCT_ROLES,
     POS_HISTORY_ROLES,
     SETTINGS_ORGANIZATION_ROLES,
     has_role,
@@ -25,8 +27,8 @@ from smartclub.access_control import (
 from smartclub.decorators import module_required, role_required
 from core.audit import log_sensitive_action
 
-from .models import CashRegister, ExchangeRate, Payment
-from . import validation
+from .models import CadeauPersonnel, CashRegister, ExchangeRate, Payment
+from . import cadeaux, validation
 from .services import (
     annuler_geste_offert,
     derniere_cloture,
@@ -363,6 +365,9 @@ def cashier_dashboard(request):
         has_negative_cash = False
 
     peut_offrir = has_role(request, SETTINGS_ORGANIZATION_ROLES)
+    # Le personnel a son propre formulaire, limite aux produits. Le proprietaire
+    # garde la case « Offrir » du paiement, sans limite.
+    peut_offrir_produit = not peut_offrir and has_role(request, POS_GIFT_PRODUCT_ROLES)
     # Les gestes du jour, toutes caisses confondues : celui qui offre n'a pas
     # forcement de caisse a lui, et doit pouvoir se relire - et se corriger.
     gestes_offerts = (
@@ -398,6 +403,12 @@ def cashier_dashboard(request):
             # l'ouverture, et le meilleur rappel que cet argent existe deja.
             "derniere_cloture": derniere_cloture(gym),
             "peut_offrir": peut_offrir,
+            "peut_offrir_produit": peut_offrir_produit,
+            # Ces clients ont deja recu un produit aujourd'hui : le formulaire
+            # demande alors la raison du second.
+            "clients_deja_servis": (
+                cadeaux.clients_deja_servis(gym) if peut_offrir_produit else []
+            ),
         },
     )
 
@@ -432,6 +443,89 @@ def annuler_offert(request, payment_id):
         },
     )
     messages.success(request, "Geste offert annulé.")
+    return redirect("pos:cashier_dashboard")
+
+
+@login_required
+@role_required(POS_GIFT_PRODUCT_ROLES)
+@module_required("POS")
+@require_POST
+def offrir_produit(request):
+    """
+    Le gerant ou la reception offre un produit a un client.
+
+    Seul un produit passe par ici. Offrir un abonnement reste au proprietaire,
+    par le formulaire de paiement.
+    """
+    if has_role(request, SETTINGS_ORGANIZATION_ROLES):
+        messages.info(request, "Offrez depuis « Nouveau paiement » : vous n'avez pas de limite.")
+        return redirect("pos:cashier_dashboard")
+
+    membre_id = request.POST.get("member") or ""
+    if not membre_id.isdigit():
+        messages.error(request, "Choisissez le client dans la liste.")
+        return redirect("pos:cashier_dashboard")
+    produit_id = request.POST.get("product") or ""
+    if not produit_id.isdigit():
+        messages.error(request, "Choisissez le produit dans la liste.")
+        return redirect("pos:cashier_dashboard")
+    membre = get_object_or_404(Member, id=membre_id, gym=request.gym, is_active=True)
+    produit = get_object_or_404(
+        Product, id=produit_id, gym=request.gym, is_active=True
+    )
+    try:
+        cadeau = cadeaux.offrir_produit(
+            gym=request.gym,
+            employe=request.user,
+            member=membre,
+            product=produit,
+            motif=request.POST.get("motif_offert"),
+            motif_depassement=request.POST.get("motif_depassement"),
+        )
+    except ValidationError as exc:
+        doublon = getattr(exc, "code", None) == "doublon_cadeau"
+        (messages.info if doublon else messages.error)(request, _validation_message(exc))
+        return redirect("pos:cashier_dashboard")
+
+    log_sensitive_action(
+        request,
+        "pos.staff_gift_offered",
+        "Product",
+        produit.name,
+        metadata={
+            "payment_id": cadeau.payment_id,
+            "member_id": membre.id,
+            "motif": cadeau.payment.motif_offert,
+            "motif_depassement": cadeau.motif_depassement,
+        },
+    )
+    messages.success(
+        request,
+        f"{produit.name} offert à {membre.first_name} {membre.last_name}. "
+        "Le propriétaire en est informé.",
+    )
+    return redirect("pos:cashier_dashboard")
+
+
+@login_required
+@role_required(SETTINGS_ORGANIZATION_ROLES)
+@module_required("POS")
+@require_POST
+def cadeau_vu(request, cadeau_id):
+    """Le proprietaire declare avoir vu un cadeau du personnel."""
+    cadeau = get_object_or_404(CadeauPersonnel, id=cadeau_id, gym=request.gym)
+    cadeaux.marquer_vu(cadeau, request.user)
+    log_sensitive_action(
+        request, "pos.staff_gift_acknowledged", "Payment", str(cadeau),
+        metadata={"payment_id": cadeau.payment_id},
+    )
+
+    # Le bandeau suit le proprietaire partout : on le laisse la ou il etait.
+    retour = request.POST.get("next") or ""
+    if url_has_allowed_host_and_scheme(
+        retour, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return redirect(retour)
     return redirect("pos:cashier_dashboard")
 
 
