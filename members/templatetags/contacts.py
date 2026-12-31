@@ -44,9 +44,9 @@ def message_relance(member, gym=None):
     if fin:
         phrase += f"votre abonnement se termine le {fin:%d/%m/%Y}. "
     else:
-        phrase += "votre abonnement arrive a echeance. "
-    phrase += "Passez a l'accueil pour le renouveler et garder votre acces"
-    return f"{phrase} a {salle}." if salle else f"{phrase}."
+        phrase += "votre abonnement arrive à échéance. "
+    phrase += "Passez à l'accueil pour le renouveler et garder votre accès"
+    return f"{phrase} à {salle}." if salle else f"{phrase}."
 
 
 @register.simple_tag
@@ -71,5 +71,5 @@ def lien_courriel(member, gym=None):
     adresse = (getattr(member, "email", "") or "").strip()
     if not adresse:
         return ""
-    sujet = quote("Votre abonnement arrive a echeance")
+    sujet = quote("Votre abonnement arrive à échéance")
     return f"mailto:{adresse}?subject={sujet}&body={quote(message_relance(member, gym))}"

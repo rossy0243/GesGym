@@ -8,7 +8,7 @@ class UniversiteForm(forms.ModelForm):
         model = Universite
         fields = ["nom", "sigle"]
         widgets = {
-            "nom": forms.TextInput(attrs={"class": "form-control", "placeholder": "Universite de Kinshasa"}),
+            "nom": forms.TextInput(attrs={"class": "form-control", "placeholder": "Université de Kinshasa"}),
             "sigle": forms.TextInput(attrs={"class": "form-control", "placeholder": "UNIKIN"}),
         }
 
@@ -24,7 +24,7 @@ class PeriodeForm(forms.Form):
         ("mois", "Ce mois-ci"),
         ("mois_precedent", "Le mois dernier"),
         ("trimestre", "Les 3 derniers mois"),
-        ("annee", "Cette annee"),
+        ("annee", "Cette année"),
         ("perso", "Dates choisies"),
     )
     periode = forms.ChoiceField(choices=PRESETS, required=False)

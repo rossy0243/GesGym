@@ -24,21 +24,21 @@ PERIOD_CHOICES = {
     "yesterday": "Hier",
     "week": "Cette semaine",
     "month": "Ce mois",
-    "year": "Cette annee",
-    "custom": "Personnalisee",
+    "year": "Cette année",
+    "custom": "Personnalisé",
 }
 
 REPORT_SECTIONS = {
     "journalier": "Journalier",
     "mensuel": "Mensuel",
-    "personnalise": "Personnalise",
+    "personnalise": "Personnalisé",
 }
 
 CUSTOM_DATA_TYPES = OrderedDict(
     [
         ("transactions", "Transactions POS"),
         ("members", "Membres"),
-        ("access", "Acces"),
+        ("access", "Accès"),
         ("subscriptions", "Abonnements"),
         ("registers", "Sessions de caisse"),
         ("payroll", "Paie RH"),
@@ -50,11 +50,11 @@ CUSTOM_COLUMNS = OrderedDict(
         ("date", "Date"),
         ("dataset", "Type"),
         ("client", "Client / Responsable"),
-        ("description", "Libelle"),
+        ("description", "Libellé"),
         ("amount_cdf", "Montant CDF"),
-        ("method", "Methode"),
+        ("method", "Méthode"),
         ("status", "Statut"),
-        ("reference", "Reference"),
+        ("reference", "Référence"),
         ("source", "Source"),
     ]
 )
@@ -65,7 +65,7 @@ CUSTOM_GROUPINGS = OrderedDict(
         ("day", "Par jour"),
         ("week", "Par semaine"),
         ("month", "Par mois"),
-        ("type", "Par type de donnee"),
+        ("type", "Par type de donnée"),
     ]
 )
 
@@ -90,7 +90,7 @@ TREASURY_ACCOUNTS = {
     "mobile_money": ("5125", "Mobile money"),
     "card": ("5120", "Banque"),
     "bank_transfer": ("5120", "Banque"),
-    "check": ("5130", "Cheques a encaisser"),
+    "check": ("5130", "Chèques à encaisser"),
 }
 
 
@@ -202,7 +202,7 @@ def accounts_for_payment(payment):
     # Une correction de vente sort de la tresorerie sans etre une charge : elle
     # annule une vente trop haute. Sa contrepartie est donc le compte de vente
     # d'origine, qu'elle vient diminuer - la porter en charges ferait apparaitre
-    # une depense que la salle n'a jamais engagee.
+    # une dépense que la salle n'a jamais engagee.
     # Un remboursement d'abonnement suit la meme ecriture : il rend une vente.
     if payment.category in Payment.CATEGORIES_CONTRE_RECETTE:
         return CATEGORY_INCOME_ACCOUNTS["subscription"], treasury_account
@@ -309,7 +309,7 @@ def build_register_summaries(gym, start_date, end_date):
                 "theoretical_balance": theoretical_balance,
                 "closing_amount": money(register.closing_amount) if register.closing_amount is not None else "",
                 "difference": money(register.difference) if register.difference is not None else "",
-                "status": "Fermee" if register.is_closed else "Ouverte",
+                "status": "Fermée" if register.is_closed else "Ouverte",
             }
         )
 
@@ -501,7 +501,7 @@ def build_access_rows(gym, period_data):
             custom_row(
                 date=format_datetime(log.check_in_time),
                 sort_date=local_date(log.check_in_time),
-                dataset="Acces",
+                dataset="Accès",
                 # Un membre garde son libelle, une ouverture manuelle reste vide ;
                 # un invite, un employe ou une fiche du terminal sont nommes.
                 client=member_label(log.member) or (
@@ -509,7 +509,7 @@ def build_access_rows(gym, period_data):
                     if (log.guest_pass_id or log.employee_id or log.terminal_label)
                     else ""
                 ),
-                description=log.denial_reason or log.device_used or "Controle acces",
+                description=log.denial_reason or log.device_used or "Contrôle accès",
                 status="Autorise" if log.access_granted else "Refuse",
                 reference=f"ACC-{log.id:06d}",
                 source="access",
@@ -544,7 +544,7 @@ def build_subscription_rows(gym, period_data):
         elif subscription.is_active:
             status = "Actif"
         else:
-            status = "Cloture"
+            status = "Clôture"
 
         rows.append(
             custom_row(
@@ -552,7 +552,7 @@ def build_subscription_rows(gym, period_data):
                 sort_date=subscription.start_date,
                 dataset="Abonnement",
                 client=member_label(subscription.member),
-                description=subscription.plan.name if subscription.plan else "Formule supprimee",
+                description=subscription.plan.name if subscription.plan else "Formule supprimée",
                 amount_cdf=amount_cdf if amount_cdf else "",
                 status=status,
                 reference=f"SUB-{subscription.id:06d}",
@@ -597,13 +597,13 @@ def build_register_rows(gym, period_data):
                 description=(
                     f"{register.session_code or f'Caisse #{register.id}'} | "
                     f"Ouverture {format_money(opening_amount)} CDF | "
-                    f"Entrees {format_money(entries)} CDF | "
+                    f"Entrées {format_money(entries)} CDF | "
                     f"Sorties {format_money(exits)} CDF | "
-                    f"Solde theorique {format_money(theoretical_balance)} CDF"
+                    f"Solde théorique {format_money(theoretical_balance)} CDF"
                 ),
                 amount_cdf=theoretical_balance,
                 method="POS",
-                status="Fermee" if register.is_closed else "Ouverte",
+                status="Fermée" if register.is_closed else "Ouverte",
                 reference=register.session_code or f"Caisse #{register.id}",
                 source="pos.CashRegister",
             )
@@ -635,7 +635,7 @@ def build_payroll_rows(gym, period_data):
 
         description = (
             f"Brut {money(slip.gross_salary)} CDF | "
-            f"Retenues salarie {money(slip.employee_withholding_total)} CDF | "
+            f"Retenues salarié {money(slip.employee_withholding_total)} CDF | "
             f"Cotis employeur {money(slip.employer_contribution_total)} CDF"
         )
         rows.append(
@@ -764,8 +764,8 @@ def custom_report_table_rows(custom_report):
 def build_custom_csv_export(custom_report):
     output = io.StringIO()
     writer = csv.writer(output, delimiter=";")
-    writer.writerow(["Rapport personnalise GesGym"])
-    writer.writerow(["Periode", custom_report["period"]["label"]])
+    writer.writerow(["Rapport personnalisé GesGym"])
+    writer.writerow(["Période", custom_report["period"]["label"]])
     writer.writerow(["Types", ", ".join(CUSTOM_DATA_TYPES[item] for item in custom_report["selected_types"])])
     writer.writerow(["Regroupement", CUSTOM_GROUPINGS[custom_report["grouping"]]])
     writer.writerow([])
@@ -776,8 +776,8 @@ def build_custom_csv_export(custom_report):
 
 def build_custom_xlsx_export(custom_report):
     report_rows = [
-        ["Rapport personnalise GesGym"],
-        ["Periode", custom_report["period"]["label"]],
+        ["Rapport personnalisé GesGym"],
+        ["Période", custom_report["period"]["label"]],
         ["Types", ", ".join(CUSTOM_DATA_TYPES[item] for item in custom_report["selected_types"])],
         ["Regroupement", CUSTOM_GROUPINGS[custom_report["grouping"]]],
         [],
@@ -848,43 +848,43 @@ def summary_sheet_rows(report):
         ["Rapport comptable GesGym"],
         ["Organisation", report["organization"]],
         ["Gym", report["gym"]],
-        ["Periode", report["period"]["label"]],
+        ["Période", report["period"]["label"]],
         ["Du", format_date(report["period"]["start_date"])],
         ["Au", format_date(report["period"]["end_date"])],
-        ["Genere le", report["generated_at"]],
+        ["Généré le", report["generated_at"]],
         [],
         ["Indicateur", "Valeur"],
-        ["Transactions validees", report["transaction_count"]],
+        ["Transactions validées", report["transaction_count"]],
         ["Sessions de caisse", report["register_count"]],
-        ["Entrees CDF", report["total_entries_cdf"]],
+        ["Entrées CDF", report["total_entries_cdf"]],
         ["Sorties CDF", report["total_exits_cdf"]],
         ["Solde net CDF", report["net_total_cdf"]],
-        ["Reference USD", report["total_usd_reference"]],
+        ["Référence USD", report["total_usd_reference"]],
         [],
-        ["Regle comptable", "Toutes les lignes proviennent du POS et utilisent le montant CDF fige au taux de la caisse."],
+        ["Règle comptable", "Toutes les lignes proviennent du POS et utilisent le montant CDF figé au taux de la caisse."],
     ]
 
 
 def journal_sheet_rows(report):
     rows = [[
         "Date",
-        "Piece",
+        "Pièce",
         "Journal",
         "Organisation",
         "Gym",
         "Session caisse",
         "Type",
-        "Categorie",
-        "Libelle",
+        "Catégorie",
+        "Libellé",
         "Membre",
-        "Methode",
+        "Méthode",
         "Devise origine",
         "Montant origine",
         "Taux USD-CDF",
-        "Reference USD",
+        "Référence USD",
         "Montant CDF",
-        "Compte debit",
-        "Compte credit",
+        "Compte débit",
+        "Compte crédit",
         "Source",
         "Saisi par",
     ]]
@@ -915,7 +915,7 @@ def journal_sheet_rows(report):
 
 
 def summary_table_rows(title, rows):
-    table = [[title], ["Libelle", "Nombre", "Entrees CDF", "Sorties CDF", "Solde net CDF"]]
+    table = [[title], ["Libellé", "Nombre", "Entrées CDF", "Sorties CDF", "Solde net CDF"]]
     for row in rows:
         table.append([
             row["label"],
@@ -931,16 +931,16 @@ def register_sheet_rows(report):
     rows = [[
         "Session",
         "Ouverture",
-        "Cloture",
+        "Clôture",
         "Ouvert par",
-        "Cloture par",
+        "Clôturé par",
         "Taux USD-CDF",
         "Fonds ouverture CDF",
-        "Entrees CDF",
+        "Entrées CDF",
         "Sorties CDF",
-        "Solde theorique CDF",
-        "Montant cloture CDF",
-        "Ecart CDF",
+        "Solde théorique CDF",
+        "Montant clôture CDF",
+        "Écart CDF",
         "Statut",
     ]]
     for row in report["register_rows"]:
@@ -975,11 +975,11 @@ def build_csv_export(report):
         writer.writerow(row)
 
     writer.writerow([])
-    for row in summary_table_rows("Synthese par categorie", report["category_summary"]):
+    for row in summary_table_rows("Synthèse par catégorie", report["category_summary"]):
         writer.writerow(row)
 
     writer.writerow([])
-    for row in summary_table_rows("Synthese par methode", report["method_summary"]):
+    for row in summary_table_rows("Synthèse par méthode", report["method_summary"]):
         writer.writerow(row)
 
     writer.writerow([])
@@ -1027,10 +1027,10 @@ def worksheet_xml(rows):
 def build_xlsx_export(report):
     sheets = OrderedDict(
         [
-            ("Synthese", summary_sheet_rows(report)),
+            ("Synthèse", summary_sheet_rows(report)),
             ("Journal", journal_sheet_rows(report)),
-            ("Categories", summary_table_rows("Synthese par categorie", report["category_summary"])),
-            ("Methodes", summary_table_rows("Synthese par methode", report["method_summary"])),
+            ("Catégories", summary_table_rows("Synthèse par catégorie", report["category_summary"])),
+            ("Méthodes", summary_table_rows("Synthèse par méthode", report["method_summary"])),
             ("Caisses", register_sheet_rows(report)),
         ]
     )

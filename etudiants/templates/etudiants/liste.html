@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
 
-{% block page_titre %}Etudiants{% endblock %}
+{% block page_titre %}Étudiants{% endblock %}
 
 {% block content %}
 <div class="page-header mb-3">
     <div class="page-header-left d-flex align-items-center">
         <div class="page-header-title d-flex align-items-center gap-2">
             <span class="material-icons text-primary" style="font-size:28px;">school</span>
-            <h5 class="m-b-10 mb-0">Etudiants et universites</h5>
+            <h5 class="m-b-10 mb-0">Étudiants et universités</h5>
         </div>
     </div>
 </div>
@@ -15,43 +15,43 @@
 {% with onglet='liste' %}{% include 'etudiants/_onglets.html' %}{% endwith %}
 
 <div class="alert alert-light border small">
-    <strong>La regle :</strong> un membre qui achete une formule etudiant doit etre rattache a son universite.
-    La caisse le demande au moment de la vente. Les etudiants inscrits avant cette regle apparaissent ci-dessous
-    dans « A rattacher » : completez-les quand ils passent a l'accueil.
-    La carte d'etudiant n'est pas obligatoire ; si vous l'avez vue, cochez « Carte vue » : votre nom et la date sont notes.
+    <strong>La règle :</strong> un membre qui achète une formule étudiant doit être rattaché à son université.
+    La caisse le demande au moment de la vente. Les étudiants inscrits avant cette règle apparaissent ci-dessous
+    dans « À rattacher » : completez-les quand ils passent à l'accueil.
+    La carte d'étudiant n'est pas obligatoire ; si vous l'avez vue, cochez « Carte vue » : votre nom et la date sont notes.
     {% if carte_obligatoire %}
-    <strong>Dans cette salle, le matricule et la date de validite de la carte sont obligatoires</strong> : une formule etudiant ne se vend pas avec une carte expiree. L'entree n'est jamais bloquee.
+    <strong>Dans cette salle, le matricule et la date de validité de la carte sont obligatoires</strong> : une formule étudiant ne se vend pas avec une carte expirée. L'entrée n'est jamais bloquée.
     {% else %}
-    Le matricule et la date de validite de la carte sont facultatifs. Une carte expiree ne bloque ni la vente ni l'entree : elle est signalee en rouge pour qu'on demande la nouvelle.
+    Le matricule et la date de validité de la carte sont facultatifs. Une carte expirée ne bloque ni la vente ni l'entrée : elle est signalée en rouge pour qu'on demande la nouvelle.
     {% endif %}
 </div>
 
 {% if not a_des_formules %}
 <div class="alert alert-warning">
-    Aucune formule n'est marquee « formule etudiant ».
-    {% if peut_regler %}<a href="{% url 'etudiants:reglages' %}">Choisir les formules etudiant</a>.{% else %}Demandez au gerant de les choisir.{% endif %}
+    Aucune formule n'est marquée « formule étudiant ».
+    {% if peut_regler %}<a href="{% url 'etudiants:reglages' %}">Choisir les formules étudiant</a>.{% else %}Demandez au gérant de les choisir.{% endif %}
 </div>
 {% endif %}
 {% if not universites %}
 <div class="alert alert-warning">
-    Aucune universite n'est encore enregistree.
-    {% if peut_regler %}<a href="{% url 'etudiants:reglages' %}">Ajouter les universites</a>.{% else %}Demandez au gerant de les ajouter.{% endif %}
+    Aucune université n'est encore enregistrée.
+    {% if peut_regler %}<a href="{% url 'etudiants:reglages' %}">Ajouter les universités</a>.{% else %}Demandez au gérant de les ajouter.{% endif %}
 </div>
 {% endif %}
 
 <form method="get" class="d-flex flex-wrap gap-2 mb-3">
-    <input type="search" name="q" value="{{ recherche }}" class="form-control" style="max-width:260px" placeholder="Nom, telephone ou matricule">
+    <input type="search" name="q" value="{{ recherche }}" class="form-control" style="max-width:260px" placeholder="Nom, téléphone ou matricule">
     <select name="universite" class="form-select" style="max-width:240px">
-        <option value="">Toutes les universites</option>
+        <option value="">Toutes les universités</option>
         {% for u in toutes_universites %}
         <option value="{{ u.pk }}" {% if filtre_universite == u.pk|stringformat:'s' %}selected{% endif %}>{{ u.libelle }}</option>
         {% endfor %}
     </select>
     <select name="carte" class="form-select" style="max-width:200px">
         <option value="">Carte : tous</option>
-        <option value="non" {% if filtre_carte == 'non' %}selected{% endif %}>Carte non verifiee</option>
-        <option value="oui" {% if filtre_carte == 'oui' %}selected{% endif %}>Carte verifiee</option>
-        <option value="expiree" {% if filtre_carte == 'expiree' %}selected{% endif %}>Carte expiree</option>
+        <option value="non" {% if filtre_carte == 'non' %}selected{% endif %}>Carte non vérifiée</option>
+        <option value="oui" {% if filtre_carte == 'oui' %}selected{% endif %}>Carte vérifiée</option>
+        <option value="expiree" {% if filtre_carte == 'expiree' %}selected{% endif %}>Carte expirée</option>
     </select>
     <button class="btn btn-light" type="submit">Filtrer</button>
 </form>
@@ -59,8 +59,8 @@
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-header bg-white">
         <div>
-            <strong>A rattacher</strong> <span class="badge bg-warning text-dark">{{ nb_a_rattacher }}</span>
-            <small class="text-muted d-block">Ont achete une formule etudiant, sans universite renseignee.</small>
+            <strong>À rattacher</strong> <span class="badge bg-warning text-dark">{{ nb_a_rattacher }}</span>
+            <small class="text-muted d-block">Ont acheté une formule étudiant, sans université renseignée.</small>
         </div>
     </div>
     <div class="table-responsive">
@@ -74,7 +74,7 @@
                             {% csrf_token %}
                             <input type="hidden" name="next" value="{{ url_courante }}">
                             <select name="universite" class="form-select form-select-sm" style="max-width:260px" required>
-                                <option value="">-- Universite --</option>
+                                <option value="">-- Université --</option>
                                 {% for u in universites %}<option value="{{ u.pk }}">{{ u.libelle }}</option>{% endfor %}
                             </select>
                             <input type="text" name="matricule" class="form-control form-control-sm" style="max-width:140px" placeholder="Matricule" maxlength="40">
@@ -94,18 +94,18 @@
         </table>
     </div>
     {% if nb_a_rattacher > a_rattacher|length %}
-    <div class="card-footer bg-white small text-muted">{{ a_rattacher|length }} affiches sur {{ nb_a_rattacher }}. Utilisez la recherche pour trouver les autres.</div>
+    <div class="card-footer bg-white small text-muted">{{ a_rattacher|length }} affichés sur {{ nb_a_rattacher }}. Utilisez la recherche pour trouver les autres.</div>
     {% endif %}
 </div>
 
 <div class="card border-0 shadow-sm">
     <div class="card-header bg-white">
-        <div><strong>Etudiants rattaches</strong> <span class="badge bg-success">{{ nb_profils }}</span></div>
+        <div><strong>Étudiants rattachés</strong> <span class="badge bg-success">{{ nb_profils }}</span></div>
     </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
-                <tr><th>Membre</th><th>Universite</th><th>Carte d'etudiant</th><th>Modifier (universite, matricule, validite de la carte)</th></tr>
+                <tr><th>Membre</th><th>Université</th><th>Carte d'étudiant</th><th>Modifier (université, matricule, validité de la carte)</th></tr>
             </thead>
             <tbody>
                 {% for profil in profils %}
@@ -115,7 +115,7 @@
                     <td>
                         {% if profil.carte_valide_jusquau %}
                         <small class="d-block {% if profil.carte_expiree %}text-danger fw-semibold{% else %}text-muted{% endif %}">
-                            {% if profil.carte_expiree %}Expiree depuis le{% else %}Valide jusqu'au{% endif %} {{ profil.carte_valide_jusquau|date:"d/m/Y" }}
+                            {% if profil.carte_expiree %}Expirée depuis le{% else %}Valide jusqu'au{% endif %} {{ profil.carte_valide_jusquau|date:"d/m/Y" }}
                         </small>
                         {% endif %}
                         {% if profil.carte_verifiee %}
@@ -144,13 +144,13 @@
                     </td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="4" class="text-muted text-center py-3">Aucun etudiant rattache{% if recherche or filtre_universite or filtre_carte %} pour ce filtre{% endif %}.</td></tr>
+                <tr><td colspan="4" class="text-muted text-center py-3">Aucun étudiant rattaché{% if recherche or filtre_universite or filtre_carte %} pour ce filtre{% endif %}.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
     {% if nb_profils > profils|length %}
-    <div class="card-footer bg-white small text-muted">{{ profils|length }} affiches sur {{ nb_profils }}. Utilisez la recherche ou le filtre par universite.</div>
+    <div class="card-footer bg-white small text-muted">{{ profils|length }} affichés sur {{ nb_profils }}. Utilisez la recherche ou le filtre par université.</div>
     {% endif %}
 </div>
 {% endblock %}

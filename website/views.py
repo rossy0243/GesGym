@@ -85,7 +85,7 @@ def _build_landing_seo_context(request, contact=None):
     Balises et donnees structurees de la page d'accueil.
 
     Tout vient de l'organisation : le titre, la description, les mots-cles et
-    les questions frequentes. Le bloc lu par les moteurs de recherche doit
+    les questions fréquentes. Le bloc lu par les moteurs de recherche doit
     decrire l'etablissement reel, pas un exemple.
     """
     contact = contact or landing_contact(request)
@@ -119,7 +119,7 @@ def _build_landing_seo_context(request, contact=None):
         "email": contact["email"],
         "address": {
             "@type": "PostalAddress",
-            "streetAddress": contact["address"] or "Adresse a confirmer",
+            "streetAddress": contact["address"] or "Adresse à confirmer",
             "addressLocality": contact["city"],
             "addressCountry": "CD",
         },

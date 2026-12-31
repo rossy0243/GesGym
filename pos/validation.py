@@ -25,9 +25,9 @@ ACQUITTEMENT = "acquittement"
 CONTRESIGNATURE = "contresignature"
 
 LIBELLES = {
-    AUCUN: "Aucune verification requise",
-    ACQUITTEMENT: "A signaler au proprietaire",
-    CONTRESIGNATURE: "A contre-signer par un tiers",
+    AUCUN: "Aucune vérification requise",
+    ACQUITTEMENT: "À signaler au propriétaire",
+    CONTRESIGNATURE: "À contre-signer par un tiers",
 }
 
 
@@ -105,36 +105,36 @@ def peut_signer(registre, utilisateur):
     geste est refuse, plutot qu'un acces interdit qui n'apprend rien.
     """
     if not registre.is_closed:
-        return False, "Cette caisse n'est pas encore clôturee."
+        return False, "Cette caisse n'est pas encore clôturée."
 
     if registre.is_validated:
-        return False, "Cette clôture a deja ete signalee comme vue."
+        return False, "Cette clôture a déjà été signalée comme vue."
 
     besoin = regime(registre)
     gym = registre.gym
 
     if besoin == AUCUN:
-        return False, "Cette clôture n'attend aucune verification."
+        return False, "Cette clôture n'attend aucune vérification."
 
     if besoin == ACQUITTEMENT:
         if not est_proprietaire(utilisateur, gym):
             return False, (
-                "Cette clôture a ete faite par un gerant : seul le "
-                "proprietaire peut declarer l'avoir vue."
+                "Cette clôture a été faite par un gérant : seul le "
+                "propriétaire peut déclarer l'avoir vue."
             )
         return True, ""
 
     # Contre-signature : un tiers, et jamais celui qui a compte le tiroir.
     if registre.closed_by_id == utilisateur.id:
         return False, (
-            "Vous avez clôture cette caisse : la verification revient a "
+            "Vous avez clôturé cette caisse : la vérification revient à "
             "quelqu'un d'autre."
         )
 
     if est_proprietaire(utilisateur, gym) or est_gerant(utilisateur, gym):
         return True, ""
 
-    return False, "Seuls un gerant ou le proprietaire peuvent contre-signer."
+    return False, "Seuls un gérant ou le propriétaire peuvent contre-signer."
 
 
 def motif_requis(registre):

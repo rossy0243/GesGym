@@ -29,16 +29,16 @@ RETURN_LABEL = "Retour dans la salle"
 # Refus oppose a un second passage presente autrement que par le visage.
 # Le message s'adresse a l'equipe autant qu'au membre : il dit pourquoi.
 SHARED_CREDENTIAL_REASON = (
-    "Deja entre aujourd'hui. Un second passage n'est accepte que par reconnaissance faciale."
+    "Déjà entré aujourd'hui. Un second passage n'est accepté que par reconnaissance faciale."
 )
-EXPIRED_QR_REASON = "QR code expire. Ouvrez l'espace membre pour obtenir le nouveau QR code."
+EXPIRED_QR_REASON = "QR code expiré. Ouvrez l'espace membre pour obtenir le nouveau QR code."
 
 
 def _today():
     return localtime(now()).date()
 
 
-NO_SUBSCRIPTION_REASON = "Aucun abonnement enregistre"
+NO_SUBSCRIPTION_REASON = "Aucun abonnement enregistré"
 
 
 def _subscription_refusal_reason(member):
@@ -66,7 +66,7 @@ def _subscription_refusal_reason(member):
         .first()
     )
     if upcoming:
-        return f"Abonnement valable a partir du {upcoming.start_date:%d/%m/%Y}"
+        return f"Abonnement valable à partir du {upcoming.start_date:%d/%m/%Y}"
 
     expired = (
         member.subscriptions.filter(gym=member.gym, end_date__lt=today)
@@ -74,7 +74,7 @@ def _subscription_refusal_reason(member):
         .first()
     )
     if expired:
-        return f"Abonnement echu le {expired.end_date:%d/%m/%Y}"
+        return f"Abonnement échu le {expired.end_date:%d/%m/%Y}"
 
     return NO_SUBSCRIPTION_REASON
 
@@ -214,7 +214,7 @@ def _record_access(
             reason = RETURN_LABEL
         elif deja_entre:
             # QR code, badge ou saisie du nom : ces identifiants se pretent.
-            # Un second passage le meme jour, c'est peut-etre quelqu'un d'autre.
+            # Un second passage le meme jour, c'est peut-être quelqu'un d'autre.
             access_granted = False
             reason = SHARED_CREDENTIAL_REASON
 
@@ -418,7 +418,7 @@ def enregistrer_passage_invite(gym, carnet, user=None, device=None, methode=""):
             member=None,
             guest_pass=carnet,
             device=device,
-            device_used=methode or f"Invite - {carnet.guest_name}",
+            device_used=methode or f"Invité - {carnet.guest_name}",
             access_granted=False,
             denial_reason=refus,
             scanned_by=user,
@@ -433,7 +433,7 @@ def enregistrer_passage_invite(gym, carnet, user=None, device=None, methode=""):
         device=device,
         device_used=invitations.libelle_passage(carnet),
         access_granted=True,
-        denial_reason=f"Invite de {carnet.host.first_name} {carnet.host.last_name}",
+        denial_reason=f"Invité de {carnet.host.first_name} {carnet.host.last_name}",
         scanned_by=user,
     )
     return True, "", log
@@ -451,7 +451,7 @@ def member_access(request, qr_code):
     if member is None:
         carnet = invitations.retrouver(request.gym, qr_code)
         if carnet is None:
-            raise Http404("Ce QR code ne correspond a personne.")
+            raise Http404("Ce QR code ne correspond à personne.")
 
         access_granted, reason, log = enregistrer_passage_invite(
             request.gym, carnet, user=request.user, methode="QR Scanner"

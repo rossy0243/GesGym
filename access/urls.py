@@ -20,7 +20,7 @@ urlpatterns = [
         path("devices/<int:device_id>/annoncer/", device_views.device_announce, name="device_announce"),
         path("devices/webhook/<uuid:token>/", device_views.device_webhook, name="device_webhook"),
 
-        # Enrolement du visage, capture faite par le lecteur lui-meme.
+        # Enrolement du visage, capture faite par le lecteur lui-même.
         path("membres/<int:member_id>/visage/", enrollment_views.face_enrollment, name="face_enrollment"),
         path("membres/<int:member_id>/visage/capturer/", enrollment_views.face_capture, name="face_capture"),
         path("membres/<int:member_id>/visage/valider/", enrollment_views.face_confirm, name="face_confirm"),
@@ -35,6 +35,6 @@ urlpatterns = [
         path("personnel/<int:employee_id>/visage/liberer-fiche/", enrollment_views.staff_release_face, name="staff_release_face"),
         path("personnel/retraits/<int:record_id>/reessayer/", enrollment_views.staff_removal_retry, name="staff_removal_retry"),
 
-        # Messages affiches sur l'ecran du lecteur.
+        # Messages affichés sur l'ecran du lecteur.
         path("devices/<int:device_id>/messages/", enrollment_views.device_messages, name="device_messages"),
 ]

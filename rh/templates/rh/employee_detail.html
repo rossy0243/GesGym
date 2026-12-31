@@ -28,7 +28,7 @@
             </a>
             {% if module_access %}
             <a href="{% url 'access:staff_face_enrollment' employee.id %}" class="btn btn-outline-primary">
-                <i class="fas fa-user-check"></i> Visage a l'entree
+                <i class="fas fa-user-check"></i> Visage à l'entrée
             </a>
             {% endif %}
             <a href="{% url 'rh:list' %}" class="btn btn-secondary">
@@ -44,10 +44,10 @@
                     <h5 class="mb-0">Informations</h5>
                 </div>
                 <div class="card-body rh-scroll-area">
-                    <p><strong>Role :</strong> {{ employee.get_role_display }}</p>
-                    <p><strong>Telephone :</strong> {{ employee.phone|default:"Non renseigne" }}</p>
-                    <p><strong>Email :</strong> {{ employee.email|default:"Non renseigne" }}</p>
-                    <p><strong>Remuneration :</strong> {{ employee.get_compensation_label }}</p>
+                    <p><strong>Rôle :</strong> {{ employee.get_role_display }}</p>
+                    <p><strong>Téléphone :</strong> {{ employee.phone|default:"Non renseigné" }}</p>
+                    <p><strong>Email :</strong> {{ employee.email|default:"Non renseigné" }}</p>
+                    <p><strong>Rémunération :</strong> {{ employee.get_compensation_label }}</p>
                     {% if employee.compensation_type == 'monthly' %}
                     <p><strong>Salaire mensuel :</strong> {{ employee.monthly_salary }} CDF</p>
                     {% else %}
@@ -71,7 +71,7 @@
                 <div class="card-body rh-scroll-area">
                     <form method="get" class="row g-3 mb-3">
                         <div class="col-md-6">
-                            <label class="form-label">Selectionner un mois</label>
+                            <label class="form-label">Sélectionner un mois</label>
                             <select name="month" class="form-select" onchange="this.form.submit()">
                                 {% for m in available_months %}
                                 <option value="{{ m.month }}" {% if month == m.month and year == m.year %}selected{% endif %}>
@@ -81,7 +81,7 @@
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label">Annee</label>
+                            <label class="form-label">Année</label>
                             <select name="year" class="form-select" onchange="this.form.submit()">
                                 {% for m in available_months %}
                                 <option value="{{ m.year }}" {% if year == m.year %}selected{% endif %}>{{ m.year }}</option>
@@ -91,34 +91,34 @@
                     </form>
 
                     <div class="alert {% if slip.status == 'paid' %}alert-success{% elif slip.status == 'approved' %}alert-primary{% else %}alert-info{% endif %}">
-                        <h5>Resume du bulletin</h5>
+                        <h5>Résumé du bulletin</h5>
                         <div class="row">
                             <div class="col-md-6">
                                 <p><strong>Base salariale :</strong> {{ slip.base_salary }} CDF</p>
-                                <p><strong>Jours presents :</strong> {{ slip.present_days }}</p>
-                                <p><strong>Conges payes :</strong> {{ slip.paid_leave_days }}</p>
-                                <p><strong>Conges sans solde :</strong> {{ slip.unpaid_leave_days }}</p>
+                                <p><strong>Jours présents :</strong> {{ slip.present_days }}</p>
+                                <p><strong>Congés payés :</strong> {{ slip.paid_leave_days }}</p>
+                                <p><strong>Congés sans solde :</strong> {{ slip.unpaid_leave_days }}</p>
                             </div>
                             <div class="col-md-6">
                                 <p><strong>Primes :</strong> {{ slip.bonus_total }} CDF</p>
                                 <p><strong>Heures sup :</strong> {{ slip.overtime_total }} CDF</p>
                                 <p><strong>Avances :</strong> {{ slip.advance_total }} CDF</p>
                                 <p><strong>Retenues :</strong> {{ slip.deduction_total }} CDF</p>
-                                <p><strong>Retenue conges :</strong> {{ slip.leave_deduction_total }} CDF</p>
-                                <p><strong>Taxes salarie :</strong> {{ slip.employee_tax_total }} CDF</p>
-                                <p><strong>Cotisations salarie :</strong> {{ slip.employee_contribution_total }} CDF</p>
+                                <p><strong>Retenue congés :</strong> {{ slip.leave_deduction_total }} CDF</p>
+                                <p><strong>Taxes salarié :</strong> {{ slip.employee_tax_total }} CDF</p>
+                                <p><strong>Cotisations salarié :</strong> {{ slip.employee_contribution_total }} CDF</p>
                                 <p><strong>Cotisations employeur :</strong> {{ slip.employer_contribution_total }} CDF</p>
                             </div>
                         </div>
                         <p><strong>Brut :</strong> {{ slip.gross_salary }} CDF</p>
-                        <p><strong>Net a payer :</strong> {{ monthly_salary }} CDF</p>
+                        <p><strong>Net à payer :</strong> {{ monthly_salary }} CDF</p>
                         <p><strong>Statut :</strong>
                             {% if slip.status == 'paid' %}
                             <span class="badge bg-success">Paye</span>
                             {% elif slip.status == 'reviewed' %}
-                            <span class="badge bg-info text-dark">Verifie</span>
+                            <span class="badge bg-info text-dark">Vérifié</span>
                             {% elif slip.status == 'approved' %}
-                            <span class="badge bg-primary">Approuve</span>
+                            <span class="badge bg-primary">Approuvé</span>
                             {% else %}
                             <span class="badge bg-warning text-dark">Brouillon</span>
                             {% endif %}
@@ -127,7 +127,7 @@
                         <form method="post" action="{% url 'rh:review_payroll_slip' employee.id year month %}" class="mb-2">
                             {% csrf_token %}
                             <button type="submit" class="btn btn-outline-primary">
-                                <i class="fas fa-search"></i> Marquer comme verifie
+                                <i class="fas fa-search"></i> Marquer comme vérifié
                             </button>
                         </form>
                         {% elif slip.status == 'reviewed' %}
@@ -139,11 +139,11 @@
                         </form>
                         {% elif slip.status == 'approved' and monthly_salary > 0 %}
                         <a href="{% url 'rh:process_payment' employee.id year month %}" class="btn btn-success">
-                            <i class="fas fa-money-bill"></i> Proceder au paiement
+                            <i class="fas fa-money-bill"></i> Procéder au paiement
                         </a>
                         {% endif %}
                         <a href="{% url 'rh:download_payslip_pdf' employee.id year month %}" class="btn btn-outline-dark mt-2">
-                            <i class="fas fa-file-pdf"></i> Telecharger le PDF
+                            <i class="fas fa-file-pdf"></i> Télécharger le PDF
                         </a>
                     </div>
                 </div>
@@ -177,7 +177,7 @@
         <div class="col-lg-4 mb-4">
             <div class="card h-100">
                 <div class="card-header">
-                    <h5 class="mb-0">Ajouter un conge</h5>
+                    <h5 class="mb-0">Ajouter un congé</h5>
                 </div>
                 <div class="card-body rh-scroll-area">
                     <form method="post" action="{% url 'rh:add_leave_request' employee.id year month %}">
@@ -218,7 +218,7 @@
     </div>
     {% else %}
     <div class="alert alert-warning">
-        Ce bulletin a deja ete paye via POS. Les ajustements, conges et heures supplementaires de cette periode sont verrouilles pour conserver la coherence entre RH et caisse.
+        Ce bulletin a déjà été payé via POS. Les ajustements, congés et heures supplémentaires de cette période sont verrouillés pour conserver la cohérence entre RH et caisse.
     </div>
     {% endif %}
 
@@ -262,7 +262,7 @@
                         {% endfor %}
                     </ul>
                     {% else %}
-                    <p class="text-muted mb-0">Aucune regle active pour ce gym.</p>
+                    <p class="text-muted mb-0">Aucune règle active pour ce gym.</p>
                     {% endif %}
                 </div>
             </div>
@@ -280,7 +280,7 @@
                         <li class="list-group-item px-0">
                             <strong>{{ log.get_action_display }}</strong><br>
                             <span>{{ log.created_at|date:"d/m/Y H:i" }}</span><br>
-                            <span>{{ log.actor.username|default:"Systeme" }}</span>
+                            <span>{{ log.actor.username|default:"Système" }}</span>
                         </li>
                         {% endfor %}
                     </ul>
@@ -294,7 +294,7 @@
         <div class="col-md-4 mb-4">
             <div class="card h-100">
                 <div class="card-header">
-                    <h5 class="mb-0">Conges</h5>
+                    <h5 class="mb-0">Congés</h5>
                 </div>
                 <div class="card-body rh-scroll-area">
                     {% if leaves %}
@@ -310,7 +310,7 @@
                         {% endfor %}
                     </ul>
                     {% else %}
-                    <p class="text-muted mb-0">Aucun conge enregistre.</p>
+                    <p class="text-muted mb-0">Aucun congé enregistré.</p>
                     {% endif %}
                 </div>
             </div>
@@ -319,7 +319,7 @@
         <div class="col-md-4 mb-4">
             <div class="card h-100">
                 <div class="card-header">
-                    <h5 class="mb-0">Heures supplementaires</h5>
+                    <h5 class="mb-0">Heures supplémentaires</h5>
                 </div>
                 <div class="card-body rh-scroll-area">
                     {% if overtime_entries %}
@@ -335,7 +335,7 @@
                         {% endfor %}
                     </ul>
                     {% else %}
-                    <p class="text-muted mb-0">Aucune heure sup enregistree.</p>
+                    <p class="text-muted mb-0">Aucune heure sup enregistrée.</p>
                     {% endif %}
                 </div>
             </div>
@@ -381,7 +381,7 @@
                         </table>
                     </div>
                     {% else %}
-                    <p class="text-muted text-center">Aucune presence enregistree pour ce mois</p>
+                    <p class="text-muted text-center">Aucune présence enregistrée pour ce mois</p>
                     {% endif %}
                 </div>
             </div>
@@ -417,7 +417,7 @@
                         </table>
                     </div>
                     {% else %}
-                    <p class="text-muted text-center">Aucun paiement enregistre</p>
+                    <p class="text-muted text-center">Aucun paiement enregistré</p>
                     {% endif %}
                 </div>
             </div>

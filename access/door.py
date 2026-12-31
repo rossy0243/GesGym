@@ -55,7 +55,7 @@ def open_doors(gym, device=None):
         except hikvision.HikvisionError as exc:
             message = str(exc)[:255]
             logger.warning(
-                "Ouverture refusee par le lecteur '%s' (%s) : %s",
+                "Ouverture refusée par le lecteur '%s' (%s) : %s",
                 target.name,
                 target.host,
                 message,
@@ -93,7 +93,7 @@ def summarize(results):
         return {
             "attempted": True,
             "opened": True,
-            "message": "Porte ouverte, mais {} lecteur(s) n'ont pas repondu.".format(
+            "message": "Porte ouverte, mais {} lecteur(s) n'ont pas répondu.".format(
                 len(failed)
             ),
         }
@@ -101,7 +101,7 @@ def summarize(results):
     return {
         "attempted": True,
         "opened": False,
-        "message": "Acces autorise mais la porte n'a pas repondu : {}".format(
+        "message": "Accès autorisé mais la porte n'a pas répondu : {}".format(
             failed[0]["error"]
         ),
     }

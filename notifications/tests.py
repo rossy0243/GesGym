@@ -112,7 +112,7 @@ class InAppNotificationDashboardTests(TestCase):
                 "target": "individual",
                 "member": self.member.id,
                 "title": "Rappel",
-                "message": "Votre abonnement expire bientot.",
+                "message": "Votre abonnement expire bientôt.",
             },
         )
 
@@ -120,7 +120,7 @@ class InAppNotificationDashboardTests(TestCase):
         notification = Notification.objects.get(member=self.member)
         self.assertEqual(notification.gym, self.gym)
         self.assertEqual(notification.title, "Rappel")
-        self.assertEqual(notification.message, "Votre abonnement expire bientot.")
+        self.assertEqual(notification.message, "Votre abonnement expire bientôt.")
         self.assertEqual(notification.channel, Notification.CHANNEL_IN_APP)
         self.assertEqual(notification.status, Notification.STATUS_SENT)
         self.assertEqual(notification.sent_by, self.owner)
@@ -158,7 +158,7 @@ class InAppNotificationDashboardTests(TestCase):
             {
                 "target": "expired",
                 "title": "Renouvellement",
-                "message": "Votre abonnement est expire.",
+                "message": "Votre abonnement est expiré.",
             },
         )
 
@@ -197,7 +197,7 @@ class InAppNotificationDashboardTests(TestCase):
             {
                 "target": "expiring_soon",
                 "title": "Rappel",
-                "message": "Votre abonnement expire bientot.",
+                "message": "Votre abonnement expire bientôt.",
             },
         )
         self.assertEqual(expiring_response.status_code, 302)
@@ -210,7 +210,7 @@ class InAppNotificationDashboardTests(TestCase):
             gym=self.gym,
             member=self.member,
             title="Visible",
-            message="Notification envoyee.",
+            message="Notification envoyée.",
             channel=Notification.CHANNEL_IN_APP,
             status=Notification.STATUS_SENT,
             sent_at=timezone.now(),
@@ -256,7 +256,7 @@ class InAppNotificationDashboardTests(TestCase):
         self.assertContains(response, "Messages membres")
         self.assertContains(response, "Infos salle")
         self.assertContains(response, "3 membres")
-        self.assertContains(response, "Apercu des destinataires")
+        self.assertContains(response, "Aperçu des destinataires")
         self.assertContains(response, "Maya Message")
         self.assertContains(response, "Alice Active")
 
@@ -306,7 +306,7 @@ class InAppNotificationDashboardTests(TestCase):
             gym=self.gym,
             member=self.member,
             title="Lecture",
-            message="Merci de confirmer reception.",
+            message="Merci de confirmer réception.",
             channel=Notification.CHANNEL_IN_APP,
             status=Notification.STATUS_SENT,
             sent_at=sent_at,
@@ -489,7 +489,7 @@ class MessageBatchCancellationTests(TestCase):
             ).count(),
             3,
         )
-        self.assertIn("Envoi annule", self._first_message(response))
+        self.assertIn("Envoi annulé", self._first_message(response))
 
     def test_cancelling_keeps_the_history_for_the_gym(self):
         batch_id = self._send()
@@ -520,7 +520,7 @@ class MessageBatchCancellationTests(TestCase):
         )
 
         self.assertIn("1 membre(s)", self._first_message(response))
-        self.assertIn("deja lu", self._first_message(response))
+        self.assertIn("déjà lu", self._first_message(response))
 
     def test_cancelling_twice_is_reported_not_repeated(self):
         batch_id = self._send()
@@ -532,7 +532,7 @@ class MessageBatchCancellationTests(TestCase):
             reverse("notifications:cancel_message_batch", args=[batch_id]), follow=True
         )
 
-        self.assertIn("deja annule", self._first_message(response))
+        self.assertIn("déjà annulé", self._first_message(response))
         self.assertEqual(
             Notification.objects.filter(
                 gym=self.gym, status=Notification.STATUS_CANCELLED
@@ -550,7 +550,7 @@ class MessageBatchCancellationTests(TestCase):
         )
 
         self.assertEqual(Notification.objects.filter(gym=self.gym).count(), 0)
-        self.assertIn("Envoi supprime", self._first_message(response))
+        self.assertIn("Envoi supprimé", self._first_message(response))
 
     def test_a_cancelled_send_can_still_be_deleted(self):
         batch_id = self._send()

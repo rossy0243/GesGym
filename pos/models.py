@@ -60,7 +60,7 @@ class CashRegister(models.Model):
     # veille. Le systeme, lui, traitait ce fonds comme une somme qui apparait.
     # Deux consequences, toutes deux constatees en salle : additionner deux
     # journees comptait deux fois le meme argent, et un tiroir qu'on n'avait pas
-    # vide affichait un excedent a chaque clôture, jusqu'a des millions cumules.
+    # vide affichait un excedent a chaque clôture, jusqu'à des millions cumules.
     #
     # La question posee a l'ouverture ne sert pas qu'a tracer : elle force a
     # regarder ce que le tiroir contient vraiment avant de commencer la journee.
@@ -69,11 +69,11 @@ class CashRegister(models.Model):
     PROVENANCE_INCONNUE = "inconnue"
 
     PROVENANCE_CHOICES = (
-        (PROVENANCE_REPRISE, "Repris de la caisse precedente"),
-        (PROVENANCE_APPORT, "Apporte de l'exterieur"),
+        (PROVENANCE_REPRISE, "Repris de la caisse précédente"),
+        (PROVENANCE_APPORT, "Apporté de l'extérieur"),
         # Les sessions d'avant la question. On ne devine pas leur provenance :
         # une reponse inventee vaudrait moins que l'absence de reponse.
-        (PROVENANCE_INCONNUE, "Non precisee"),
+        (PROVENANCE_INCONNUE, "Non précisée"),
     )
 
     provenance_fonds = models.CharField(
@@ -97,7 +97,7 @@ class CashRegister(models.Model):
         decimal_places=2,
         null=True,
         blank=True,
-        help_text="Taux fige pour cette session: 1 USD = X CDF"
+        help_text="Taux figé pour cette session: 1 USD = X CDF"
     )
 
     closing_amount = models.DecimalField(
@@ -129,7 +129,7 @@ class CashRegister(models.Model):
         null=True,
         blank=True,
         related_name="validated_registers",
-        verbose_name="Cloture validee par",
+        verbose_name="Clôture validée par",
     )
 
     validated_at = models.DateTimeField(null=True, blank=True)
@@ -267,9 +267,9 @@ class CashRegister(models.Model):
                 raise ValidationError("Le taux USD-CDF est obligatoire pour ouvrir la caisse.")
 
             if open_registers.exists():
-                raise ValidationError("Une caisse est deja ouverte pour cet utilisateur dans ce gym.")
+                raise ValidationError("Une caisse est déjà ouverte pour cet utilisateur dans ce gym.")
         if self.opening_amount < 0:
-            raise ValidationError("Le fonds d'ouverture ne peut pas etre negatif.")
+            raise ValidationError("Le fonds d'ouverture ne peut pas être négatif.")
 
         if self.caisse_source_id:
             if self.caisse_source_id == self.pk:
@@ -278,7 +278,7 @@ class CashRegister(models.Model):
                 )
             if self.caisse_source.gym_id != self.gym_id:
                 raise ValidationError(
-                    {"caisse_source": "Cette caisse appartient a une autre salle."}
+                    {"caisse_source": "Cette caisse appartient à une autre salle."}
                 )
 
         # Un fonds repris vient forcement de quelque part : sans caisse
@@ -296,8 +296,8 @@ class CashRegister(models.Model):
         if self.provenance_fonds == self.PROVENANCE_REPRISE and self.caisse_source:
             return f"Repris de {self.caisse_source}"
         if self.provenance_fonds == self.PROVENANCE_APPORT:
-            return "Apporte de l'exterieur"
-        return "Provenance non precisee"
+            return "Apporté de l'extérieur"
+        return "Provenance non précisée"
 
     def __str__(self):
         return self.session_code or f"Register {self.id}"
@@ -339,7 +339,7 @@ class PaymentQuerySet(models.QuerySet):
         Ce qui vient en deduction des recettes : corrections de vente et
         remboursements d'abonnement.
 
-        Ni une recette ni une depense. Le chiffre d'affaires d'une periode est
+        Ni une recette ni une dépense. Le chiffre d'affaires d'une periode est
         ``recettes() - contre_recettes()`` : sans cette deduction, une vente
         remboursee resterait comptee comme si l'argent etait toujours la.
         """
@@ -375,11 +375,11 @@ class Payment(models.Model):
     # les exports comptables : ils doivent etre lisibles par un gerant, pas par
     # un developpeur.
     PAYMENT_METHODS = (
-        ("cash", "Especes"),
+        ("cash", "Espèces"),
         ("card", "Carte bancaire"),
         ("mobile_money", "Mobile Money"),
         ("bank_transfer", "Virement bancaire"),
-        ("check", "Cheque"),
+        ("check", "Chèque"),
     )
 
     TRANSACTION_TYPE = (
@@ -398,8 +398,8 @@ class Payment(models.Model):
         ("product", "Vente produit"),
         ("salary", "Salaire"),
         ("maintenance", "Maintenance"),
-        ("expense", "Depense"),
-        ("expense_refund", "Retour de decaissement"),
+        ("expense", "Dépense"),
+        ("expense_refund", "Retour de décaissement"),
         ("cash_injection", "Apport en caisse"),
         ("sale_correction", "Correction de vente"),
         ("subscription_refund", "Remboursement d'abonnement"),
@@ -411,7 +411,7 @@ class Payment(models.Model):
     # C'est la distinction qui fait tout tenir. Un billet de 20 000 rapporte
     # d'une course qui n'a pas eu lieu augmente bien la caisse, mais ce n'est
     # pas une recette : le compter comme telle gonflerait le chiffre d'affaires
-    # d'argent jamais gagne, et ferait apparaitre une depense de 50 000 suivie
+    # d'argent jamais gagne, et ferait apparaitre une dépense de 50 000 suivie
     # d'une recette de 50 000 la ou il ne s'est rien passe.
     #
     # Toute lecture du chiffre d'affaires passe par ``Payment.objects.recettes``
@@ -423,7 +423,7 @@ class Payment(models.Model):
     # Une vente enregistree au mauvais prix - une formule annuelle saisie pour
     # une mensuelle - a inscrit une recette que personne n'a versee. La ligne
     # d'origine reste dans sa journee, comptee comme elle l'a ete ; une ligne
-    # de correction retire l'ecart aujourd'hui. Ce n'est pas une depense : la
+    # de correction retire l'ecart aujourd'hui. Ce n'est pas une dépense : la
     # salle n'a rien achete, et la compter comme telle ferait apparaitre une
     # sortie d'argent qui n'a pas eu lieu.
     #
@@ -465,7 +465,7 @@ class Payment(models.Model):
         null=True,
         blank=True,
         related_name="refunds",
-        verbose_name="Retour sur ce decaissement",
+        verbose_name="Retour sur ce décaissement",
     )
 
     # La vente que cette ligne corrige. Meme raisonnement que ci-dessus : la
@@ -522,7 +522,7 @@ class Payment(models.Model):
         decimal_places=2,
         null=True,
         blank=True,
-        help_text="Montant de reference en USD lorsque la vente est pricee en USD"
+        help_text="Montant de référence en USD lorsque la vente est libellée en USD"
     )
 
     amount = models.DecimalField(max_digits=10, decimal_places=2)
@@ -641,27 +641,27 @@ class Payment(models.Model):
     def clean(self):
         if not self.cash_register:
             raise ValidationError({
-                "cash_register": "Tout mouvement financier doit etre lie a une session de caisse POS."
+                "cash_register": "Tout mouvement financier doit être lié à une session de caisse POS."
             })
 
         if self.cash_register and self.cash_register.gym != self.gym:
-            raise ValidationError("La caisse n'appartient pas a ce gym.")
+            raise ValidationError("La caisse n'appartient pas à ce gym.")
 
         if self.cash_register and self.cash_register.is_closed and self.pk is None:
             raise ValidationError({
-                "cash_register": "Impossible d'enregistrer un mouvement sur une caisse fermee."
+                "cash_register": "Impossible d'enregistrer un mouvement sur une caisse fermée."
             })
 
         if self.cash_register and not self.exchange_rate:
             self.exchange_rate = self.cash_register.exchange_rate
 
         if self.exchange_rate is not None and self.exchange_rate <= 0:
-            raise ValidationError("Le taux de change doit etre superieur a zero.")
+            raise ValidationError("Le taux de change doit être supérieur à zéro.")
 
         # Un geste offert vaut zero : c'est ce qui le distingue d'une vente.
         # Tout autre mouvement a zero reste une erreur de saisie.
         if self.amount < 0 or (self.amount == 0 and not self.offert):
-            raise ValidationError("Le montant doit etre superieur a zero.")
+            raise ValidationError("Le montant doit être supérieur à zéro.")
 
         if self.currency == "CDF":
             self.amount = _money(self.amount)

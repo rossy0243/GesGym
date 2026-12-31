@@ -39,8 +39,8 @@ class Organization(models.Model):
         max_length=20,
         blank=True,
         default="",
-        verbose_name="Numero WhatsApp",
-        help_text="Indicatif et numero, sans + ni espaces. Ex : 243810000000",
+        verbose_name="Numéro WhatsApp",
+        help_text="Indicatif et numéro, sans + ni espaces. Ex : 243810000000",
     )
 
     facebook_url = models.URLField(blank=True, default="", verbose_name="Page Facebook")
@@ -52,14 +52,14 @@ class Organization(models.Model):
     footer_services = models.TextField(
         blank=True,
         default="",
-        verbose_name="Services listes en pied de page",
+        verbose_name="Services listés en pied de page",
         help_text="Un service par ligne. Ex : Musculation",
     )
 
     opening_hours = models.TextField(
         blank=True,
         default="",
-        verbose_name="Horaires affiches sur le site public",
+        verbose_name="Horaires affichés sur le site public",
         help_text="Texte libre. Ex : Lundi au samedi, 06h - 21h",
     )
 
@@ -68,7 +68,7 @@ class Organization(models.Model):
         blank=True,
         default="",
         verbose_name="Ville",
-        help_text="Reprise dans les accroches et la fiche etablissement.",
+        help_text="Reprise dans les accroches et la fiche établissement.",
     )
 
     # --- Accroches de la page d'accueil -------------------------------------
@@ -80,7 +80,7 @@ class Organization(models.Model):
         blank=True,
         default="",
         verbose_name="Petite accroche au-dessus du titre",
-        help_text="Ex : Salle de sport premium a Kinshasa",
+        help_text="Ex : Salle de sport premium à Kinshasa",
     )
 
     landing_title = models.CharField(
@@ -88,7 +88,7 @@ class Organization(models.Model):
         blank=True,
         default="",
         verbose_name="Titre principal",
-        help_text="Affiche sous le nom. Ex : Entrainez-vous comme un roi",
+        help_text="Affiché sous le nom. Ex : Entraînez-vous comme un roi",
     )
 
     landing_intro = models.TextField(
@@ -102,15 +102,15 @@ class Organization(models.Model):
         blank=True,
         default="",
         verbose_name="Description pour les moteurs de recherche",
-        help_text="Environ 160 caracteres. Reprise aussi lors d'un partage sur les reseaux.",
+        help_text="Environ 160 caractères. Reprise aussi lors d'un partage sur les réseaux.",
     )
 
     show_public_prices = models.BooleanField(
         default=False,
         verbose_name="Afficher les prix sur le site public",
         help_text=(
-            "Decochee, la page affiche les formules et leur contenu sans "
-            "montant, et invite le prospect a contacter la salle."
+            "Décochée, la page affiche les formules et leur contenu sans "
+            "montant, et invite le prospect à contacter la salle."
         ),
     )
 
@@ -119,7 +119,7 @@ class Organization(models.Model):
         blank=True,
         default="",
         verbose_name="Mots-cles",
-        help_text="Separes par des virgules.",
+        help_text="Séparés par des virgules.",
     )
 
     # --- Photos de la salle --------------------------------------------------
@@ -314,7 +314,7 @@ class Gym(models.Model):
         max_length=30,
         blank=True,
         default="",
-        verbose_name="Telephone de la salle",
+        verbose_name="Téléphone de la salle",
     )
 
     email = models.EmailField(
@@ -337,8 +337,8 @@ class Gym(models.Model):
 
     maintenance_alert_lead_days = models.PositiveIntegerField(
         default=MAINTENANCE_ALERT_DEFAULT_DAYS,
-        verbose_name="Prevenance maintenance (jours)",
-        help_text="Nombre de jours avant l'echeance ou l'alerte apparait.",
+        verbose_name="Prévenance maintenance (jours)",
+        help_text="Nombre de jours avant l'échéance ou l'alerte apparaît.",
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -430,7 +430,7 @@ class GymModule(models.Model):
 
 class LandingFaq(models.Model):
     """
-    Question frequente affichee sur la page d'accueil publique.
+    Question fréquente affichee sur la page d'accueil publique.
 
     Les questions etaient ecrites dans le gabarit : y ajouter une reponse
     demandait une mise en production. Elles varient pourtant d'une salle a
@@ -452,8 +452,8 @@ class LandingFaq(models.Model):
 
     is_active = models.BooleanField(
         default=True,
-        verbose_name="Affichee",
-        help_text="Decochee, la question reste enregistree mais disparait du site.",
+        verbose_name="Affichée",
+        help_text="Décochée, la question reste enregistrée mais disparaît du site.",
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -463,8 +463,8 @@ class LandingFaq(models.Model):
         indexes = [
             models.Index(fields=["organization", "is_active"]),
         ]
-        verbose_name = "Question frequente"
-        verbose_name_plural = "Questions frequentes"
+        verbose_name = "Question fréquente"
+        verbose_name_plural = "Questions fréquentes"
 
     def __str__(self):
         return self.question

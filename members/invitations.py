@@ -125,14 +125,14 @@ def _verifier_invite(gym, nom, telephone, hors=None):
     telephone = (telephone or "").strip()
 
     if not nom:
-        raise ValidationError("Le nom de l'invite est obligatoire.")
+        raise ValidationError("Le nom de l'invité est obligatoire.")
     if not _numero_normalise(telephone):
-        raise ValidationError("Le telephone de l'invite est obligatoire.")
+        raise ValidationError("Le téléphone de l'invité est obligatoire.")
 
     if passages_de(gym, telephone, hors=hors) >= PLAFOND_PAR_PERSONNE:
         raise ValidationError(
-            f"Cette personne a deja ete invitee {PLAFOND_PAR_PERSONNE} fois "
-            "cette annee. Proposez-lui un abonnement."
+            f"Cette personne a déjà été invitée {PLAFOND_PAR_PERSONNE} fois "
+            "cette année. Proposez-lui un abonnement."
         )
 
     return nom, telephone
@@ -145,7 +145,7 @@ def emettre(member, nom, telephone, par=None):
 
     if member.active_subscription is None:
         raise ValidationError(
-            "Votre abonnement doit etre actif pour inviter quelqu'un."
+            "Votre abonnement doit être actif pour inviter quelqu'un."
         )
     if etat["accorde"] == 0:
         raise ValidationError(
@@ -153,7 +153,7 @@ def emettre(member, nom, telephone, par=None):
         )
     if etat["restant"] == 0:
         raise ValidationError(
-            "Vous avez utilise toutes vos invitations pour cette periode."
+            "Vous avez utilisé toutes vos invitations pour cette période."
         )
 
     nom, telephone = _verifier_invite(member.gym, nom, telephone)
@@ -180,7 +180,7 @@ def reattribuer(carnet, nom, telephone):
     """
     if carnet.sessions_used:
         raise ValidationError(
-            "Cette invitation a deja servi : elle ne peut plus changer de destinataire."
+            "Cette invitation a déjà servi : elle ne peut plus changer de destinataire."
         )
     if carnet.is_expired:
         raise ValidationError("Cette invitation est caduque.")
@@ -219,7 +219,7 @@ def refus_eventuel(carnet):
     panne inexistante.
     """
     if carnet.sessions_left == 0:
-        return "Cette invitation est epuisee."
+        return "Cette invitation est épuisée."
     if carnet.is_expired:
         return "Cette invitation est caduque."
 
@@ -227,7 +227,7 @@ def refus_eventuel(carnet):
     # un membre dont l'abonnement expire ne doit pas laisser derriere lui des
     # invitations encore vivantes.
     if carnet.host.active_subscription is None:
-        return f"L'abonnement de {carnet.host.first_name} a expire."
+        return f"L'abonnement de {carnet.host.first_name} a expiré."
     if not carnet.host.is_active:
         return f"Le compte de {carnet.host.first_name} est suspendu."
 
@@ -246,9 +246,9 @@ def consommer(carnet):
 def libelle_passage(carnet):
     """Ce que le journal affiche pour ce passage."""
     return (
-        f"Invite - {carnet.guest_name} "
+        f"Invité - {carnet.guest_name} "
         f"({carnet.sessions_used}/{carnet.sessions_allowed}), "
-        f"invite par {carnet.host.first_name} {carnet.host.last_name}"
+        f"invité par {carnet.host.first_name} {carnet.host.last_name}"
     )
 
 

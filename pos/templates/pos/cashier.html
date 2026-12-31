@@ -12,11 +12,11 @@
 <div class="alert alert-danger d-flex align-items-start gap-3 mb-4 mx-2">
     <span class="material-icons" style="font-size:26px;">trending_down</span>
     <div>
-        <strong>Solde especes negatif : {{ today_total|montant }} CDF</strong>
+        <strong>Solde espèces négatif : {{ today_total|montant }} CDF</strong>
         <p class="mb-0">
-            Vous avez decaisse plus d'especes que la caisse n'en contenait. Signalez-le
-            a votre responsable : soit un apport de fonds n'a pas ete enregistre, soit
-            une depense a ete saisie en trop.
+            Vous avez décaissé plus d'espèces que la caisse n'en contenait. Signalez-le
+            à votre responsable : soit un apport de fonds n'a pas été enregistré, soit
+            une dépense a été saisie en trop.
         </p>
     </div>
 </div>
@@ -75,7 +75,7 @@
 
                 <a href="{% url 'pos:close_register' register.id %}"
                    class="btn btn-outline-danger d-flex align-items-center gap-1"
-                   onclick="return confirm('Passer a la cloture de caisse ? Vous allez compter les especes et arreter la session.');">
+                   onclick="return confirm('Passer à la clôture de caisse ? Vous allez compter les espèces et arrêter la session.');">
                     <span class="material-icons" style="font-size:18px;">lock</span>
                     Fermer la caisse
                 </a>
@@ -247,7 +247,7 @@
                         <span class="material-icons">account_balance_wallet</span>
                     </div>
                     <div>
-                        <div class="fs-12 text-muted">Especes en caisse</div>
+                        <div class="fs-12 text-muted">Espèces en caisse</div>
                         <h4 class="mb-0 {% if has_negative_cash %}text-danger{% endif %}">
                             {% if register %}{{ today_total|montant }}{% else %}0{% endif %} CDF
                         </h4>
@@ -343,7 +343,7 @@
                         <option value="card">Carte</option>
                         <option value="mobile_money">Mobile Money</option>
                         <option value="bank_transfer">Virement bancaire</option>
-                        <option value="check">Cheque</option>
+                        <option value="check">Chèque</option>
                     </select>
                 </div>
 
@@ -377,8 +377,8 @@
                     <thead class="table-light">
                         <tr>
                             <th>Heure</th>
-                            <th>Beneficiaire</th>
-                            <th>Operation</th>
+                            <th>Bénéficiaire</th>
+                            <th>Opération</th>
                             <th>Motif</th>
                             <th class="text-end">Valeur</th>
                             <th class="text-end">Annuler</th>
@@ -388,7 +388,7 @@
                         {% for geste in gestes_offerts %}
                         <tr>
                             <td>{{ geste.created_at|date:"H:i" }}</td>
-                            <td>{% if geste.member %}{{ geste.member.first_name }} {{ geste.member.last_name }}{% elif geste.beneficiaire %}{{ geste.beneficiaire }}{% else %}Non precise{% endif %}</td>
+                            <td>{% if geste.member %}{{ geste.member.first_name }} {{ geste.member.last_name }}{% elif geste.beneficiaire %}{{ geste.beneficiaire }}{% else %}Non précisé{% endif %}</td>
                             <td>{{ geste.description }}</td>
                             <td class="text-muted">{{ geste.motif_offert|default:"-" }}</td>
                             <td class="text-end">{{ geste.valeur_offerte_cdf|montant }} CDF</td>
@@ -537,13 +537,13 @@
                                     <div class="fw-semibold">{{ payment.subscription.plan.name }}</div>
                                 {% elif payment.product %}
                                     <div class="fw-semibold">{{ payment.product.name }}</div>
-                                    <small class="text-muted d-block">Stock impacte automatiquement</small>
+                                    <small class="text-muted d-block">Stock impacté automatiquement</small>
                                 {% elif payment.category == "maintenance" %}
                                     <div class="fw-semibold">{{ payment.get_category_display }}</div>
-                                    <small class="text-muted d-block">Sortie liee au module machines</small>
+                                    <small class="text-muted d-block">Sortie liée au module machines</small>
                                 {% elif payment.category == "salary" %}
                                     <div class="fw-semibold">{{ payment.get_category_display }}</div>
-                                    <small class="text-muted d-block">Sortie liee au module RH</small>
+                                    <small class="text-muted d-block">Sortie liée au module RH</small>
                                 {% elif payment.category %}
                                     <div class="fw-semibold">{{ payment.get_category_display }}</div>
                                     {% if payment.type == "out" and payment.description %}
@@ -626,7 +626,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <form method="POST" action="{% url 'pos:open_register' %}"
-                  onsubmit="return confirm('Ouvrir la caisse avec ce fonds et ce taux ? Le taux sera fige pour toute la session.');">
+                  onsubmit="return confirm('Ouvrir la caisse avec ce fonds et ce taux ? Le taux sera figé pour toute la session.');">
                 {% csrf_token %}
 
                 <div class="modal-header">
@@ -773,7 +773,7 @@
                             <input type="text"
                                    id="memberSearchInput"
                                    class="form-control"
-                                   placeholder="Tapez un nom ou un numero de telephone"
+                                   placeholder="Tapez un nom ou un numéro de téléphone"
                                    autocomplete="off"
                                    role="combobox"
                                    aria-expanded="false"
@@ -825,19 +825,19 @@
                         <div class="border rounded p-2 bg-light">
                             <label class="form-label mb-1" for="universiteSelect">
                                 <span class="material-icons" style="font-size:16px;vertical-align:-3px;">school</span>
-                                Universite de l'etudiant
+                                Université de l'étudiant
                             </label>
                             <select name="universite" id="universiteSelect" class="form-select">
-                                <option value="">-- Deja rattache(e) / choisir --</option>
+                                <option value="">-- Déjà rattaché(e) / choisir --</option>
                                 {% for u in universites %}
                                 <option value="{{ u.id }}">{{ u.libelle }}</option>
                                 {% endfor %}
                             </select>
                             <small class="d-block mt-1 fw-semibold" id="universiteActuelle"></small>
                             <small class="text-muted d-block mt-1">
-                                Universite obligatoire si l'etudiant n'est pas encore rattache.
-                                S'il l'est deja, laissez vide ; choisir une autre universite la remplace.
-                                Matricule et date de validite : remplissez-les si vous les avez, un champ vide ne change rien.
+                                Université obligatoire si l'étudiant n'est pas encore rattaché.
+                                S'il l'est déjà, laissez vide ; choisir une autre université la remplace.
+                                Matricule et date de validité : remplissez-les si vous les avez, un champ vide ne change rien.
                             </small>
                             <div class="row g-2 mt-1">
                                 <div class="col-6">
@@ -851,14 +851,14 @@
                             </div>
                             <div class="form-check mt-1">
                                 <input type="checkbox" name="carte_etudiant_vue" id="carteEtudiantVue" class="form-check-input">
-                                <label class="form-check-label small" for="carteEtudiantVue">J'ai vu la carte d'etudiant</label>
+                                <label class="form-check-label small" for="carteEtudiantVue">J'ai vu la carte d'étudiant</label>
                             </div>
                         </div>
                     </div>
 
                     <div class="row" data-sale-section="subscription">
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Date de debut</label>
+                            <label class="form-label">Date de début</label>
                             <input type="date"
                                    name="start_date"
                                    id="subscriptionStartDate"
@@ -870,8 +870,8 @@
                             <div class="alert alert-warning mb-0 py-2">
                                 <div class="small">
                                     <span class="material-icons" style="font-size:16px;vertical-align:-3px;">warning</span>
-                                    Cette periode se termine le <strong id="closedPeriodEnd">-</strong> :
-                                    le membre n'aura aucun acces.
+                                    Cette période se termine le <strong id="closedPeriodEnd">-</strong> :
+                                    le membre n'aura aucun accès.
                                 </div>
                                 <div class="form-check mt-2">
                                     <input type="checkbox"
@@ -879,7 +879,7 @@
                                            id="confirmClosedPeriod"
                                            class="form-check-input">
                                     <label class="form-check-label small" for="confirmClosedPeriod">
-                                        Je confirme : il s'agit d'une regularisation.
+                                        Je confirme : il s'agit d'une régularisation.
                                     </label>
                                 </div>
                             </div>
@@ -915,7 +915,7 @@
                             </select>
                         </div>
                         <div class="col-md-4 mb-3">
-                            <label class="form-label">Quantite</label>
+                            <label class="form-label">Quantité</label>
                             <input type="number"
                                    name="quantity"
                                    id="quantityInput"
@@ -973,12 +973,12 @@
                         <input type="text" name="motif_offert" id="motifOffert" class="form-control"
                                maxlength="255" placeholder="Pourquoi ce geste ?">
                         <div class="mt-2" data-sale-section="product">
-                            <label class="form-label" for="beneficiaireOffert">Beneficiaire (facultatif)</label>
+                            <label class="form-label" for="beneficiaireOffert">Bénéficiaire (facultatif)</label>
                             <input type="text" name="beneficiaire" id="beneficiaireOffert" class="form-control"
                                    maxlength="255" placeholder="Nom de la personne, si ce n'est pas un membre">
                         </div>
                         <div class="alert alert-info small mt-2 mb-0">
-                            La ligne apparait en caisse a 0, avec sa valeur normale dans le total
+                            La ligne apparaît en caisse à 0, avec sa valeur normale dans le total
                             « Offerts ». Le stock et les avantages de la formule suivent comme
                             pour une vente.
                         </div>
@@ -992,7 +992,7 @@
                             <option value="card">Carte Bancaire</option>
                             <option value="mobile_money">Mobile Money</option>
                             <option value="bank_transfer">Virement bancaire</option>
-                            <option value="check">Cheque</option>
+                            <option value="check">Chèque</option>
                         </select>
                     </div>
                 </div>
@@ -1029,7 +1029,7 @@
                 <div class="modal-body">
                     <p class="text-muted small">
                         De l'argent que vous ajoutez au tiroir. Il augmente le solde
-                        que le caissier devra retrouver a la clôture, et n'entre pas
+                        que le caissier devra retrouver à la clôture, et n'entre pas
                         dans le chiffre d'affaires.
                     </p>
                     <div class="row g-2 mb-3">
@@ -1313,7 +1313,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     window.retryCallback = function () {
-        alert("Le rejeu de callback sera branche avec le module de paiement en ligne.");
+        alert("Le rejeu de callback sera branché avec le module de paiement en ligne.");
     }
 
     const offertCheck = document.getElementById('offertCheck');
@@ -1469,7 +1469,7 @@ document.addEventListener("DOMContentLoaded", function () {
         suspended: ['Suspendu', 'bg-warning text-dark']
     };
 
-    const INVITE = 'Tapez un nom ou un numero de telephone';
+    const INVITE = 'Tapez un nom ou un numéro de téléphone';
 
     let minuteur = null;
     let requeteEnCours = 0;
@@ -1509,8 +1509,8 @@ document.addEventListener("DOMContentLoaded", function () {
         const universiteActuelle = document.getElementById('universiteActuelle');
         if (universiteActuelle) {
             universiteActuelle.textContent = membre.universite
-                ? 'Deja rattache(e) a : ' + membre.universite
-                : 'Pas encore rattache(e) : choisissez son universite.';
+                ? 'Déjà rattaché(e) à : ' + membre.universite
+                : 'Pas encore rattaché(e) : choisissez son université.';
         }
         choisi.classList.remove('d-none');
         champ.value = '';
@@ -1534,10 +1534,10 @@ document.addEventListener("DOMContentLoaded", function () {
         actif = -1;
 
         if (!resultats.length) {
-            liste.innerHTML = '<div class="vide">Aucun client ne correspond a cette recherche.</div>';
+            liste.innerHTML = '<div class="vide">Aucun client ne correspond à cette recherche.</div>';
         } else {
             liste.innerHTML = resultats.map(function (m, i) {
-                return '<div class="resultat" role="option" data-index="' + i + '">' +
+                return '<div class="résultat" role="option" data-index="' + i + '">' +
                     '<img src="' + echapper(m.photo || window.STATIC_AVATAR_URL || '') + '" alt="">' +
                     '<div class="flex-grow-1">' +
                         '<strong>' + echapper(m.name) + '</strong>' +
@@ -1552,7 +1552,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (donnees.tronque) {
             indication.textContent = 'Les ' + resultats.length + ' premiers sur ' +
-                donnees.total + '. Precisez la recherche pour affiner.';
+                donnees.total + '. Précisez la recherche pour affiner.';
             indication.classList.remove('d-none');
         } else {
             indication.classList.add('d-none');
@@ -1576,7 +1576,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (jeton !== requeteEnCours) {
                 return;
             }
-            liste.innerHTML = '<div class="vide">Recherche indisponible. Reessayez.</div>';
+            liste.innerHTML = '<div class="vide">Recherche indisponible. Réessayez.</div>';
             liste.classList.remove('d-none');
         });
     }
@@ -1652,9 +1652,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 <script>
-// Le tableau de bord propose "Enregistrer une depense" : le lien arrive ici
+// Le tableau de bord propose "Enregistrer une dépense" : le lien arrive ici
 // avec ?ouvrir=decaissement, sinon le caissier devrait retrouver le bouton
-// lui-meme une fois la page chargee.
+// lui-même une fois la page chargee.
 document.addEventListener("DOMContentLoaded", function () {
     const demande = new URLSearchParams(window.location.search).get("ouvrir");
     if (demande !== "decaissement") { return; }

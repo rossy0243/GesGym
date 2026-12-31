@@ -372,7 +372,7 @@
                                 <span class="text-muted">-</span>
                             {% elif r.is_validated %}
                                 <span class="badge bg-success-subtle text-success border px-3 py-2"
-                                      title="Verifiee apres la clôture">{% if r.validation_regime == "acquittement" %}Vue{% else %}Validee{% endif %}</span>
+                                      title="Vérifiée après la clôture">{% if r.validation_regime == "acquittement" %}Vue{% else %}Validée{% endif %}</span>
                                 <div class="small text-muted mt-1">
                                     {{ r.validated_by.get_full_name|default:r.validated_by.username }}
                                     - {{ r.validated_at|date:"d/m H:i" }}
@@ -383,13 +383,13 @@
                             {% elif r.validation_regime == "aucun" %}
                                 {% comment %} Le proprietaire ne rend de comptes a
                                    personne : sa clôture est close. {% endcomment %}
-                                <span class="text-muted small">Aucune verification requise</span>
+                                <span class="text-muted small">Aucune vérification requise</span>
                             {% elif r.validation_regime == "acquittement" and not request.is_owner %}
                                 <span class="badge bg-warning-subtle text-warning border px-3 py-2"
-                                      title="Clôture faite par un gerant : seul le proprietaire peut declarer l'avoir vue.">Signalee au proprietaire</span>
+                                      title="Clôture faite par un gérant : seul le propriétaire peut déclarer l'avoir vue.">Signalée au propriétaire</span>
                             {% elif r.validation_regime == "contresignature" and r.closed_by_id == request.user.id %}
                                 <span class="badge bg-warning-subtle text-warning border px-3 py-2"
-                                      title="Vous avez clôture cette caisse : la verification revient a quelqu'un d'autre.">A contre-signer</span>
+                                      title="Vous avez clôturé cette caisse : la vérification revient à quelqu'un d'autre.">À contre-signer</span>
                             {% else %}
                                 <form method="post" action="{% url 'pos:validate_register' r.id %}"
                                       class="d-inline-block text-start" style="min-width:180px;">
@@ -399,7 +399,7 @@
                                            dans six mois personne ne saura de quoi il s'agissait. {% endcomment %}
                                         <input type="text" name="validation_note" class="form-control form-control-sm mb-1"
                                                maxlength="255" required
-                                               placeholder="Ce qui explique l'ecart">
+                                               placeholder="Ce qui explique l'écart">
                                     {% endif %}
                                     <button type="submit" class="btn btn-sm btn-outline-success w-100">
                                         <span class="material-icons" style="font-size:16px;vertical-align:-3px;">how_to_reg</span>

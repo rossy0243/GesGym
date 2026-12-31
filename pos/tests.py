@@ -453,7 +453,7 @@ class PosAccountingTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Maintenance")
         self.assertContains(response, "Maintenance machine: Tapis A")
-        self.assertContains(response, "Sortie liee au module machines")
+        self.assertContains(response, "Sortie liée au module machines")
 
     def test_register_detail_labels_machine_maintenance_payments(self):
         register = CashRegister.objects.create(
@@ -505,7 +505,7 @@ class PosAccountingTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Salaire")
         self.assertContains(response, "Salaire Alice RH - 5/2026")
-        self.assertContains(response, "Sortie liee au module RH")
+        self.assertContains(response, "Sortie liée au module RH")
 
     def test_register_detail_labels_salary_payments(self):
         register = CashRegister.objects.create(
@@ -601,7 +601,7 @@ class ForcedRegisterClosureTests(TestCase):
         self.assertTrue(self.register.is_closed)
         self.assertEqual(self.register.closed_by, self.owner)
         self.assertIn(
-            "cloturee d'autorite", str(list(response.context["messages"])[0])
+            "clôturée d'autorité", str(list(response.context["messages"])[0])
         )
 
     def test_manager_can_close_a_register_left_open(self):
@@ -1052,7 +1052,7 @@ class CashierMemberSearchTests(TestCase):
         # Sans bornage, une recherche trop courte deverserait tout le fichier.
         for i in range(MEMBER_SEARCH_LIMIT + 5):
             Member.objects.create(
-                gym=self.gym, first_name="Homonyme", last_name=f"Numero{i}",
+                gym=self.gym, first_name="Homonyme", last_name=f"Numéro{i}",
                 phone=f"+24387000{i:04d}",
             )
 
@@ -1072,7 +1072,7 @@ class CashierMemberSearchTests(TestCase):
         # dans un ordre different et la selection au clavier devient hasardeuse.
         for i in range(6):
             Member.objects.create(
-                gym=self.gym, first_name="Homonyme", last_name=f"Numero{i}",
+                gym=self.gym, first_name="Homonyme", last_name=f"Numéro{i}",
                 phone=f"+24388000{i:04d}",
             )
 
@@ -1234,7 +1234,7 @@ class FutureStartDateTests(TestCase):
         with self.assertRaises(ValidationError) as capture:
             self._encaisser(start_date=self.today + timedelta(days=400))
 
-        self.assertIn("Verifiez l'annee", str(capture.exception))
+        self.assertIn("Vérifiez l'année", str(capture.exception))
 
     # --- Ne pas payer deux fois les memes jours ----------------------------------
 
@@ -1327,7 +1327,7 @@ class DisbursementReasonTests(TestCase):
     Le motif d'un decaissement doit se lire dans les listes.
 
     Il etait saisi au comptoir, stocke, puis affiche pour la maintenance et
-    les salaires - mais une depense ordinaire tombait dans le cas par defaut
+    les salaires - mais une dépense ordinaire tombait dans le cas par defaut
     et n'affichait que le mot « Decaissement ». L'argent sortait sans qu'on
     sache pourquoi.
     """
@@ -1426,14 +1426,14 @@ class DisbursementReasonTests(TestCase):
             method="cash",
             transaction_type="in",
             category="other",
-            description="Ne doit pas apparaitre en nature",
+            description="Ne doit pas apparaître en nature",
             created_by=self.caissier,
         )
 
         reponse = self.client.get(reverse("pos:cashier_dashboard"))
         page = reponse.content.decode()
 
-        self.assertEqual(page.count("Ne doit pas apparaitre en nature"), 0)
+        self.assertEqual(page.count("Ne doit pas apparaître en nature"), 0)
 
 
 class ExpenseRegisterTests(TestCase):
@@ -1568,13 +1568,13 @@ class ExpenseRegisterTests(TestCase):
         self.assertNotContains(reponse, "Achat de savon")
 
     def test_filtering_by_method(self):
-        self._sortie("Paye en especes", methode="cash")
+        self._sortie("Paye en espèces", methode="cash")
         self._sortie("Paye par virement", methode="bank_transfer")
 
         reponse = self._registre(method="bank_transfer")
 
         self.assertContains(reponse, "Paye par virement")
-        self.assertNotContains(reponse, "Paye en especes")
+        self.assertNotContains(reponse, "Paye en espèces")
 
     def test_searching_by_reason(self):
         # Le motif est le seul texte libre : c'est par lui qu'on retrouve une
@@ -1588,7 +1588,7 @@ class ExpenseRegisterTests(TestCase):
         self.assertNotContains(reponse, "Achat de savon")
 
     def test_an_old_disbursement_is_outside_the_default_period(self):
-        # Le registre s'ouvre sur le mois courant : une depense de l'an dernier
+        # Le registre s'ouvre sur le mois courant : une dépense de l'an dernier
         # ne doit pas s'y inviter.
         ancienne = self._sortie("Depense de l an dernier")
         Payment.objects.filter(pk=ancienne.pk).update(
@@ -1647,10 +1647,10 @@ class ClosedPeriodSaleTests(TestCase):
 
     def setUp(self):
         self.organization = Organization.objects.create(
-            name="Org Periode", slug="org-periode"
+            name="Org Période", slug="org-periode"
         )
         self.gym = Gym.objects.create(
-            organization=self.organization, name="Gym Periode",
+            organization=self.organization, name="Gym Période",
             slug="gym-periode", subdomain="gym-periode",
         )
         self.caissiere = User.objects.create_user(
@@ -1688,7 +1688,7 @@ class ClosedPeriodSaleTests(TestCase):
         with self.assertRaises(ValidationError) as capture:
             self._vendre(timezone.localdate() - timedelta(days=60))
 
-        self.assertIn("aucun acces", str(capture.exception))
+        self.assertIn("aucun accès", str(capture.exception))
 
     def test_the_refusal_says_when_the_period_ended(self):
         debut = timezone.localdate() - timedelta(days=60)
@@ -2473,9 +2473,9 @@ class EcartDeCaisseTests(TestCase):
     """
 
     def setUp(self):
-        self.organisation = Organization.objects.create(name="Org Ecart", slug="org-ecart")
+        self.organisation = Organization.objects.create(name="Org Écart", slug="org-ecart")
         self.gym = Gym.objects.create(
-            organization=self.organisation, name="Gym Ecart",
+            organization=self.organisation, name="Gym Écart",
             slug="gym-ecart", subdomain="gym-ecart",
         )
         for code in ("POS", "MEMBERS"):
@@ -2779,7 +2779,7 @@ class RegistreDesDecaissementsTests(TestCase):
         self.assertContains(reponse, "Précédente")
 
     def test_nothing_is_hidden_any_more(self):
-        # Au-dela de 300, les plus anciennes restaient inaccessibles.
+        # Au-delà de 300, les plus anciennes restaient inaccessibles.
         self._decaissements(60)
         vues = set()
 
@@ -2897,9 +2897,9 @@ class DetailDeCaisseTests(TestCase):
     """Les mouvements d'une session se tournent page par page."""
 
     def setUp(self):
-        self.organisation = Organization.objects.create(name="Org Detail", slug="org-detail")
+        self.organisation = Organization.objects.create(name="Org Détail", slug="org-detail")
         self.gym = Gym.objects.create(
-            organization=self.organisation, name="Gym Detail",
+            organization=self.organisation, name="Gym Détail",
             slug="gym-detail", subdomain="gym-detail",
         )
         module, _ = Module.objects.get_or_create(code="POS", defaults={"name": "POS"})
@@ -3014,7 +3014,7 @@ class ProvenanceDuFondsTests(TestCase):
 
         reponse = self._ouvrir(provenance=None)
 
-        self.assertIn("d'ou vient ce fonds", str(list(reponse.context["messages"])[0]).lower())
+        self.assertIn("d'où vient ce fonds", str(list(reponse.context["messages"])[0]).lower())
         self.assertIsNone(self._ouverte())
 
     def test_opening_at_zero_asks_nothing(self):
@@ -3037,7 +3037,7 @@ class ProvenanceDuFondsTests(TestCase):
         self.assertIn(veille.session_code, ouverte.fonds_explique)
 
     def test_a_carried_float_cannot_exceed_what_was_counted(self):
-        # Au-dela, cet argent vient d'ailleurs - et cela doit se dire.
+        # Au-delà, cet argent vient d'ailleurs - et cela doit se dire.
         self._veille(compte="100000.00")
 
         reponse = self._ouvrir(montant="150000")
@@ -3061,7 +3061,7 @@ class ProvenanceDuFondsTests(TestCase):
         ouverte = self._ouverte()
         self.assertEqual(ouverte.provenance_fonds, CashRegister.PROVENANCE_APPORT)
         self.assertIsNone(ouverte.caisse_source)
-        self.assertEqual(ouverte.fonds_explique, "Apporte de l'exterieur")
+        self.assertEqual(ouverte.fonds_explique, "Apporté de l'extérieur")
 
     def test_an_outside_contribution_is_not_capped(self):
         # Il n'y a rien a depasser : cet argent ne vient pas de la veille.
@@ -3234,7 +3234,7 @@ class MontantsLisiblesTests(TestCase):
 
         for ligne in gabarit.splitlines():
             if 'value="' in ligne and "|montant" in ligne:
-                self.fail(f"Un champ de saisie a ete mis en forme : {ligne.strip()}")
+                self.fail(f"Un champ de saisie a été mis en forme : {ligne.strip()}")
 
 
 class ConfirmationDesEcartsTests(TestCase):
@@ -3242,7 +3242,7 @@ class ConfirmationDesEcartsTests(TestCase):
     Clore une caisse avec un ecart, positif comme negatif, se confirme.
 
     La confirmation s'affiche dans le navigateur : ces tests verrouillent ce
-    que le gabarit lui donne pour la construire. Le comportement lui-meme a
+    que le gabarit lui donne pour la construire. Le comportement lui-même a
     ete verifie dans un vrai navigateur.
     """
 
@@ -3292,7 +3292,7 @@ class ConfirmationDesEcartsTests(TestCase):
         # L'apostrophe de "L'ecart" fermait la chaine JavaScript : le
         # navigateur ignorait la confirmation et la caisse se fermait sans rien
         # demander.
-        self.assertNotContains(self._page(), "confirm('Cloturer definitivement")
+        self.assertNotContains(self._page(), "confirm('Cloturer définitivement")
 
     def test_closing_still_records_the_positive_gap(self):
         self.client.post(

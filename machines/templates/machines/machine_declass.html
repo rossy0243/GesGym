@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block page_titre %}Declasser un equipement{% endblock %}
+{% block page_titre %}Déclasser un équipement{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
@@ -20,12 +20,12 @@
                     <p class="text-muted mb-4"><strong>Salle :</strong> {{ gym.name }}</p>
 
                     <div class="alert alert-light border">
-                        La fiche est conservee avec son historique et ses couts.
-                        L'equipement quitte simplement le parc exploite : il ne compte plus
-                        dans le taux de disponibilite et ne declenche plus d'alerte d'entretien.
+                        La fiche est conservée avec son historique et ses coûts.
+                        L'équipement quitte simplement le parc exploité : il ne compte plus
+                        dans le taux de disponibilité et ne declenche plus d'alerte d'entretien.
                         {% if machine.is_accessory %}
                         <div class="mt-2 mb-0 small">
-                            Un accessoire ne se repare pas : le declassement est sa fin de vie normale.
+                            Un accessoire ne se répare pas : le déclassement est sa fin de vie normale.
                         </div>
                         {% endif %}
                     </div>
@@ -63,7 +63,7 @@
                             </a>
                             <button type="submit" class="btn btn-dark d-flex align-items-center gap-2">
                                 <span class="material-icons" style="font-size:18px;">archive</span>
-                                Declasser
+                                Déclasser
                             </button>
                         </div>
                     </form>

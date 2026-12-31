@@ -231,12 +231,12 @@
             </div>
 
             <div class="info-line">
-                <strong>Dernier suivi trace :</strong><br>
-                <span class="text-muted">{% if last_follow_up %}{{ last_follow_up.created_at|date:"d/m/Y H:i" }}{% else %}Aucun suivi enregistre{% endif %}</span>
+                <strong>Dernier suivi tracé :</strong><br>
+                <span class="text-muted">{% if last_follow_up %}{{ last_follow_up.created_at|date:"d/m/Y H:i" }}{% else %}Aucun suivi enregistré{% endif %}</span>
             </div>
 
             <div class="info-line">
-                <strong>Suivis enregistres :</strong><br>
+                <strong>Suivis enregistrés :</strong><br>
                 <span class="text-muted">{{ follow_ups_count }}</span>
             </div>
 
@@ -351,7 +351,7 @@
                                     <div class="text-end">
                                         <span class="badge text-bg-danger">{{ feedback.overall_rating }}/5</span>
                                         {% if feedback.wants_contact %}
-                                            <div class="mt-2"><span class="badge text-bg-danger">A rappeler</span></div>
+                                            <div class="mt-2"><span class="badge text-bg-danger">À rappeler</span></div>
                                         {% endif %}
                                     </div>
                                 </div>
@@ -363,7 +363,7 @@
                     </div>
                 {% else %}
                     <div class="text-center py-4">
-                        <small class="text-muted">Aucun feedback sensible n'est actuellement remonte pour ce coach.</small>
+                        <small class="text-muted">Aucun feedback sensible n'est actuellement remonté pour ce coach.</small>
                     </div>
                 {% endif %}
             </div>
@@ -389,7 +389,7 @@
                                     <div class="text-end">
                                         <span class="badge text-bg-light border">{{ feedback.overall_rating }}/5</span>
                                         {% if feedback.wants_contact %}
-                                            <div class="mt-2"><span class="badge text-bg-danger">A rappeler</span></div>
+                                            <div class="mt-2"><span class="badge text-bg-danger">À rappeler</span></div>
                                         {% endif %}
                                     </div>
                                 </div>
@@ -401,7 +401,7 @@
                     </div>
                 {% else %}
                     <div class="text-center py-4">
-                        <small class="text-muted">Aucun feedback membre n'a encore ete enregistre pour ce coach.</small>
+                        <small class="text-muted">Aucun feedback membre n'a encore été enregistré pour ce coach.</small>
                     </div>
                 {% endif %}
             </div>

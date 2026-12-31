@@ -67,7 +67,7 @@ def tenter(fiche):
         else:
             fiche.save()
         logger.warning(
-            "Retrait de la fiche %s sur %s non confirme : %s",
+            "Retrait de la fiche %s sur %s non confirmé : %s",
             fiche.employee_no, fiche.device.name, exc,
         )
         return False
@@ -224,7 +224,7 @@ def _reposer_membre(lecteurs, member, photo):
             enrollment.inscrire_membre(device, member, photo)
         except enrollment.EnrollmentError as exc:
             logger.warning(
-                "Fiche du membre %s non reposee sur %s : %s", member.id, device.name, exc
+                "Fiche du membre %s non reposée sur %s : %s", member.id, device.name, exc
             )
 
 
@@ -234,7 +234,7 @@ def basculer_membre(employee, member):
 
     1. la fiche membre quitte chaque lecteur - d'abord, car le lecteur refuse
        d'attacher un meme visage a deux fiches ;
-    2. la fiche membre est desactivee, son historique intact ;
+    2. la fiche membre est désactivée, son historique intact ;
     3. l'employe est inscrit, avec la photo du lecteur quand elle existe.
 
     Si un lecteur ne repond pas a l'etape 1, rien n'est change et les fiches
@@ -243,13 +243,13 @@ def basculer_membre(employee, member):
     from . import hikvision
 
     if member.gym_id != employee.gym_id:
-        raise enrollment.EnrollmentError("Ce membre n'appartient pas a cette salle.")
+        raise enrollment.EnrollmentError("Ce membre n'appartient pas à cette salle.")
     if not employee.is_active:
         raise enrollment.EnrollmentError(
-            f"{employee.name} est desactive dans le module RH."
+            f"{employee.name} est désactivé dans le module RH."
         )
     if not member.is_active:
-        raise enrollment.EnrollmentError("Cette fiche membre est deja desactivee.")
+        raise enrollment.EnrollmentError("Cette fiche membre est déjà désactivée.")
 
     photo = photo_du_lecteur(member)
     lecteurs = enrollment.lecteurs_de(employee.gym)
@@ -264,8 +264,8 @@ def basculer_membre(employee, member):
         except (hikvision.HikvisionUnreachable, hikvision.HikvisionAuthError) as exc:
             _reposer_membre(retires, member, photo)
             raise enrollment.EnrollmentError(
-                f"{device.name} ne repond pas ({exc}). Rien n'a ete change : "
-                "reessayez quand le lecteur est joignable."
+                f"{device.name} ne répond pas ({exc}). Rien n'a été changé : "
+                "réessayez quand le lecteur est joignable."
             ) from exc
         except hikvision.HikvisionError as exc:
             # Le plus souvent, la fiche n'etait pas sur ce lecteur : bloquer la
@@ -275,7 +275,7 @@ def basculer_membre(employee, member):
             # le taire comme avant.
             non_retirees.append(f"{device.name} : {exc}")
             logger.info(
-                "Retrait de la fiche membre %s sur %s refuse : %s",
+                "Retrait de la fiche membre %s sur %s refusé : %s",
                 numero_membre, device.name, exc,
             )
         retires.append(device)
@@ -289,7 +289,7 @@ def basculer_membre(employee, member):
             enrollment.inscrire_employe(device, employee, photo)
         except enrollment.EnrollmentError as exc:
             echecs.append(f"{device.name} : {exc}")
-            if "fiche est enregistree" not in str(exc):
+            if "fiche est enregistrée" not in str(exc):
                 continue
         noter_inscription(device, employee)
 
@@ -433,17 +433,17 @@ def fiches_du_lecteur(gym, recherche=""):
                 ligne["membre_id"] = member_id
                 ligne["porteur"] = (
                     f"{membre.first_name} {membre.last_name}".strip()
-                    + ("" if membre.is_active else " (fiche desactivee)")
+                    + ("" if membre.is_active else " (fiche désactivée)")
                     if membre
-                    else "membre supprime de l'application"
+                    else "membre supprimé de l'application"
                 )
             elif employee_id is not None:
                 employe = Employee.objects.filter(gym=gym, id=employee_id).first()
                 ligne["nature"] = "personnel"
-                ligne["porteur"] = employe.name if employe else "employe supprime de l'application"
+                ligne["porteur"] = employe.name if employe else "employé supprimé de l'application"
             elif numero in adoptees:
                 ligne["nature"] = "personnel"
-                ligne["porteur"] = adoptees[numero] or "employe supprime de l'application"
+                ligne["porteur"] = adoptees[numero] or "employé supprimé de l'application"
             else:
                 ligne["adoptable"] = True
                 dernier = derniers_passages.get(libelle_de_la_fiche(nom, numero))
@@ -490,7 +490,7 @@ def liberer_fiche(device, numero):
     """
     numero = str(numero or "").strip()
     if not numero.isdigit():
-        raise enrollment.EnrollmentError("Numero de fiche illisible.")
+        raise enrollment.EnrollmentError("Numéro de fiche illisible.")
     if not device.is_active:
         raise enrollment.EnrollmentError("Ce lecteur n'est pas actif.")
 
@@ -504,14 +504,14 @@ def adopter_fiche(device, employee, numero):
     numero = str(numero or "").strip()
 
     if device.gym_id != employee.gym_id or not device.is_active:
-        raise enrollment.EnrollmentError("Ce lecteur n'appartient pas a cette salle.")
+        raise enrollment.EnrollmentError("Ce lecteur n'appartient pas à cette salle.")
     if not employee.is_active:
         raise enrollment.EnrollmentError(
-            f"{employee.name} est desactive dans le module RH."
+            f"{employee.name} est désactivé dans le module RH."
         )
     if not est_une_fiche_du_terminal(numero):
         raise enrollment.EnrollmentError(
-            "Seule une fiche creee a la main sur le terminal peut etre rattachee."
+            "Seule une fiche créée à la main sur le terminal peut être rattachée."
         )
 
     deja = StaffReaderRecord.objects.filter(device=device, employee_no=numero).first()
@@ -519,7 +519,7 @@ def adopter_fiche(device, employee, numero):
         if deja.employee_id == employee.id:
             return deja
         raise enrollment.EnrollmentError(
-            f"Cette fiche est deja rattachee a {deja.nom or 'une autre personne'}."
+            f"Cette fiche est déjà rattachée à {deja.nom or 'une autre personne'}."
         )
 
     return StaffReaderRecord.objects.create(

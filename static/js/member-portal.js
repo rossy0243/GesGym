@@ -61,7 +61,7 @@
 
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(value).then(function () {
-                    showToast("Identifiant copie");
+                    showToast("Identifiant copié");
                 }).catch(function () {
                     showToast("Copie impossible");
                 });
@@ -77,7 +77,7 @@
             input.select();
             try {
                 document.execCommand("copy");
-                showToast("Identifiant copie");
+                showToast("Identifiant copié");
             } catch (error) {
                 showToast("Copie impossible");
             }

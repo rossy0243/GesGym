@@ -171,10 +171,10 @@ def landing_contact(request=None):
 FALLBACK_PLANS = (
     {
         "name": "Journalier",
-        "description": "Pour decouvrir la salle",
+        "description": "Pour découvrir la salle",
         "duration_label": "1 jour",
         "price": None,
-        "offers": ["Acces a la salle 1 jour", "Musculation & cardio", "Sans engagement"],
+        "offers": ["Accès à la salle 1 jour", "Musculation & cardio", "Sans engagement"],
         "featured": False,
     },
     {
@@ -182,7 +182,7 @@ FALLBACK_PLANS = (
         "description": "La formule la plus flexible",
         "duration_label": "1 mois",
         "price": None,
-        "offers": ["Acces illimite 1 mois", "Cours collectifs inclus", "Carte membre & QR code"],
+        "offers": ["Accès illimité 1 mois", "Cours collectifs inclus", "Carte membre & QR code"],
         "featured": False,
     },
     {
@@ -190,15 +190,15 @@ FALLBACK_PLANS = (
         "description": "Le meilleur rapport engagement / prix",
         "duration_label": "3 mois",
         "price": None,
-        "offers": ["Tout le mensuel, inclus", "Suivi coaching renforce", "Tarif preferentiel"],
+        "offers": ["Tout le mensuel, inclus", "Suivi coaching renforcé", "Tarif préférentiel"],
         "featured": True,
     },
     {
         "name": "Annuel",
-        "description": "Pour s'engager sur la duree",
+        "description": "Pour s'engager sur la durée",
         "duration_label": "1 an",
         "price": None,
-        "offers": ["Tout le trimestriel, inclus", "Meilleur tarif a l'annee", "Coaching personnalise"],
+        "offers": ["Tout le trimestriel, inclus", "Meilleur tarif à l'année", "Coaching personnalisé"],
         "featured": False,
     },
 )

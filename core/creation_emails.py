@@ -52,9 +52,9 @@ def _message_to_html(message, organization_name=""):
     # hameconnage.
     emetteur = _clean_header_value(organization_name)
     signature = (
-        f"Email envoye automatiquement par {escape(emetteur)} suite a une action sur votre compte."
+        f"Email envoyé automatiquement par {escape(emetteur)} suite à une action sur votre compte."
         if emetteur
-        else "Email envoye automatiquement suite a une action sur votre compte."
+        else "Email envoyé automatiquement suite à une action sur votre compte."
     )
     return f"""<!doctype html>
 <html>
@@ -109,7 +109,7 @@ def _gym_contact_lines(gym):
     """
     Coordonnees de la salle, en bloc, si elles sont renseignees.
 
-    Rien a ecrire si la salle n'a rien declare : un bloc "Non renseigne" n'aide
+    Rien a ecrire si la salle n'a rien declare : un bloc "Non renseigné" n'aide
     personne et alourdit le message.
     """
     if gym is None or not getattr(gym, "has_public_contact", False):
@@ -121,7 +121,7 @@ def _gym_contact_lines(gym):
     if gym.contact_hours:
         lignes.append(f"- Horaires : {gym.contact_hours}")
     if gym.contact_phone:
-        lignes.append(f"- Telephone : {gym.contact_phone}")
+        lignes.append(f"- Téléphone : {gym.contact_phone}")
     if gym.contact_email:
         lignes.append(f"- E-mail : {gym.contact_email}")
     return lignes
@@ -131,8 +131,8 @@ def send_member_creation_email(member, temporary_password="", portal_url=""):
     gym_name = member.gym.name if member.gym_id else "votre salle"
     organization = getattr(member.gym, "organization", None) if member.gym_id else None
     organization_name = organization.name if organization else ""
-    username = member.user.username if getattr(member, "user", None) else "genere automatiquement"
-    temporary_password = temporary_password or "genere automatiquement"
+    username = member.user.username if getattr(member, "user", None) else "généré automatiquement"
+    temporary_password = temporary_password or "généré automatiquement"
     card_attachment = []
     try:
         from members.card_images import render_member_card_png
@@ -146,30 +146,30 @@ def send_member_creation_email(member, temporary_password="", portal_url=""):
             )
         ]
     except Exception as exc:
-        logger.exception("Impossible de generer la carte membre pour %s: %s", member, exc)
+        logger.exception("Impossible de générer la carte membre pour %s: %s", member, exc)
 
     lines = [
         f"Bonjour {member.first_name},",
         "",
-        f"Votre fiche membre a ete creee chez {gym_name}.",
+        f"Votre fiche membre a été créée chez {gym_name}.",
     ]
     if organization_name:
         lines.append(f"Organisation : {organization_name}")
     lines.extend(
         [
             "",
-            "Vos coordonnees enregistrees :",
+            "Vos coordonnées enregistrées :",
             f"- Nom : {member.first_name} {member.last_name}",
-            f"- Telephone : {member.phone}",
-            f"- Email : {member.email or 'Non renseigne'}",
-            f"- Adresse : {member.address or 'Non renseignee'}",
+            f"- Téléphone : {member.phone}",
+            f"- Email : {member.email or 'Non renseigné'}",
+            f"- Adresse : {member.address or 'Non renseignée'}",
             "",
             "Vos identifiants de connexion :",
             f"- Identifiant : {username}",
             f"- Mot de passe temporaire : {temporary_password}",
             "",
-            "Vous devrez changer ce mot de passe lors de votre premiere connexion.",
-            "Votre carte membre est jointe a cet email au format PNG.",
+            "Vous devrez changer ce mot de passe lors de votre première connexion.",
+            "Votre carte membre est jointe à cet email au format PNG.",
         ]
     )
     if portal_url:
@@ -180,7 +180,7 @@ def send_member_creation_email(member, temporary_password="", portal_url=""):
     lines.extend(_gym_contact_lines(member.gym if member.gym_id else None))
 
     return _send_creation_email(
-        subject=f"{organization_name or gym_name} - Vos coordonnees membre",
+        subject=f"{organization_name or gym_name} - Vos coordonnées membre",
         message="\n".join(lines),
         recipient=member.email,
         organization_name=organization_name,
@@ -201,30 +201,30 @@ def send_member_password_reset_email(member, temporary_password="", portal_url="
     organization = getattr(member.gym, "organization", None) if member.gym_id else None
     organization_name = organization.name if organization else ""
     username = member.user.username if getattr(member, "user", None) else "inchange"
-    temporary_password = temporary_password or "communique par la salle"
+    temporary_password = temporary_password or "communiqué par la salle"
 
     lines = [
         f"Bonjour {member.first_name},",
         "",
         f"Le mot de passe de votre espace membre chez {organization_name or gym_name} "
-        "vient d'etre reinitialise par l'equipe de la salle.",
+        "vient d'être réinitialisé par l'équipe de la salle.",
         "",
         "Vos nouveaux identifiants :",
         f"- Identifiant : {username}",
         f"- Mot de passe temporaire : {temporary_password}",
         "",
-        "Vous devrez choisir un nouveau mot de passe des votre prochaine connexion.",
+        "Vous devrez choisir un nouveau mot de passe dès votre prochaine connexion.",
         "",
         "Vos autres informations ne changent pas : votre carte membre et son QR code "
         "restent valables.",
         "",
-        "Si vous n'etes pas a l'origine de cette demande, contactez la salle sans tarder.",
+        "Si vous n'êtes pas à l'origine de cette demande, contactez la salle sans tarder.",
     ]
     if portal_url:
         lines.extend(["", f"Espace membre : {portal_url}"])
 
     return _send_creation_email(
-        subject=f"{organization_name or gym_name} - Reinitialisation de votre mot de passe",
+        subject=f"{organization_name or gym_name} - Réinitialisation de votre mot de passe",
         message="\n".join(lines),
         recipient=member.email,
         organization_name=organization_name,
@@ -241,27 +241,27 @@ def send_pre_registration_received_email(pre_registration):
     lines = [
         f"Bonjour {pre_registration.first_name},",
         "",
-        f"Votre preinscription chez {organization_name or gym_name} a bien ete recue.",
+        f"Votre préinscription chez {organization_name or gym_name} a bien été reçue.",
         f"Salle de sport : {organization_name + ' - ' if organization_name else ''}{gym_name}.",
     ]
     lines.extend(
         [
             "",
             "Votre demande est en attente de confirmation.",
-            "Passez a la salle afin que l'equipe confirme votre inscription et finalise votre fiche membre.",
+            "Passez à la salle afin que l'équipe confirme votre inscription et finalise votre fiche membre.",
             "",
-            "Coordonnees recues :",
+            "Coordonnées reçues :",
             f"- Nom : {pre_registration.first_name} {pre_registration.last_name}",
-            f"- Telephone : {pre_registration.phone}",
+            f"- Téléphone : {pre_registration.phone}",
             f"- Email : {pre_registration.email}",
-            f"- Adresse : {pre_registration.address or 'Non renseignee'}",
+            f"- Adresse : {pre_registration.address or 'Non renseignée'}",
             "",
-            f"Validite de la demande : jusqu'au {pre_registration.expires_at:%d/%m/%Y %H:%M}.",
+            f"Validité de la demande : jusqu'au {pre_registration.expires_at:%d/%m/%Y %H:%M}.",
         ]
     )
 
     return _send_creation_email(
-        subject=f"{organization_name or gym_name} - Preinscription recue",
+        subject=f"{organization_name or gym_name} - Préinscription reçue",
         message="\n".join(lines),
         recipient=pre_registration.email,
         organization_name=organization_name,
@@ -277,19 +277,19 @@ def send_employee_creation_email(employee):
     lines = [
         f"Bonjour {employee.name},",
         "",
-        f"Votre fiche employe a ete creee chez {gym_name}.",
+        f"Votre fiche employé a été créée chez {gym_name}.",
     ]
     if organization_name:
         lines.append(f"Organisation : {organization_name}")
     lines.extend(
         [
             "",
-            "Vos coordonnees enregistrees :",
+            "Vos coordonnées enregistrées :",
             f"- Nom : {employee.name}",
-            f"- Role : {employee.get_role_display()}",
-            f"- Telephone : {employee.phone or 'Non renseigne'}",
-            f"- Email : {employee.email or 'Non renseigne'}",
-            f"- Mode de remuneration : {employee.get_compensation_label()}",
+            f"- Rôle : {employee.get_role_display()}",
+            f"- Téléphone : {employee.phone or 'Non renseigné'}",
+            f"- Email : {employee.email or 'Non renseigné'}",
+            f"- Mode de rémunération : {employee.get_compensation_label()}",
         ]
     )
     if employee.compensation_type == employee.COMPENSATION_MONTHLY:
@@ -300,7 +300,7 @@ def send_employee_creation_email(employee):
     lines.append(f"- Statut : {'Actif' if employee.is_active else 'Inactif'}")
 
     return _send_creation_email(
-        subject=f"{organization_name or gym_name} - Vos coordonnees employe",
+        subject=f"{organization_name or gym_name} - Vos coordonnées employé",
         message="\n".join(lines),
         recipient=employee.email,
         organization_name=organization_name,
@@ -309,4 +309,4 @@ def send_employee_creation_email(employee):
 
 
 def notify_creation_email_failure(target_label, exc):
-    logger.exception("Impossible d'envoyer l'email de creation a %s: %s", target_label, exc)
+    logger.exception("Impossible d'envoyer l'email de création à %s: %s", target_label, exc)

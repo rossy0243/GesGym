@@ -25,7 +25,7 @@ from compte.models import User
 # membre : sa fiche, ses abonnements, son argent, ses passages.
 DONNEES_EFFACEES = (
     ("Membres", "members.Member"),
-    ("Preinscriptions", "members.MemberPreRegistration"),
+    ("Préinscriptions", "members.MemberPreRegistration"),
     ("Objectifs de membres", "members.MemberGoal"),
     ("Mesures de poids", "members.MemberWeightMeasurement"),
     ("Abonnements souscrits", "subscriptions.MemberSubscription"),
@@ -33,9 +33,9 @@ DONNEES_EFFACEES = (
     ("Paiements", "pos.Payment"),
     ("Sessions de caisse", "pos.CashRegister"),
     ("Passages", "access.AccessLog"),
-    ("Presences employes", "rh.Attendance"),
-    ("Conges", "rh.LeaveRequest"),
-    ("Heures supplementaires", "rh.OvertimeEntry"),
+    ("Présences employés", "rh.Attendance"),
+    ("Congés", "rh.LeaveRequest"),
+    ("Heures supplémentaires", "rh.OvertimeEntry"),
     ("Versements de paie", "rh.PaymentRecord"),
     ("Ajustements de paie", "rh.PayrollAdjustment"),
     ("Bulletins de paie", "rh.PayrollSlip"),
@@ -53,14 +53,14 @@ DONNEES_CONSERVEES = (
     ("Offres", "subscriptions.SubscriptionOffer"),
     ("Catalogue produits", "products.Product"),
     ("Machines", "machines.Machine"),
-    ("Employes", "rh.Employee"),
-    ("Regles de cotisation", "rh.PayrollContributionRule"),
+    ("Employés", "rh.Employee"),
+    ("Règles de cotisation", "rh.PayrollContributionRule"),
     ("Coachs", "coaching.Coach"),
-    ("Specialites", "coaching.CoachSpecialty"),
+    ("Spécialités", "coaching.CoachSpecialty"),
     ("Programmes collectifs", "coaching.GroupCoachingProgram"),
     ("Lecteurs", "access.AccessDevice"),
     ("Visages du personnel sur les lecteurs", "access.StaffReaderRecord"),
-    ("Acces du personnel", "compte.UserGymRole"),
+    ("Accès du personnel", "compte.UserGymRole"),
 )
 
 
@@ -140,8 +140,8 @@ def exporter(gym):
             "salle": {"id": gym.id, "nom": gym.name, "slug": gym.slug},
             "genere_le": timezone.now().isoformat(),
             "avertissement": (
-                "Sauvegarde produite avant effacement des donnees "
-                "d'exploitation. Aucune reimportation automatique n'existe : "
+                "Sauvegarde produite avant effacement des données "
+                "d'exploitation. Aucune réimportation automatique n'existe : "
                 "ce fichier est une archive, pas un bouton de retour."
             ),
             "donnees": donnees,
@@ -181,6 +181,6 @@ def purger(gym):
     remis_a_zero = produits.exclude(quantity=0).count()
     if remis_a_zero:
         produits.update(quantity=0)
-        supprime["Stocks remis a zero"] = remis_a_zero
+        supprime["Stocks remis à zéro"] = remis_a_zero
 
     return supprime

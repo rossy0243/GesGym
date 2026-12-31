@@ -10,7 +10,7 @@ PERIOD_CHOICES = (
     ("day", "Jour"),
     ("week", "Semaine"),
     ("month", "Mois"),
-    ("year", "Annee"),
+    ("year", "Année"),
 )
 
 

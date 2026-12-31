@@ -526,9 +526,9 @@
                             <td>{% if log.member %}<code>{{ log.member.qr_code }}</code>{% else %}<span class="text-muted">—</span>{% endif %}</td>
                             <td>
                                 {% if log.access_granted %}
-                                    <span class="badge bg-success px-3 py-2">AutorisÃ©</span>
+                                    <span class="badge bg-success px-3 py-2">Autorisé</span>
                                 {% else %}
-                                    <span class="badge bg-danger px-3 py-2">RefusÃ©</span>
+                                    <span class="badge bg-danger px-3 py-2">Refusé</span>
                                     {% if log.denial_reason %}
                                         <small class="d-block text-muted mt-1">{{ log.denial_reason }}</small>
                                     {% endif %}
@@ -550,7 +550,7 @@
                         <tr data-empty-history>
                             <td colspan="7" class="text-center py-5">
                                 <span class="material-icons empty-state-icon">history</span>
-                                <p class="mt-2 mb-0 text-muted">Aucun accÃ¨s enregistrÃ© pour ce gym</p>
+                                <p class="mt-2 mb-0 text-muted">Aucun accès enregistré pour ce gym</p>
                             </td>
                         </tr>
                         {% endfor %}
@@ -559,7 +559,7 @@
             </div>
 
             <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
-                <span class="text-muted small" id="paginationInfo">{{ history_logs|length }} entree{{ history_logs|length|pluralize }}</span>
+                <span class="text-muted small" id="paginationInfo">{{ history_logs|length }} entrée{{ history_logs|length|pluralize }}</span>
                 <span class="text-muted small ms-2">
                     &middot; {{ history_page.start_index }}-{{ history_page.end_index }} sur
                     {{ history_total }} passage{{ history_total|pluralize }} du
@@ -569,7 +569,7 @@
                 <span class="ms-2">
                     {% if history_page.has_previous %}
                     <a href="?{{ filtres_conserves }}&page={{ history_page.previous_page_number }}"
-                       class="btn btn-sm btn-light">&larr; Precedente</a>
+                       class="btn btn-sm btn-light">&larr; Précédente</a>
                     {% endif %}
                     <span class="text-muted small mx-1">page {{ history_page.number }} sur {{ history_page.paginator.num_pages }}</span>
                     {% if history_page.has_next %}
@@ -651,7 +651,7 @@
             <div class="d-flex flex-wrap gap-2">
                 {% if can_devices_admin %}
                 <button class="btn btn-primary btn-sm" onclick="openManualDeviceModal()"
-                        title="Saisir un lecteur que ce serveur ne peut pas detecter">
+                        title="Saisir un lecteur que ce serveur ne peut pas détecter">
                     <span class="material-icons me-2" style="font-size:16px;">add</span>
                     Ajouter manuellement
                 </button>
@@ -790,7 +790,7 @@
                     <div class="d-flex gap-2 justify-content-center flex-wrap">
                         <button class="btn btn-outline-secondary" type="button">
                             <span class="material-icons me-2" style="font-size:18px;">upload</span>
-                            Upload image
+                            Importer une image
                         </button>
                     </div>
                 </div>
@@ -804,7 +804,7 @@
                         autocomplete="off"
                         placeholder="Scannez avec le lecteur puis validez automatiquement"
                     >
-                    <small class="text-muted">Compatible avec les lecteurs qui fonctionnent comme un clavier et envoient EntrÃ©e aprÃ¨s le scan.</small>
+                    <small class="text-muted">Compatible avec les lecteurs qui fonctionnent comme un clavier et envoient Entrée après le scan.</small>
                 </div>
 
                 <div id="scanResult" style="display:none;" class="mt-4"></div>
@@ -995,7 +995,7 @@ function showSection(section) {
     }
 }
 
-// Liste de verification a l'entree : l'accueil retrouve un invite par son nom,
+// Liste de verification a l'entree : l'accueil retrouve un invité par son nom,
 // sans avoir besoin de son QR code.
 function chargerInvitations() {
     const boite = document.getElementById("invitationsListe");
@@ -1221,7 +1221,7 @@ function submitQrCode(rawValue) {
         showScanResult({
             access: false,
             member: "QR code invalide",
-            reason: "Aucune donnee exploitable n'a ete lue."
+            reason: "Aucune donnée exploitable n'a été lue."
         });
         return Promise.resolve(null);
     }
@@ -1251,7 +1251,7 @@ function submitQrCode(rawValue) {
             showScanResult({
                 access: false,
                 member: "QR code invalide",
-                reason: "Ce QR code ne correspond pas a un membre de ce gym."
+                reason: "Ce QR code ne correspond pas à un membre de ce gym."
             });
             return null;
         });
@@ -1262,7 +1262,7 @@ function startScanner() {
         showScanResult({
             access: false,
             member: "Scanner indisponible",
-            reason: "La librairie de scan QR n'a pas pu etre chargee."
+            reason: "La librairie de scan QR n'a pas pu être chargée."
         });
         setScannerStatus("Scanner indisponible.", "danger");
         return;
@@ -1284,8 +1284,8 @@ function startScanner() {
         html5QrCode = null;
         showScanResult({
             access: false,
-            member: "Camera indisponible",
-            reason: "Impossible de demarrer la camera sur cet appareil."
+            member: "Caméra indisponible",
+            reason: "Impossible de démarrer la caméra sur cet appareil."
         });
         setScannerStatus("Caméra indisponible.", "danger");
     });
@@ -1371,9 +1371,9 @@ function buildHistoryRow(log) {
     } else if (log.status === "return") {
         // Le membre etait deja entre aujourd'hui : le passage est accorde,
         // mais il ne compte pas comme une visite supplementaire.
-        statusBadge = `<span class="badge bg-info text-dark px-3 py-2">Retour</span><small class="d-block text-muted mt-1">Deja entre aujourd'hui</small>`;
+        statusBadge = `<span class="badge bg-info text-dark px-3 py-2">Retour</span><small class="d-block text-muted mt-1">Déjà entré aujourd'hui</small>`;
     } else {
-        statusBadge = `<span class="badge bg-success px-3 py-2">Autorise</span>`;
+        statusBadge = `<span class="badge bg-success px-3 py-2">Autorisé</span>`;
     }
 
     return `
@@ -1415,7 +1415,7 @@ function prependHistoryLog(log) {
 function exportHistorique() {
     const rows = Array.from(document.querySelectorAll("[data-history-row]"))
         .filter(row => row.style.display !== "none");
-    const lines = [["Date", "Client", "Code membre", "Statut", "Methode", "Agent", "Reference"]];
+    const lines = [["Date", "Client", "Code membre", "Statut", "Méthode", "Agent", "Référence"]];
 
     rows.forEach(row => {
         const cells = Array.from(row.querySelectorAll("td")).map(cell => `"${cell.innerText.replace(/"/g, '""').trim()}"`);
@@ -1737,11 +1737,11 @@ function loadDevices() {
             // au seul motif que le serveur ne peut pas l'appeler.
             const badge = `
                 <span class="badge ${device.nous_parle ? "bg-success" : "bg-secondary"} px-3 py-2"
-                      title="Le lecteur envoie ses passages a l'application">
+                      title="Le lecteur envoie ses passages à l'application">
                     ${device.nous_parle ? "Remonte les passages" : "Silencieux"}
                 </span>
                 <span class="badge ${device.joignable ? "bg-success" : "bg-warning text-dark"} px-3 py-2"
-                      title="L'application peut appeler le lecteur : ouverture a distance, enrolement">
+                      title="L'application peut appeler le lecteur : ouverture à distance, enrôlement">
                     ${device.joignable ? "Pilotable" : "Non pilotable"}
                 </span>`;
 
@@ -1781,7 +1781,7 @@ function loadDevices() {
                         <button class="btn btn-light btn-sm" onclick="announceDevice(${device.id}, this)"
                                 title="Donner au lecteur l'adresse de l'application, pour qu'il remonte les passages">
                             <span class="material-icons me-1" style="font-size:16px;">cell_tower</span>
-                            Declarer l'app
+                            Déclarer l'app
                         </button>
                         <button class="btn btn-light btn-sm"
                                 onclick='openEditDeviceModal(${JSON.stringify(device).replace(/'/g, "&#39;")})'
@@ -1790,7 +1790,7 @@ function loadDevices() {
                             Modifier
                         </button>
                         <a class="btn btn-light btn-sm" href="/access/devices/${device.id}/messages/"
-                           title="Messages affiches sur l'ecran du lecteur">
+                           title="Messages affichés sur l'écran du lecteur">
                             <span class="material-icons me-1" style="font-size:16px;">chat</span>
                             Messages
                         </a>
@@ -1829,7 +1829,7 @@ function announceDevice(deviceId, bouton) {
         if (ok) {
             alert(data.message + "\n\n" + data.url);
         } else {
-            alert("Declaration impossible :\n" + (data.error || ""));
+            alert("Déclaration impossible :\n" + (data.error || ""));
         }
         loadDevices();
     });

@@ -26,9 +26,9 @@ class MemberCreationForm(forms.ModelForm):
 
         # Repris dans les messages d'erreur affiches a l'utilisateur.
         labels = {
-            "first_name": "Prenom",
+            "first_name": "Prénom",
             "last_name": "Nom",
-            "phone": "Telephone",
+            "phone": "Téléphone",
             "email": "E-mail",
             "address": "Adresse",
             "photo": "Photo",
@@ -87,7 +87,7 @@ class MemberCreationForm(forms.ModelForm):
         phone = (self.cleaned_data.get("phone") or "").strip()
         if self._duplicate_exists("phone", phone):
             raise forms.ValidationError(
-                "Un membre de cette salle utilise deja ce numero de telephone."
+                "Un membre de cette salle utilise déjà ce numéro de téléphone."
             )
         return phone
 
@@ -99,7 +99,7 @@ class MemberCreationForm(forms.ModelForm):
             return None
         if self._duplicate_exists("email", email):
             raise forms.ValidationError(
-                "Un membre de cette salle utilise deja cette adresse e-mail."
+                "Un membre de cette salle utilise déjà cette adresse e-mail."
             )
         return email
 
@@ -127,7 +127,7 @@ class MemberPreRegistrationForm(forms.ModelForm):
         widgets = {
             "first_name": forms.TextInput(attrs={
                 "class": "form-control",
-                "placeholder": "Prenom",
+                "placeholder": "Prénom",
             }),
             "last_name": forms.TextInput(attrs={
                 "class": "form-control",
@@ -135,7 +135,7 @@ class MemberPreRegistrationForm(forms.ModelForm):
             }),
             "phone": forms.TextInput(attrs={
                 "class": "form-control",
-                "placeholder": "Telephone",
+                "placeholder": "Téléphone",
             }),
             "email": forms.EmailInput(attrs={
                 "class": "form-control",
@@ -154,12 +154,12 @@ class MemberPreRegistrationForm(forms.ModelForm):
     MAX_PER_LINK_PER_HOUR = 30
 
     RATE_LIMIT_MESSAGE = (
-        "Trop de demandes envoyees depuis cet appareil. "
-        "Merci de reessayer dans une heure ou de contacter la salle directement."
+        "Trop de demandes envoyées depuis cet appareil. "
+        "Merci de réessayer dans une heure ou de contacter la salle directement."
     )
     LINK_SATURATED_MESSAGE = (
-        "Ce formulaire recoit trop de demandes en ce moment. "
-        "Merci de reessayer plus tard ou de contacter la salle directement."
+        "Ce formulaire reçoit trop de demandes en ce moment. "
+        "Merci de réessayer plus tard ou de contacter la salle directement."
     )
 
     # Champ piege : invisible pour un humain, souvent rempli par les robots.
@@ -186,7 +186,7 @@ class MemberPreRegistrationForm(forms.ModelForm):
     def clean_website(self):
         # Un humain ne voit pas ce champ : s'il est rempli, c'est un robot.
         if (self.cleaned_data.get("website") or "").strip():
-            raise forms.ValidationError("Envoi refuse.")
+            raise forms.ValidationError("Envoi refusé.")
         return ""
 
     def clean(self):
@@ -219,7 +219,7 @@ class MemberPreRegistrationForm(forms.ModelForm):
             return phone
 
         if self.gym and Member.objects.filter(gym=self.gym, phone=phone).exists():
-            raise forms.ValidationError("Un membre existe deja avec ce telephone.")
+            raise forms.ValidationError("Un membre existe déjà avec ce téléphone.")
 
         pending_exists = MemberPreRegistration.objects.filter(
             gym=self.gym,
@@ -228,7 +228,7 @@ class MemberPreRegistrationForm(forms.ModelForm):
             expires_at__gt=timezone.now(),
         ).exists()
         if pending_exists:
-            raise forms.ValidationError("Une preinscription active existe deja avec ce telephone.")
+            raise forms.ValidationError("Une préinscription active existe déjà avec ce téléphone.")
 
         return phone
 
@@ -238,7 +238,7 @@ class MemberPreRegistrationForm(forms.ModelForm):
             raise forms.ValidationError("L'email est obligatoire.")
 
         if self.gym and Member.objects.filter(gym=self.gym, email=email).exists():
-            raise forms.ValidationError("Un membre existe deja avec cet email.")
+            raise forms.ValidationError("Un membre existe déjà avec cet email.")
 
         pending_exists = MemberPreRegistration.objects.filter(
             gym=self.gym,
@@ -247,7 +247,7 @@ class MemberPreRegistrationForm(forms.ModelForm):
             expires_at__gt=timezone.now(),
         ).exists()
         if pending_exists:
-            raise forms.ValidationError("Une preinscription active existe deja avec cet email.")
+            raise forms.ValidationError("Une préinscription active existe déjà avec cet email.")
 
         return email
 
@@ -278,7 +278,7 @@ class MemberGoalForm(forms.ModelForm):
                 attrs={
                     "class": "form-control",
                     "rows": 3,
-                    "placeholder": "Ex: prise de masse propre avant aout",
+                    "placeholder": "Ex: prise de masse propre avant août",
                 }
             ),
         }
@@ -286,7 +286,7 @@ class MemberGoalForm(forms.ModelForm):
             "goal_type": "Type d'objectif",
             "target_weight": "Poids cible (kg)",
             "target_date": "Date cible",
-            "measurement_starter": "Qui commence les releves ?",
+            "measurement_starter": "Qui commence les relevés ?",
             "note": "Note",
         }
 
@@ -309,12 +309,12 @@ class MemberWeightMeasurementForm(forms.ModelForm):
                 attrs={
                     "class": "form-control",
                     "rows": 2,
-                    "placeholder": "Commentaire optionnel sur la pesee",
+                    "placeholder": "Commentaire optionnel sur la pesée",
                 }
             ),
         }
         labels = {
-            "weight": "Poids releve (kg)",
+            "weight": "Poids relevé (kg)",
             "measured_at": "Date de mesure",
             "note": "Commentaire",
         }

@@ -24,10 +24,10 @@
         <h1>Paie mensuelle - {{ gym.name }}</h1>
         <div>
             <a href="{% url 'rh:attendance_bulk' %}" class="btn btn-primary">
-                <i class="fas fa-check-square"></i> Enregistrer presences
+                <i class="fas fa-check-square"></i> Enregistrer présences
             </a>
             <a href="{% url 'rh:list' %}" class="btn btn-secondary">
-                <i class="fas fa-users"></i> Employes
+                <i class="fas fa-users"></i> Employés
             </a>
         </div>
     </div>
@@ -44,7 +44,7 @@
                     </select>
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label">Annee</label>
+                    <label class="form-label">Année</label>
                     <select name="year" class="form-select">
                         {% for m in available_months %}
                         <option value="{{ m.year }}" {% if year == m.year %}selected{% endif %}>{{ m.year }}</option>
@@ -59,7 +59,7 @@
     </div>
 
     <div class="alert alert-info">
-        <h5>Resume pour {{ month_name }} {{ year }}</h5>
+        <h5>Résumé pour {{ month_name }} {{ year }}</h5>
         <p class="mb-0">Masse salariale nette du mois : <strong>{{ total_salaries }} CDF</strong></p>
     </div>
 
@@ -67,7 +67,7 @@
         <div class="col-lg-5">
             <div class="card h-100">
                 <div class="card-header">
-                    <h5 class="mb-0">Ajouter une regle de cotisation</h5>
+                    <h5 class="mb-0">Ajouter une règle de cotisation</h5>
                 </div>
                 <div class="card-body rh-scroll-area">
                     <form method="post" action="{% url 'rh:add_contribution_rule' %}">
@@ -81,7 +81,7 @@
                             {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
                         </div>
                         {% endfor %}
-                        <button type="submit" class="btn btn-outline-primary">Ajouter la regle</button>
+                        <button type="submit" class="btn btn-outline-primary">Ajouter la règle</button>
                     </form>
                 </div>
             </div>
@@ -89,7 +89,7 @@
         <div class="col-lg-7">
             <div class="card h-100">
                 <div class="card-header">
-                    <h5 class="mb-0">Regles actives du gym</h5>
+                    <h5 class="mb-0">Règles actives du gym</h5>
                 </div>
                 <div class="card-body rh-scroll-area">
                     {% if contribution_rules %}
@@ -98,7 +98,7 @@
                             <thead>
                                 <tr>
                                     <th>Libelle</th>
-                                    <th>Portee</th>
+                                    <th>Portée</th>
                                     <th>Calcul</th>
                                     <th>Statut</th>
                                     <th>Action</th>
@@ -127,7 +127,7 @@
                                             <input type="hidden" name="year" value="{{ year }}">
                                             <input type="hidden" name="month" value="{{ month }}">
                                             <button type="submit" class="btn btn-outline-secondary btn-sm">
-                                                {% if rule.is_active %}Desactiver{% else %}Activer{% endif %}
+                                                {% if rule.is_active %}Désactiver{% else %}Activer{% endif %}
                                             </button>
                                         </form>
                                     </td>
@@ -137,7 +137,7 @@
                         </table>
                     </div>
                     {% else %}
-                    <p class="text-muted mb-0">Aucune regle definie pour le moment.</p>
+                    <p class="text-muted mb-0">Aucune règle définie pour le moment.</p>
                     {% endif %}
                 </div>
             </div>
@@ -148,7 +148,7 @@
         <div class="col-md-3">
             <div class="card h-100">
                 <div class="card-body">
-                    <div class="text-muted small">Employes actifs</div>
+                    <div class="text-muted small">Employés actifs</div>
                     <h3 class="mb-0">{{ active_employees }}</h3>
                 </div>
             </div>
@@ -164,7 +164,7 @@
         <div class="col-md-3">
             <div class="card h-100">
                 <div class="card-body">
-                    <div class="text-muted small">Deja paye</div>
+                    <div class="text-muted small">Déjà payé</div>
                     <h3 class="mb-0">{{ paid_salaries|floatformat:0 }} CDF</h3>
                 </div>
             </div>
@@ -172,7 +172,7 @@
         <div class="col-md-3">
             <div class="card h-100">
                 <div class="card-body">
-                    <div class="text-muted small">Reste a payer</div>
+                    <div class="text-muted small">Reste à payer</div>
                     <h3 class="mb-0">{{ pending_salaries|floatformat:0 }} CDF</h3>
                 </div>
             </div>
@@ -188,12 +188,12 @@
                 <table class="table table-striped">
                     <thead>
                         <tr>
-                            <th>Employe</th>
+                            <th>Employé</th>
                             <th>Type</th>
                             <th>Brut</th>
                             <th>Primes</th>
                             <th>Heures sup</th>
-                            <th>Taxes/Cotis. salarie</th>
+                            <th>Taxes/Cotis. salarié</th>
                             <th>Cotis. employeur</th>
                             <th>Retenues</th>
                             <th>Avances</th>
@@ -219,9 +219,9 @@
                                 {% if data.status == 'paid' %}
                                 <span class="badge bg-success">Paye</span>
                                 {% elif data.status == 'reviewed' %}
-                                <span class="badge bg-info text-dark">Verifie</span>
+                                <span class="badge bg-info text-dark">Vérifié</span>
                                 {% elif data.status == 'approved' %}
-                                <span class="badge bg-primary">Approuve</span>
+                                <span class="badge bg-primary">Approuvé</span>
                                 {% else %}
                                 <span class="badge bg-warning text-dark">Brouillon</span>
                                 {% endif %}
@@ -231,7 +231,7 @@
                                 <form method="post" action="{% url 'rh:review_payroll_slip' data.employee.id year month %}" class="d-inline">
                                     {% csrf_token %}
                                     <button type="submit" class="btn btn-outline-primary btn-sm">
-                                        <i class="fas fa-search"></i> Verifier
+                                        <i class="fas fa-search"></i> Vérifier
                                     </button>
                                 </form>
                                 {% endif %}
@@ -249,13 +249,13 @@
                                 </a>
                                 {% endif %}
                                 <a href="{% url 'rh:detail' data.employee.id %}?year={{ year }}&month={{ month }}" class="btn btn-info btn-sm">
-                                    <i class="fas fa-eye"></i> Detail
+                                    <i class="fas fa-eye"></i> Détail
                                 </a>
                             </td>
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="12" class="text-center">Aucun employe actif</td>
+                            <td colspan="12" class="text-center">Aucun employé actif</td>
                         </tr>
                         {% endfor %}
                     </tbody>

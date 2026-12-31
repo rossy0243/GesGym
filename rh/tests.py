@@ -95,7 +95,7 @@ class RhTenantTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Alice RH")
         self.assertNotContains(response, "Bob RH")
-        self.assertContains(response, "Employes actifs")
+        self.assertContains(response, "Employés actifs")
 
     def test_other_gym_employee_detail_is_not_accessible(self):
         response = self.client.get(reverse("rh:detail", args=[self.employee_b.id]))
@@ -216,7 +216,7 @@ class RhTenantTests(TestCase):
 
         slip = PayrollSlip.objects.get(employee=self.employee_a, year=self.today.year, month=self.today.month)
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Ce bulletin est deja paye via POS.")
+        self.assertContains(response, "Ce bulletin est déjà payé via POS.")
         self.assertFalse(
             PayrollAdjustment.objects.filter(
                 employee=self.employee_a,
@@ -259,8 +259,8 @@ class RhTenantTests(TestCase):
         )
 
         slip = PayrollSlip.objects.get(employee=self.employee_a, year=self.today.year, month=self.today.month)
-        self.assertContains(leave_response, "Ce bulletin est deja paye via POS.")
-        self.assertContains(overtime_response, "Ce bulletin est deja paye via POS.")
+        self.assertContains(leave_response, "Ce bulletin est déjà payé via POS.")
+        self.assertContains(overtime_response, "Ce bulletin est déjà payé via POS.")
         self.assertFalse(
             LeaveRequest.objects.filter(
                 employee=self.employee_a,
@@ -291,9 +291,9 @@ class RhTenantTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Ce bulletin a deja ete paye via POS.")
+        self.assertContains(response, "Ce bulletin a déjà été payé via POS.")
         self.assertNotContains(response, "Ajouter une prime / avance / retenue")
-        self.assertNotContains(response, "Ajouter un conge")
+        self.assertNotContains(response, "Ajouter un congé")
         self.assertNotContains(response, "Ajouter des heures sup")
 
     def test_form_pages_render_without_gym_id_urls(self):
@@ -332,7 +332,7 @@ class RhTenantTests(TestCase):
         message = mail.outbox[0]
         self.assertEqual(message.from_email, "Org A <noreply@smartclubpro.org>")
         self.assertEqual(message.to, ["eve.coach@example.com"])
-        self.assertIn("Org A - Vos coordonnees employe", message.subject)
+        self.assertIn("Org A - Vos coordonnées employé", message.subject)
         self.assertIn("Eve Coach", message.body)
         self.assertIn("+243810000220", message.body)
         self.assertIn("Salaire journalier : 150.00 CDF", message.body)
@@ -667,9 +667,9 @@ class PresenceParLeLecteurTests(TestCase):
         from rh.models import Attendance
 
         self.Attendance = Attendance
-        self.organisation = Organization.objects.create(name="Org Presence", slug="org-presence")
+        self.organisation = Organization.objects.create(name="Org Présence", slug="org-presence")
         self.gym = Gym.objects.create(
-            organization=self.organisation, name="Gym Presence",
+            organization=self.organisation, name="Gym Présence",
             slug="gym-presence", subdomain="gym-presence",
         )
         module, _ = Module.objects.get_or_create(code="RH", defaults={"name": "RH"})
@@ -816,9 +816,9 @@ class HeureDeDepartTests(TestCase):
         from rh.models import Attendance
 
         self.Attendance = Attendance
-        self.organisation = Organization.objects.create(name="Org Depart", slug="org-depart")
+        self.organisation = Organization.objects.create(name="Org Départ", slug="org-depart")
         self.gym = Gym.objects.create(
-            organization=self.organisation, name="Gym Depart",
+            organization=self.organisation, name="Gym Départ",
             slug="gym-depart", subdomain="gym-depart",
         )
         module, _ = Module.objects.get_or_create(code="RH", defaults={"name": "RH"})
@@ -972,12 +972,12 @@ class PostesDuPersonnelTests(TestCase):
         postes = dict(Employee.ROLE_CHOICES)
 
         self.assertIn("owner", postes)
-        self.assertEqual(postes["owner"], "Proprietaire")
+        self.assertEqual(postes["owner"], "Propriétaire")
 
     def test_the_owner_is_the_only_one_allowed_a_zero_salary(self):
         # Sa fiche existe pour la porte et les presences, pas pour la paie.
         proprietaire = Employee.objects.create(
-            gym=self.gym, name="Jordan Proprietaire", role="owner",
+            gym=self.gym, name="Jordan Propriétaire", role="owner",
         )
         proprietaire.full_clean()
 
@@ -995,7 +995,7 @@ class PostesDuPersonnelTests(TestCase):
         )
         avant = build_rh_kpis(self.gym)["monthly_payroll"]
 
-        Employee.objects.create(gym=self.gym, name="Jordan Proprietaire", role="owner")
+        Employee.objects.create(gym=self.gym, name="Jordan Propriétaire", role="owner")
 
         self.assertEqual(build_rh_kpis(self.gym)["monthly_payroll"], avant)
 
@@ -1003,7 +1003,7 @@ class PostesDuPersonnelTests(TestCase):
         from rh.forms import EmployeeForm
 
         formulaire = EmployeeForm(data={
-            "name": "Jordan Proprietaire",
+            "name": "Jordan Propriétaire",
             "role": "owner",
             "phone": "+243810000999",
             "email": "",
@@ -1036,7 +1036,7 @@ class PostesDuPersonnelTests(TestCase):
         from rh.forms import EmployeeForm
 
         formulaire = EmployeeForm(data={
-            "name": "Coach en negatif",
+            "name": "Coach en négatif",
             "role": "coach",
             "phone": "+243810000997",
             "email": "",
@@ -1064,5 +1064,5 @@ class PostesDuPersonnelTests(TestCase):
         self.assertEqual(
             roles_de_compte - postes,
             set(),
-            "Ces roles de compte n'ont pas de poste correspondant au personnel.",
+            "Ces rôles de compte n'ont pas de poste correspondant au personnel.",
         )

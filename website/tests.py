@@ -310,7 +310,7 @@ class LandingFooterTests(TestCase):
 
         self.assertIn("12 avenue de la Justice", schema)
         self.assertIn("contact@royalgym.cd", schema)
-        self.assertNotIn("Adresse a confirmer", schema)
+        self.assertNotIn("Adresse à confirmer", schema)
 
     # --- Formulaire de contact -------------------------------------------------
 
@@ -501,7 +501,7 @@ class LandingContentTests(TestCase):
 
         self.assertContains(response, "SMART IT SOLUTION")
 
-    # --- Questions frequentes -------------------------------------------------
+    # --- Questions fréquentes -------------------------------------------------
 
     def test_without_any_question_the_original_three_remain(self):
         response = self.client.get("/")
@@ -548,13 +548,13 @@ class LandingContentTests(TestCase):
             organization=self.organization, question="Seconde", answer="B", position=5
         )
         LandingFaq.objects.create(
-            organization=self.organization, question="Premiere", answer="A", position=1
+            organization=self.organization, question="Première", answer="A", position=1
         )
 
         response = self.client.get("/")
         html = response.content.decode("utf-8", "replace")
 
-        self.assertLess(html.index("Premiere"), html.index("Seconde"))
+        self.assertLess(html.index("Première"), html.index("Seconde"))
 
     def test_the_questions_reach_the_search_engine_block(self):
         LandingFaq.objects.create(
@@ -607,7 +607,7 @@ class LandingFaqSettingsTests(TestCase):
         self.assertTrue(faq.is_active)
 
     def test_a_question_without_an_answer_is_refused(self):
-        self._poster(action="faq_create", question="Sans reponse", answer="   ")
+        self._poster(action="faq_create", question="Sans réponse", answer="   ")
 
         self.assertFalse(LandingFaq.objects.exists())
 
@@ -619,13 +619,13 @@ class LandingFaqSettingsTests(TestCase):
         self._poster(
             action="faq_update",
             faq_id=faq.id,
-            question="Apres",
+            question="Après",
             answer="B",
             position="1",
         )
 
         faq.refresh_from_db()
-        self.assertEqual(faq.question, "Apres")
+        self.assertEqual(faq.question, "Après")
         self.assertEqual(faq.answer, "B")
         self.assertEqual(faq.position, 1)
 
@@ -691,14 +691,14 @@ class LandingFaqSettingsTests(TestCase):
 
     def test_the_settings_page_lists_the_questions_in_editable_forms(self):
         LandingFaq.objects.create(
-            organization=self.organization, question="Ma question", answer="Ma reponse"
+            organization=self.organization, question="Ma question", answer="Ma réponse"
         )
 
         response = self.client.get(reverse("core:settings"), {"tab": "organization"})
 
-        self.assertContains(response, "Questions frequentes du site")
+        self.assertContains(response, "Questions fréquentes du site")
         self.assertContains(response, "Ma question")
-        self.assertContains(response, "Ma reponse")
+        self.assertContains(response, "Ma réponse")
 
 
 class LandingPlanTests(TestCase):
@@ -762,11 +762,11 @@ class LandingPlanTests(TestCase):
         self.assertEqual(carte["duration_label"], "45 jours")
 
     def test_a_plan_lists_its_offers(self):
-        offre = SubscriptionOffer.objects.create(gym=self.gym, name="Acces plateau")
+        offre = SubscriptionOffer.objects.create(gym=self.gym, name="Accès plateau")
         self.mensuel.offers.add(offre)
 
         carte = next(p for p in self._cartes() if p["name"] == "Mensuel")
-        self.assertEqual(carte["offers"], ["Acces plateau"])
+        self.assertEqual(carte["offers"], ["Accès plateau"])
 
     def test_an_inactive_plan_never_reaches_the_public(self):
         self.annuel.is_active = False
@@ -806,7 +806,7 @@ class LandingPlanTests(TestCase):
 
     def test_a_plan_of_a_closed_gym_is_never_shown(self):
         fermee = Gym.objects.create(
-            organization=self.organization, name="Fermee",
+            organization=self.organization, name="Fermée",
             slug="fermee-formules", subdomain="fermee-formules",
             is_active=False,
         )
