@@ -926,6 +926,8 @@
                         </div>
                     </div>
 
+                    {% include 'parrainage/_caisse_code.html' %}
+
                     <div class="row">
                         <div class="col-md-4 mb-3">
                             <label class="form-label">Montant à encaisser</label>
@@ -1222,7 +1224,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const quantity = saleType === "product" ? Number(quantityInput?.value || 1) : 1;
         const prixUnitaire = Number(selectedItem?.dataset?.price || 0);
         const deviseArticle = selectedItem?.dataset?.currency || "USD";
-        const total = prixUnitaire * Math.max(quantity, 1);
+        const total = prixUnitaire * Math.max(quantity, 1)
+            - (saleType === "subscription" && window.reductionCodePromo ? window.reductionCodePromo() : 0);
 
         if (!total) {
             amountInput.value = "";
@@ -1498,6 +1501,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function oublierLeClient() {
         porteur.value = '';
         choisi.classList.add('d-none');
+        porteur.dispatchEvent(new Event('change'));
     }
 
     function retenir(membre) {
@@ -1515,6 +1519,7 @@ document.addEventListener("DOMContentLoaded", function () {
         choisi.classList.remove('d-none');
         champ.value = '';
         champ.placeholder = 'Changer de client';
+        porteur.dispatchEvent(new Event('change'));
         indication.classList.add('d-none');
         fermer();
     }
@@ -1537,7 +1542,7 @@ document.addEventListener("DOMContentLoaded", function () {
             liste.innerHTML = '<div class="vide">Aucun client ne correspond à cette recherche.</div>';
         } else {
             liste.innerHTML = resultats.map(function (m, i) {
-                return '<div class="résultat" role="option" data-index="' + i + '">' +
+                return '<div class="resultat" role="option" data-index="' + i + '">' +
                     '<img src="' + echapper(m.photo || window.STATIC_AVATAR_URL || '') + '" alt="">' +
                     '<div class="flex-grow-1">' +
                         '<strong>' + echapper(m.name) + '</strong>' +
@@ -1666,6 +1671,8 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
+{# Avant l'envoi unique : un code non verifie retient l'envoi. #}
+{% include 'parrainage/_caisse_code_js.html' %}
 <script>
 // Un seul envoi par formulaire marque data-envoi-unique : le second clic d'un
 // double-clic n'envoie rien. Le serveur refuse de toute facon le doublon ; ceci

@@ -172,7 +172,9 @@ def record_subscription_payment(
     created_by=None,
     offert=False,
     motif="",
+    code_promo="",
 ):
+    code_promo = (code_promo or "").strip()
     if member.gym_id != gym.id:
         raise ValidationError("Le membre n'appartient pas à ce gym.")
     if plan.gym_id != gym.id:
@@ -184,6 +186,8 @@ def record_subscription_payment(
         motif = (motif or "").strip()
         if not motif:
             raise ValidationError("Un abonnement offert demande un motif.")
+        if code_promo:
+            raise ValidationError("Un abonnement offert ne prend pas de code promo.")
 
     # Un geste offert ne remplit aucun tiroir : celui qui l'accorde n'a pas
     # forcement de caisse a lui, comme pour un apport de fonds.
@@ -219,6 +223,7 @@ def record_subscription_payment(
             created_by=created_by,
             offert=offert,
             motif=motif,
+            code_promo=code_promo,
         )
 
     # Le lecteur porte ses propres dates de validite : il doit apprendre la
@@ -247,6 +252,7 @@ def _enregistrer_abonnement(
     created_by,
     offert,
     motif,
+    code_promo="",
 ):
     from members.models import Member
 
@@ -329,7 +335,22 @@ def _enregistrer_abonnement(
             code="periode_close",
         )
 
-    amount_usd = _money(plan.price)
+    # Verifie ici, sous le verrou du membre et avant de clore l'abonnement en
+    # cours : c'est lui qui donne droit a un code de reabonnement anticipe.
+    remise = None
+    if code_promo:
+        from parrainage import services as parrainage_services
+
+        remise = parrainage_services.verifier(
+            gym=gym,
+            member=member,
+            plan=plan,
+            code=code_promo,
+            today=today,
+            verrouiller=True,
+        )
+
+    amount_usd = _money(remise.prix if remise else plan.price)
     amount = amount_usd if currency == "USD" else _money(amount_usd * register.exchange_rate)
     # Offert : la ligne vaut zero et garde ce qu'elle aurait coute.
     valeur_offerte = _money(amount_usd * register.exchange_rate) if offert else Decimal("0.00")
@@ -368,6 +389,9 @@ def _enregistrer_abonnement(
             category="subscription",
             description=(
                 f"Offert : abonnement {plan.name}" if offert else f"Abonnement: {plan.name}"
+            ) + (
+                f" (code {remise.code.code}, {remise.code.reduction_affichee})"
+                if remise else ""
             ),
             offert=offert,
             valeur_offerte_cdf=valeur_offerte,
@@ -377,6 +401,11 @@ def _enregistrer_abonnement(
             source_model="MemberSubscription",
             source_id=subscription.id,
         )
+
+        if remise:
+            parrainage_services.enregistrer(
+                remise, subscription=subscription, payment=payment, par=created_by
+            )
 
         # Le kit de la formule, credite dans la meme transaction que la vente :
         # un paiement sans son kit, ou un kit sans paiement, ne doit pas pouvoir

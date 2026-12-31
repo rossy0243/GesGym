@@ -50,6 +50,7 @@ urlpatterns = [
     path("machines/", include("machines.urls")),
     path('rh/', include('rh.urls')),
     path('etudiants/', include('etudiants.urls')),
+    path('parrainage/', include('parrainage.urls')),
     path('products/', include('products.urls')),
     path('', include('core.urls')),
 ]
