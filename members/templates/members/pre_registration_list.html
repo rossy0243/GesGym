@@ -114,6 +114,7 @@
                         <tr>
                             <td>
                                 <strong>{{ item.first_name }} {{ item.last_name }}</strong>
+                                <small class="text-muted d-block">Sexe : {{ item.get_sex_display|default:"non renseigné" }}</small>
                                 <small class="text-muted d-block">Demande du {{ item.created_at|date:"d/m/Y H:i" }}</small>
                             </td>
                             <td>

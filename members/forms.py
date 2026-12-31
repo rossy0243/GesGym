@@ -5,7 +5,10 @@ from django.utils import timezone
 
 from core.validators import validate_safe_image_upload
 
-from .models import Member, MemberGoal, MemberPreRegistration, MemberWeightMeasurement
+from .models import Member, MemberGoal, MemberPreRegistration, MemberWeightMeasurement, Sex
+
+
+SEX_FORM_CHOICES = [("", "Choisir..."), *Sex.choices]
 
 
 class MemberCreationForm(forms.ModelForm):
@@ -18,6 +21,7 @@ class MemberCreationForm(forms.ModelForm):
         fields = [
             "first_name",
             "last_name",
+            "sex",
             "phone",
             "email",
             "address",
@@ -28,6 +32,7 @@ class MemberCreationForm(forms.ModelForm):
         labels = {
             "first_name": "Prénom",
             "last_name": "Nom",
+            "sex": "Sexe",
             "phone": "Téléphone",
             "email": "E-mail",
             "address": "Adresse",
@@ -43,6 +48,7 @@ class MemberCreationForm(forms.ModelForm):
                 "class": "form-control",
                 "placeholder": "Nom"
             }),
+            "sex": forms.Select(attrs={"class": "form-select"}),
             "phone": forms.TextInput(attrs={
                 "class": "form-control",
                 "placeholder": "Téléphone"
@@ -73,6 +79,12 @@ class MemberCreationForm(forms.ModelForm):
         for nom in ("first_name", "last_name", "phone", "email"):
             self.fields[nom].required = True
             self.fields[nom].widget.attrs["required"] = "required"
+
+        # Exige a la creation, et ne peut plus etre efface une fois connu. Une
+        # fiche ancienne, sans sexe, reste modifiable : corriger un telephone
+        # ne doit pas etre bloque par une information que l'accueil n'a pas.
+        self.fields["sex"].choices = SEX_FORM_CHOICES
+        self.fields["sex"].required = not self.instance.pk or bool(self.instance.sex)
 
     def _duplicate_exists(self, field_name, value):
         if not value or self.gym is None:
@@ -120,6 +132,7 @@ class MemberPreRegistrationForm(forms.ModelForm):
         fields = [
             "first_name",
             "last_name",
+            "sex",
             "phone",
             "email",
             "address",
@@ -133,6 +146,7 @@ class MemberPreRegistrationForm(forms.ModelForm):
                 "class": "form-control",
                 "placeholder": "Nom",
             }),
+            "sex": forms.Select(attrs={"class": "form-select"}),
             "phone": forms.TextInput(attrs={
                 "class": "form-control",
                 "placeholder": "Téléphone",
@@ -180,6 +194,8 @@ class MemberPreRegistrationForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["phone"].required = True
         self.fields["email"].required = True
+        self.fields["sex"].choices = SEX_FORM_CHOICES
+        self.fields["sex"].required = True
         self.fields["phone"].widget.attrs["required"] = "required"
         self.fields["email"].widget.attrs["required"] = "required"
 

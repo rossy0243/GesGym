@@ -681,6 +681,13 @@ body.members-screen .modal.show .modal-dialog {
                                 </div>
                             </div>
 
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="{{ form.sex.id_for_label }}">Sexe <span class="text-danger">*</span></label>
+                                    {{ form.sex }}
+                                </div>
+                            </div>
+
                             <div class="mb-3">
                                 <label class="form-label">Adresse</label>
                                 {{ form.address }}
@@ -749,6 +756,17 @@ body.members-screen .modal.show .modal-dialog {
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Email <span class="text-danger">*</span></label>
                                     <input type="email" id="edit_email" name="email" class="form-control" required>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label" for="edit_sex">Sexe</label>
+                                    <select id="edit_sex" name="sex" class="form-select">
+                                        <option value="">Non renseigné</option>
+                                        <option value="F">Femme</option>
+                                        <option value="M">Homme</option>
+                                    </select>
                                 </div>
                             </div>
 
@@ -823,6 +841,10 @@ body.members-screen .modal.show .modal-dialog {
                             <p class="mb-1">
                                 <span class="material-icons" style="font-size:14px;">email</span>
                                 <span id="viewMemberEmail">-</span>
+                            </p>
+                            <p class="mb-1">
+                                <span class="material-icons" style="font-size:14px;">wc</span>
+                                Sexe : <span id="viewMemberSex">-</span>
                             </p>
                             <p class="mb-1 small d-none" id="viewMemberUpcoming">
                                 <span class="badge bg-info text-dark">
@@ -1502,6 +1524,7 @@ body.members-screen .modal.show .modal-dialog {
                     `${data.first_name || ''} ${data.last_name || ''}`.trim() || "-";
                 document.getElementById("viewMemberPhone").innerText = data.phone || "-";
                 document.getElementById("viewMemberEmail").innerText = data.email || "-";
+                document.getElementById("viewMemberSex").innerText = data.sex;
                 // Un membre qui a paye d'avance n'est pas un impaye : sans cette
                 // mention, l'accueil le relancerait.
                 const bloqueAvenir = document.getElementById("viewMemberUpcoming");
@@ -2219,6 +2242,7 @@ body.members-screen .modal.show .modal-dialog {
                 document.getElementById("edit_member_id").value = data.id;
                 document.getElementById("edit_first_name").value = data.first_name || "";
                 document.getElementById("edit_last_name").value = data.last_name || "";
+                document.getElementById("edit_sex").value = data.sex || "";
                 document.getElementById("edit_phone").value = data.phone || "";
                 document.getElementById("edit_email").value = data.email || "";
                 document.getElementById("edit_address").value = data.address || "";
