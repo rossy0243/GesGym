@@ -13,6 +13,10 @@ MEMBER_DELETE_ROLES = frozenset({"owner"})
 MEMBER_ADMIN_ROLES = MEMBER_STATUS_ROLES
 SUBSCRIPTION_ROLES = frozenset({"owner", "manager"})
 POS_CASHIER_ROLES = frozenset({"owner", "manager", "reception", "cashier"})
+
+# Offrir un produit au comptoir. Le proprietaire offre aussi des abonnements,
+# sans limite ; le gerant et la reception, des produits seulement (pos/cadeaux.py).
+POS_GIFT_PRODUCT_ROLES = frozenset({"owner", "manager", "reception"})
 POS_HISTORY_ROLES = frozenset({"owner", "manager"})
 ACCESS_ROLES = frozenset({"owner", "manager", "reception", "cashier"})
 

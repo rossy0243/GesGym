@@ -212,6 +212,44 @@
                 </div>
                 {% endif %}
 
+                {% if staff_gifts_banner %}
+                {% comment %}
+                Un produit offert par le gerant ou la reception. Le produit est
+                deja remis : ce bandeau informe, et ne part que lorsque le
+                proprietaire declare avoir vu.
+                {% endcomment %}
+                <div class="alert alert-warning d-flex align-items-start gap-3 mb-4" role="alert">
+                    <span class="material-icons">card_giftcard</span>
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold">
+                            Produits offerts par le personnel ({{ staff_gifts_banner.total }})
+                        </div>
+                        {% for cadeau in staff_gifts_banner.cadeaux %}
+                            {% with geste=cadeau.payment %}
+                            <div class="small mt-2 d-flex flex-wrap align-items-center gap-2">
+                                <span>
+                                    <strong>{{ geste.product.name|default:geste.description }}</strong>
+                                    pour {{ geste.member.first_name }} {{ geste.member.last_name }}
+                                    &middot; par {{ geste.created_by.get_full_name|default:geste.created_by.username|default:"compte supprimé" }}
+                                    &middot; {{ geste.created_at|date:"d/m/Y H:i" }}
+                                    &middot; valeur {{ geste.valeur_offerte_cdf|floatformat:0 }} CDF
+                                    &middot; {{ geste.motif_offert }}
+                                    {% if cadeau.motif_depassement %}
+                                    &middot; <strong class="ton-urgent">produit supplémentaire le même jour : {{ cadeau.motif_depassement }}</strong>
+                                    {% endif %}
+                                </span>
+                                <form method="post" action="{% url 'pos:cadeau_vu' cadeau.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-dark">J'ai vu</button>
+                                </form>
+                            </div>
+                            {% endwith %}
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
                 {% if subscription_corrections_banner %}
                 {% comment %}
                 Une periode vendue a ete corrigee par un gerant, avant que la correction

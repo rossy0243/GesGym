@@ -317,3 +317,27 @@ def register_acknowledgements_processor(request):
             "registres": attente[:5],
         }
     }
+
+
+def staff_gifts_processor(request):
+    """
+    Montre au proprietaire les produits offerts par son personnel.
+
+    Le bandeau reste tant qu'il n'a pas declare les avoir vus.
+    """
+    from pos import cadeaux
+    from smartclub.access_control import SETTINGS_ORGANIZATION_ROLES
+
+    gym = getattr(request, "gym", None)
+    if (
+        not request.user.is_authenticated
+        or gym is None
+        or not has_role(request, SETTINGS_ORGANIZATION_ROLES)
+    ):
+        return {"staff_gifts_banner": None}
+
+    attente = list(cadeaux.a_signaler(gym))
+    if not attente:
+        return {"staff_gifts_banner": None}
+
+    return {"staff_gifts_banner": {"total": len(attente), "cadeaux": attente[:5]}}
