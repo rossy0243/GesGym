@@ -30,6 +30,7 @@ DONNEES_EFFACEES = (
     ("Mesures de poids", "members.MemberWeightMeasurement"),
     ("Abonnements souscrits", "subscriptions.MemberSubscription"),
     ("Demandes d'abonnement", "subscriptions.SubscriptionRequest"),
+    ("Utilisations de codes promo", "parrainage.UtilisationCode"),
     ("Paiements", "pos.Payment"),
     ("Sessions de caisse", "pos.CashRegister"),
     ("Passages", "access.AccessLog"),
@@ -51,6 +52,8 @@ DONNEES_EFFACEES = (
 DONNEES_CONSERVEES = (
     ("Formules d'abonnement", "subscriptions.SubscriptionPlan"),
     ("Offres", "subscriptions.SubscriptionOffer"),
+    ("Codes promo", "parrainage.CodePromo"),
+    ("Coachs et influenceurs partenaires", "parrainage.Partenaire"),
     ("Catalogue produits", "products.Product"),
     ("Machines", "machines.Machine"),
     ("Employés", "rh.Employee"),

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block page_titre %}Coach ou influenceur{% endblock %}
+
+{% block content %}
+{% include 'parrainage/_entete.html' %}
+
+<form method="post" class="card border-0 shadow-sm">
+    {% csrf_token %}
+    <div class="card-header bg-white"><strong>{% if existant %}Modifier {{ form.instance.nom }}{% else %}Nouveau coach ou influenceur{% endif %}</strong></div>
+    <div class="card-body">
+        {{ form.non_field_errors }}
+        <div class="row g-3">
+            <div class="col-md-4">{% include 'parrainage/_champ.html' with champ=form.nom %}</div>
+            <div class="col-md-4">{% include 'parrainage/_champ.html' with champ=form.telephone %}</div>
+            <div class="col-md-4">{% include 'parrainage/_champ.html' with champ=form.note %}</div>
+        </div>
+    </div>
+    <div class="card-footer bg-white d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+        <a class="btn btn-light" href="{% url 'parrainage:suivi' %}">Annuler</a>
+    </div>
+</form>
+{% endblock %}

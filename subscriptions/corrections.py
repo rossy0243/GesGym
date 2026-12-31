@@ -159,7 +159,10 @@ def ecart_de_prix(subscription, nouveau_plan):
     vente = ventes[-1]
     paye = sum((v.amount_cdf for v in ventes), Decimal("0.00"))
     taux = vente.exchange_rate or Decimal("1")
-    juste = (Decimal(nouveau_plan.price) * taux).quantize(Decimal("0.01"))
+    # Reduction du code promo comprise : elle n'est pas une somme restant due.
+    from parrainage.services import prix_du
+
+    juste = (Decimal(prix_du(subscription, nouveau_plan)) * taux).quantize(Decimal("0.01"))
     return vente, (paye - juste).quantize(Decimal("0.01"))
 
 

@@ -145,6 +145,10 @@
                     <ul class="nxl-submenu">
                         <li class="nxl-item" id="nav-abonnements-formules"><a class="nxl-link"
                                 href="{% url 'subscriptions:subscription_plan_list' %}">Formules</a></li>
+                        {% if can_promo %}
+                        <li class="nxl-item {% if nav_sub == 'parrainage' %}active{% endif %}" id="nav-abonnements-parrainage"><a class="nxl-link"
+                                href="{% url 'parrainage:codes' %}">Parrainage et codes promo</a></li>
+                        {% endif %}
 
                     </ul>
                 </li>

@@ -417,6 +417,7 @@ def create_subscription(request):
                             "confirm_closed_period", False
                         ),
                         created_by=request.user,
+                        code_promo=request.POST.get("code_promo", ""),
                     )
                     etudiants_services.appliquer_vente(
                         member=member,
@@ -443,6 +444,7 @@ def create_subscription(request):
                         "subscription_id": subscription.id,
                         "plan_id": subscription.plan_id,
                         "payment_id": payment.id,
+                        "code_promo": request.POST.get("code_promo", ""),
                         "currency": payment.currency,
                         "amount": str(payment.amount),
                     },
@@ -492,6 +494,7 @@ def create_subscription(request):
             "formules_etudiant": SubscriptionPlan.objects.filter(pk__in=formules_etudiant_ids),
             "universites": etudiants_services.universites_proposees(request.gym)
             if formules_etudiant_ids else [],
+            "code_promo": request.POST.get("code_promo", ""),
             "universite_choisie": request.POST.get("universite", ""),
             "carte_obligatoire": etudiants_services.carte_obligatoire(request.gym),
         },

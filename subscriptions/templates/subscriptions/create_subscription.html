@@ -86,6 +86,14 @@
                         <label class="form-check-label" for="{{ form.auto_renew.id_for_label }}">Renouvellement automatique</label>
                     </div>
 
+                    <div class="mb-3">
+                        <label class="form-label" for="id_code_promo">Code promo (facultatif)</label>
+                        <input type="text" name="code_promo" id="id_code_promo" class="form-control"
+                               value="{{ code_promo }}" maxlength="40" autocomplete="off"
+                               style="text-transform:uppercase">
+                        <small class="text-muted">Un seul code par vente. Un code refusé bloque l'enregistrement : rien n'est encaissé.</small>
+                    </div>
+
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label" for="{{ form.currency.id_for_label }}">Devise</label>
