@@ -10,6 +10,9 @@ Qui est compte comme etudiant ?
     etudiant ». Ses chiffres vont a l'universite de sa fiche etudiant ; sans
     fiche, ils vont a la ligne « Universite non renseignée ».
 
+    Un membre dont la formule étudiant a ete corrigee en formule ordinaire
+    n'etait pas étudiant : il sort des chiffres, même si sa fiche existe encore.
+
 Les volumes d'une salle restent modestes (quelques centaines d'etudiants) :
 les calculs se font en memoire, en une poignee de requetes, plutot qu'en
 agregats SQL difficiles a relire.
@@ -22,7 +25,7 @@ from decimal import Decimal
 
 from access.models import AccessLog
 from pos.models import Payment
-from subscriptions.models import MemberSubscription
+from subscriptions.models import MemberSubscription, SubscriptionCorrection
 
 from .models import FormuleEtudiant, ProfilEtudiant, Universite
 
@@ -104,8 +107,17 @@ def calculer(gym, debut, fin, aujourdhui=None):
         MemberSubscription.objects.filter(gym=gym, plan_id__in=formules).order_by("created_at")
     )
 
-    # Un etudiant : un acheteur d'une formule etudiant, ou un membre rattache.
-    etudiants = {a.member_id for a in abonnements} | set(profils)
+    # Un etudiant : un acheteur d'une formule etudiant, ou un membre rattache -
+    # sauf si sa formule etudiant a ete corrigee en formule ordinaire.
+    acheteurs = {a.member_id for a in abonnements}
+    declasses = set(
+        SubscriptionCorrection.objects.filter(
+            gym=gym, previous_plan_id__in=formules, new_plan__isnull=False
+        )
+        .exclude(new_plan_id__in=formules)
+        .values_list("subscription__member_id", flat=True)
+    )
+    etudiants = acheteurs | (set(profils) - declasses)
 
     universites = {u.pk: u for u in Universite.objects.filter(gym=gym)}
     lignes = {pk: LigneUniversite(universite=u) for pk, u in universites.items()}
@@ -186,6 +198,16 @@ def calculer(gym, debut, fin, aujourdhui=None):
     )
     for member_id, montant in paiements:
         ligne_de(member_id).recettes_cdf += montant or Decimal("0.00")
+    # Les corrections de formule et les remboursements se deduisent le jour ou
+    # ils sont faits, comme dans le rapport financier.
+    retraits = (
+        Payment.objects.filter(gym=gym, subscription__plan_id__in=formules)
+        .contre_recettes()
+        .filter(created_at__date__range=(debut, fin))
+        .values_list("subscription__member_id", "amount_cdf")
+    )
+    for member_id, montant in retraits:
+        ligne_de(member_id).recettes_cdf -= montant or Decimal("0.00")
 
     # --- Frequentation -------------------------------------------------------
     # Les entrees accordees, sans les retours du meme jour ni le personnel :

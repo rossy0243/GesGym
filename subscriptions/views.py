@@ -586,7 +586,9 @@ def correct_subscription_plan(request, subscription_id):
 
     try:
         trace = corrections.corriger_formule(
-            abonnement, plan, motif, request.user, acquitte=True
+            abonnement, plan, motif, request.user, acquitte=True,
+            complement_methode=(request.POST.get("complement_method") or "").strip() or None,
+            complement_devise=request.POST.get("complement_currency") or "USD",
         )
     except ValidationError as exc:
         message = exc.messages[0]
@@ -596,6 +598,7 @@ def correct_subscription_plan(request, subscription_id):
         return redirect(request.META.get("HTTP_REFERER", "members:member_list"))
 
     correction_de_caisse = getattr(trace, "correction_de_caisse", None)
+    complement = trace.complement
     log_sensitive_action(
         request,
         "subscription.plan_corrected",
@@ -609,6 +612,7 @@ def correct_subscription_plan(request, subscription_id):
             "correction_caisse": (
                 str(correction_de_caisse.amount_cdf) if correction_de_caisse else "0"
             ),
+            "complement_encaisse": str(complement.amount_cdf) if complement else "0",
             "reste_a_encaisser": str(getattr(trace, "reste_a_encaisser", 0)),
             "motif": trace.reason,
         },
@@ -623,10 +627,15 @@ def correct_subscription_plan(request, subscription_id):
             f" {correction_de_caisse.amount_cdf:.0f} CDF de trop ont été retirés "
             "des comptes."
         )
+    elif complement is not None:
+        reussite += (
+            f" Complément de {complement.amount} {complement.currency} encaissé "
+            f"dans la caisse {complement.cash_register}."
+        )
     elif getattr(trace, "reste_a_encaisser", 0) > 0:
         reussite += (
-            f" Il reste {trace.reste_a_encaisser:.0f} CDF à encaisser : "
-            "enregistrez le paiement quand le membre l'aura versé."
+            f" Il reste {trace.reste_a_encaisser:.0f} CDF à encaisser : le "
+            "complément attend à la caisse, dans « Compléments à encaisser »."
         )
 
     if _wants_json(request):

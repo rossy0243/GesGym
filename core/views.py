@@ -7,8 +7,8 @@ from django.core.paginator import Paginator
 from django.http import Http404, HttpResponse, HttpResponseBadRequest, HttpResponseForbidden, JsonResponse
 from django.urls import reverse
 from django.views.decorators.http import require_POST
-from django.db.models import Q, Count, Sum, Exists, OuterRef
-from django.db.models.functions import ExtractHour, ExtractMonth, TruncDate
+from django.db.models import Q, Count, DecimalField, Exists, OuterRef, Sum, Value
+from django.db.models.functions import Coalesce, ExtractHour, ExtractMonth, TruncDate
 from django.utils.timezone import localtime, now
 from datetime import timedelta
 import calendar
@@ -50,6 +50,22 @@ RECETTE = Q(
     payments__status="success",
     payments__type="in",
 ) & ~Q(payments__category__in=Payment.CATEGORIES_HORS_RECETTE)
+# Ce qu'une correction de formule ou un remboursement en a retire depuis.
+CONTRE_RECETTE = Q(
+    payments__status="success",
+    payments__type="out",
+    payments__category__in=Payment.CATEGORIES_CONTRE_RECETTE,
+)
+
+
+def _revenu_par_formule():
+    """Le revenu net d'un groupe d'abonnements : ventes moins contre-recettes."""
+    zero = Value(Decimal("0.00"), output_field=DecimalField())
+    return Coalesce(Sum("payments__amount_cdf", filter=RECETTE), zero) - Coalesce(
+        Sum("payments__amount_cdf", filter=CONTRE_RECETTE), zero
+    )
+
+
 from pos.validation import CONTRESIGNATURE
 from subscriptions.models import MemberSubscription
 from .accounting_reports import (
@@ -981,7 +997,9 @@ def _operations_de_periode(request, gym, period_data):
 
     encaissements = _liste_paginee(
         request,
-        paiements.recettes().select_related("member"),
+        paiements.recettes()
+        .select_related("member", "subscription__plan")
+        .prefetch_related("subscription__corrections"),
         "enc",
         "encaissements",
     )
@@ -2878,7 +2896,7 @@ def _legacy_reports_dashboard(request):
             "plan__name"
         ).annotate(
             subscriptions=Count("id", distinct=True),
-            revenue=Sum("payments__amount_cdf", filter=RECETTE)
+            revenue=_revenu_par_formule()
         ).order_by("-revenue")
     
     monthly_sales = Payment.objects.filter(
@@ -3009,7 +3027,7 @@ def reports_dashboard(request):
         start_date__range=(period_data["start_date"], period_data["end_date"]),
     ).values("plan__name").annotate(
         subscriptions=Count("id", distinct=True),
-        revenue=Sum("payments__amount_cdf", filter=RECETTE),
+        revenue=_revenu_par_formule(),
     ).order_by("-revenue")
 
     monthly_sales = incoming_period.annotate(

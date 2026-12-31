@@ -585,6 +585,30 @@ class SubscriptionCorrection(models.Model):
     )
     acknowledged_at = models.DateTimeField(null=True, blank=True)
 
+    # Le prix de la nouvelle formule au moment de la correction. Sans lui, une
+    # hausse de tarif ferait naitre une dette chez tous les membres corriges.
+    # Vide pour les corrections anterieures a ce champ, et celles de periode.
+    prix_usd = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True,
+        verbose_name="Prix de la nouvelle formule (USD)",
+    )
+
+    # Le proprietaire renonce au complement, ou l'a deja encaisse autrement.
+    complement_classe_le = models.DateTimeField(
+        null=True, blank=True, verbose_name="Complément classé le"
+    )
+    complement_classe_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name="Complément classé par",
+    )
+    complement_classe_motif = models.CharField(
+        max_length=255, blank=True, default="", verbose_name="Motif du classement"
+    )
+
     class Meta:
         verbose_name = "Correction d'abonnement"
         verbose_name_plural = "Corrections d'abonnement"

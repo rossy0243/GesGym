@@ -1117,11 +1117,39 @@ body.members-screen .modal.show .modal-dialog {
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Formule réellement vendue</label>
-                    <select class="form-select" id="planChoice">
+                    <select class="form-select" id="planChoice" onchange="updatePlanGap()">
                         {% for formule in plans %}
                         <option value="{{ formule.id }}">{{ formule.name }} - {{ formule.duration_days }} jours</option>
                         {% endfor %}
                     </select>
+                </div>
+                <div class="alert alert-light border small d-none" id="planExcess"></div>
+                <div class="border rounded p-3 mb-3 d-none" id="planComplement">
+                    <div class="fw-semibold mb-2">Complément dû : <span id="planComplementAmount"></span> USD</div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="planComplementPaid" onchange="updatePlanGap()">
+                        <label class="form-check-label" for="planComplementPaid">Le membre l'a versé : l'encaisser maintenant</label>
+                    </div>
+                    <div class="row g-2 mt-1 d-none" id="planComplementPayment">
+                        <div class="col-7">
+                            <select class="form-select form-select-sm" id="planComplementMethod" aria-label="Mode de paiement">
+                                <option value="cash">Espèces</option>
+                                <option value="mobile_money">Mobile Money</option>
+                                <option value="card">Carte bancaire</option>
+                                <option value="bank_transfer">Virement bancaire</option>
+                                <option value="check">Chèque</option>
+                            </select>
+                        </div>
+                        <div class="col-5">
+                            <select class="form-select form-select-sm" id="planComplementCurrency" aria-label="Devise">
+                                <option value="USD">USD</option>
+                                <option value="CDF">CDF</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-text">
+                        Sinon, il attendra à la caisse dans « Compléments à encaisser ».
+                    </div>
                 </div>
                 <div class="mb-2">
                     <label class="form-label fw-semibold">Motif</label>
@@ -1703,6 +1731,10 @@ body.members-screen .modal.show .modal-dialog {
                  + '<div class="text-muted small">Du ' + escapeHtml(abo.start_date)
                  + ' au ' + escapeHtml(abo.end_date) + '</div>'
                  + traces
+                 + (abo.complement_due_usd
+                    ? '<div class="small fw-semibold ton-attention">Complément à encaisser : '
+                      + escapeHtml(abo.complement_due_usd) + ' USD</div>'
+                    : '')
                  + annulation
                  + '</div>'
                  + bouton
@@ -1806,6 +1838,8 @@ body.members-screen .modal.show .modal-dialog {
         const choix = document.getElementById("planChoice");
         if (planCible.plan_id) { choix.value = String(planCible.plan_id); }
         document.getElementById("planReason").value = "";
+        document.getElementById("planComplementPaid").checked = false;
+        updatePlanGap();
         const erreur = document.getElementById("planError");
         erreur.classList.add("d-none");
         erreur.innerText = "";
@@ -1813,6 +1847,24 @@ body.members-screen .modal.show .modal-dialog {
         const fiche = bootstrap.Modal.getInstance(document.getElementById("viewMemberModal"));
         if (fiche) { fiche.hide(); }
         new bootstrap.Modal(document.getElementById("correctPlanModal")).show();
+    }
+
+    // La difference entre la formule choisie et ce que le membre a deja paye.
+    function updatePlanGap() {
+        const choix = document.getElementById("planChoice").value;
+        const memeFormule = planCible && String(planCible.plan_id) === choix;
+        const ecart = planCible && !memeFormule
+            ? parseFloat((planCible.plan_gaps || {})[choix] || "0") : 0;
+        const verse = document.getElementById("planComplementPaid").checked;
+
+        document.getElementById("planComplement").classList.toggle("d-none", !(ecart > 0));
+        document.getElementById("planComplementAmount").innerText = ecart.toFixed(2);
+        document.getElementById("planComplementPayment").classList.toggle("d-none", !verse);
+
+        const trop = document.getElementById("planExcess");
+        trop.classList.toggle("d-none", !(ecart < 0));
+        trop.innerText = "Enregistré en trop : " + Math.abs(ecart).toFixed(2)
+            + " USD, qui seront retirés des comptes.";
     }
 
     function submitPlanCorrection() {
@@ -1826,6 +1878,11 @@ body.members-screen .modal.show .modal-dialog {
         const corps = new FormData();
         corps.append("plan", document.getElementById("planChoice").value);
         corps.append("reason", document.getElementById("planReason").value);
+        if (!document.getElementById("planComplement").classList.contains("d-none")
+            && document.getElementById("planComplementPaid").checked) {
+            corps.append("complement_method", document.getElementById("planComplementMethod").value);
+            corps.append("complement_currency", document.getElementById("planComplementCurrency").value);
+        }
 
         fetch(CORRECTION_FORMULE_URL_MODELE.replace("/0/", "/" + planCible.id + "/"), {
             method: "POST",

@@ -708,6 +708,29 @@ class Payment(models.Model):
         super().save(*args, **kwargs)
         
     @property
+    def formule_corrigee(self):
+        """
+        Ce que la vente est devenue, quand sa formule a ete corrigee apres coup.
+
+        La ligne garde le libelle du jour de la vente, qui n'est jamais
+        reecrit : sans cette mention, « Abonnement: Étudiant » contredirait la
+        fiche du membre passe en standard. Precharger
+        ``subscription__corrections`` pour une liste.
+        """
+        if (
+            self.type != "in"
+            or self.category != "subscription"
+            or not self.subscription_id
+            or self.subscription.plan is None
+        ):
+            return ""
+        corrigee = any(
+            c.new_plan_id and c.corrected_at > self.created_at
+            for c in self.subscription.corrections.all()
+        )
+        return f"Formule corrigée en : {self.subscription.plan.name}" if corrigee else ""
+
+    @property
     def montant_rendu(self):
         """Ce qui est revenu dans le tiroir apres cette sortie."""
         if self.type != "out":
