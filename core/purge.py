@@ -30,6 +30,7 @@ DONNEES_EFFACEES = (
     ("Mesures de poids", "members.MemberWeightMeasurement"),
     ("Abonnements souscrits", "subscriptions.MemberSubscription"),
     ("Demandes d'abonnement", "subscriptions.SubscriptionRequest"),
+    ("Cadeaux du personnel", "pos.CadeauPersonnel"),
     ("Paiements", "pos.Payment"),
     ("Sessions de caisse", "pos.CashRegister"),
     ("Passages", "access.AccessLog"),

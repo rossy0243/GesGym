@@ -1,0 +1,122 @@
+{% comment %}
+Offrir un produit, pour le gerant et la reception. Le client est obligatoire :
+c'est lui que suit la limite d'un produit par jour.
+{% endcomment %}
+<div class="modal fade" id="offrirProduitModal" tabindex="-1" aria-labelledby="offrirProduitTitre">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{% url 'pos:offrir_produit' %}" id="offrirProduitForm" data-envoi-unique>
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title d-flex align-items-center gap-2" id="offrirProduitTitre">
+                        <span class="material-icons">card_giftcard</span>
+                        Offrir un produit
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info small">
+                        Un produit par client et par jour. Aucun encaissement ; le stock
+                        baisse et le propriétaire est informé.
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="cadeauRecherche">Client</label>
+                        <input type="search" id="cadeauRecherche" class="form-control mb-2"
+                               placeholder="Tapez un nom ou un numéro de téléphone" autocomplete="off">
+                        <select name="member" id="cadeauClient" class="form-select"
+                                aria-label="Client trouvé" required>
+                            <option value="">-- Cherchez un client ci-dessus --</option>
+                        </select>
+                        <small class="text-muted" id="cadeauIndication" aria-live="polite"></small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="cadeauProduit">Produit</label>
+                        <select name="product" id="cadeauProduit" class="form-select" required>
+                            <option value="">-- Choisir un produit --</option>
+                            {% for product in products %}
+                            <option value="{{ product.id }}">{{ product.name }} (stock : {{ product.quantity }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="cadeauMotif">Motif</label>
+                        <input type="text" name="motif_offert" id="cadeauMotif" class="form-control"
+                               maxlength="255" required placeholder="Pourquoi ce geste ?">
+                    </div>
+                    <div class="alert alert-warning mb-0 d-none" id="cadeauDepassement">
+                        <label class="form-label" for="cadeauMotifDepassement">
+                            Ce client a déjà reçu un produit offert aujourd'hui.
+                            Pourquoi un autre ?
+                        </label>
+                        <input type="text" name="motif_depassement" id="cadeauMotifDepassement"
+                               class="form-control" maxlength="255">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Offrir</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{{ clients_deja_servis|json_script:"clientsDejaServis" }}
+<script>
+(function () {
+    const dejaServis = JSON.parse(document.getElementById('clientsDejaServis').textContent);
+    const recherche = document.getElementById('cadeauRecherche');
+    const client = document.getElementById('cadeauClient');
+    const indication = document.getElementById('cadeauIndication');
+    const bloc = document.getElementById('cadeauDepassement');
+    const raison = document.getElementById('cadeauMotifDepassement');
+    let minuteur = null;
+    let derniere = 0;
+
+    function verifierLaLimite() {
+        const depasse = dejaServis.includes(Number(client.value));
+        bloc.classList.toggle('d-none', !depasse);
+        raison.required = depasse;
+    }
+
+    function proposer(membres, invite) {
+        client.replaceChildren(new Option(invite, ''));
+        membres.forEach(function (m) {
+            client.add(new Option(m.name + (m.phone ? ' - ' + m.phone : ''), m.id));
+        });
+        // Un seul resultat : il est retenu, et reste visible dans la liste.
+        if (membres.length === 1) client.value = membres[0].id;
+        verifierLaLimite();
+    }
+
+    function chercher(texte) {
+        // Les reponses arrivent dans le desordre : seule la derniere compte.
+        const jeton = ++derniere;
+        fetch("{% url 'pos:search_members' %}?q=" + encodeURIComponent(texte), { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+            .then(function (donnees) {
+                if (jeton !== derniere) return;
+                proposer(donnees.members, donnees.members.length ? '-- Choisir le client --' : '-- Aucun client trouvé --');
+                indication.textContent = donnees.tronque
+                    ? 'Les ' + donnees.members.length + ' premiers sur ' + donnees.total + '. Précisez la recherche.'
+                    : donnees.total + ' client(s) trouvé(s).';
+            })
+            .catch(function () {
+                if (jeton === derniere) indication.textContent = 'Recherche indisponible. Réessayez.';
+            });
+    }
+
+    recherche.addEventListener('input', function () {
+        clearTimeout(minuteur);
+        derniere++;
+        // Changer la recherche oublie le client : le cadeau irait au mauvais.
+        proposer([], '-- Cherchez un client ci-dessus --');
+        indication.textContent = '';
+        const texte = recherche.value.trim();
+        if (texte.length >= 2) minuteur = setTimeout(function () { chercher(texte); }, 250);
+    });
+    recherche.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') e.preventDefault();
+    });
+    client.addEventListener('change', verifierLaLimite);
+})();
+</script>

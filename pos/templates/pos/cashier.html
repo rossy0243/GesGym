@@ -93,6 +93,15 @@
                     Ouvrir la caisse
                 </button>
             {% endif %}
+            {% if peut_offrir_produit %}
+                <button type="button"
+                        class="btn btn-outline-primary d-flex align-items-center gap-1"
+                        data-bs-toggle="modal"
+                        data-bs-target="#offrirProduitModal">
+                    <span class="material-icons" style="font-size:18px;">card_giftcard</span>
+                    Offrir un produit
+                </button>
+            {% endif %}
         </div>
     </div>
 </div>
@@ -814,6 +823,10 @@
         </div>
     </div>
 </div>
+
+{% if peut_offrir_produit %}
+{% include "pos/_offrir_produit.html" %}
+{% endif %}
 
 <!-- MODAL NOUVEAU PAIEMENT -->
 <div class="modal fade" id="paymentModal" tabindex="-1">
