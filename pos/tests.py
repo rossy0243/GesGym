@@ -1118,6 +1118,18 @@ class CashierMemberSearchTests(TestCase):
 
         self.assertIn('name="member" id="memberSelect"', html)
 
+    def test_each_result_carries_the_class_the_click_listens_to(self):
+        # Le clic sur un client cherche closest('.resultat') : une ligne de
+        # resultat qui porterait une autre classe (ex. "résultat", accentue)
+        # ne serait plus cliquable, seul le clavier marcherait encore.
+        html = self.client.get(reverse("pos:cashier_dashboard")).content.decode(
+            "utf-8", "replace"
+        )
+
+        self.assertIn("closest('.resultat')", html)
+        self.assertIn("'<div class=\"resultat\" role=\"option\"", html)
+        self.assertNotIn('class="résultat"', html)
+
 
 class FutureStartDateTests(TestCase):
     """
