@@ -12,6 +12,9 @@ MEMBER_STATUS_ROLES = frozenset({"owner", "manager"})
 MEMBER_DELETE_ROLES = frozenset({"owner"})
 MEMBER_ADMIN_ROLES = MEMBER_STATUS_ROLES
 SUBSCRIPTION_ROLES = frozenset({"owner", "manager"})
+# Creer et modifier les codes promo. Les appliquer a une vente revient a la
+# caisse (POS_CASHIER_ROLES).
+PROMO_ROLES = frozenset({"owner", "manager"})
 POS_CASHIER_ROLES = frozenset({"owner", "manager", "reception", "cashier"})
 
 # Offrir un produit au comptoir. Le proprietaire offre aussi des abonnements,
@@ -105,6 +108,7 @@ def permission_flags(request):
         "can_member_status_admin": has_role(request, MEMBER_STATUS_ROLES),
         "can_member_delete": has_role(request, MEMBER_DELETE_ROLES),
         "can_subscriptions": has_role(request, SUBSCRIPTION_ROLES),
+        "can_promo": has_role(request, PROMO_ROLES),
         "can_pos_cashier": has_role(request, POS_CASHIER_ROLES),
         "can_pre_registrations": has_role(request, PRE_REGISTRATION_ROLES),
         "can_pre_registration_link": has_role(request, PRE_REGISTRATION_LINK_ROLES),

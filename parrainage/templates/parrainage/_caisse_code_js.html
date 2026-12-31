@@ -1,0 +1,88 @@
+<script>
+/* Code promo de la caisse. Le serveur decide et refait la verification a
+   l'encaissement ; ici on montre le montant exact avant d'encaisser. */
+(function () {
+    const champ = document.getElementById('codePromoInput');
+    const formulaire = document.getElementById('paymentForm');
+    if (!champ || !formulaire) { return; }
+
+    const URL_VERIFIER = "{% url 'parrainage:verifier' %}";
+    const bouton = document.getElementById('codePromoBouton');
+    const message = document.getElementById('codePromoMessage');
+    const membre = document.getElementById('memberSelect');
+    const formule = document.getElementById('planSelect');
+    const typeVente = document.getElementById('saleTypeSelect');
+    const devise = document.getElementById('currencySelect');
+
+    let applique = null;   // { cle, reduction } : le dernier code accepte
+    let jeton = 0;
+
+    function cle() {
+        return [champ.value.trim().toUpperCase(), membre?.value, formule?.value].join('|');
+    }
+
+    window.reductionCodePromo = function () {
+        return applique && applique.cle === cle() ? applique.reduction : 0;
+    };
+
+    function dire(texte, couleur) {
+        message.textContent = texte;
+        message.className = 'd-block mt-1 ' + (couleur || 'text-muted');
+    }
+
+    function rafraichir() { devise?.dispatchEvent(new Event('change')); }
+
+    function verifier() {
+        const demande = cle();
+        // Deja accepte : quitter le champ pour cliquer « Encaisser » relancerait
+        // la verification et retiendrait l'envoi pour rien.
+        if (applique && applique.cle === demande) { return; }
+        const numero = ++jeton;
+        applique = null;
+        dire('');
+        rafraichir();
+        if (!champ.value.trim()) { return; }
+        if (!membre?.value || !formule?.value) {
+            dire("Choisissez d'abord le client et la formule.");
+            return;
+        }
+        const parametres = new URLSearchParams({
+            code: champ.value, member: membre.value, plan: formule.value
+        });
+        fetch(URL_VERIFIER + '?' + parametres, { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+            .then(function (d) {
+                if (numero !== jeton) { return; }
+                if (d.ok) {
+                    applique = { cle: demande, reduction: Number(d.reduction_usd) };
+                    rafraichir();
+                }
+                dire(d.message, d.ok ? 'text-success fw-semibold' : 'text-danger');
+            })
+            .catch(function () {
+                if (numero === jeton) { dire('Vérification impossible. Réessayez.', 'text-danger'); }
+            });
+    }
+
+    bouton?.addEventListener('click', verifier);
+    champ.addEventListener('change', verifier);
+    champ.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); verifier(); }
+    });
+    membre?.addEventListener('change', verifier);
+    formule?.addEventListener('change', verifier);
+
+    // Un code saisi mais pas encore accepte : le montant affiche serait faux.
+    formulaire.addEventListener('submit', function (e) {
+        if (typeVente && typeVente.value !== 'subscription') { return; }
+        if (!champ.value.trim() || (applique && applique.cle === cle())) { return; }
+        e.preventDefault();
+        verifier();
+    });
+
+    document.getElementById('paymentModal')?.addEventListener('show.bs.modal', function () {
+        champ.value = '';
+        verifier();
+    });
+})();
+</script>

@@ -34,8 +34,11 @@ def prix_formule_usd(subscription, plan):
     Ce que ``plan`` coute, en dollars, pour cet abonnement.
 
     Le seul endroit ou un changement de formule lit le prix de la formule.
+    Reduction du code promo comprise : elle n'est pas une somme restant due.
     """
-    return _usd(plan.price)
+    from parrainage.services import prix_du
+
+    return _usd(prix_du(subscription, plan))
 
 
 def _paiements(subscription):

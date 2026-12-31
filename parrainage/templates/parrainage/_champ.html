@@ -1,0 +1,4 @@
+<label class="form-label" for="{{ champ.id_for_label }}">{{ champ.label }}{% if champ.field.required %} *{% endif %}</label>
+{{ champ }}
+{% if aide or champ.help_text %}<small class="text-muted d-block">{{ aide|default:champ.help_text }}</small>{% endif %}
+{% for e in champ.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}

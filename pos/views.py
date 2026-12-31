@@ -297,6 +297,7 @@ def cashier_dashboard(request):
                         created_by=request.user,
                         offert=offert,
                         motif=motif_offert,
+                        code_promo=request.POST.get("code_promo", ""),
                     )
                     etudiants_services.appliquer_vente(
                         member=member,
@@ -311,6 +312,7 @@ def cashier_dashboard(request):
                     metadata={
                         "payment_id": payment.id,
                         "plan_id": plan.id,
+                        "code_promo": request.POST.get("code_promo", ""),
                         "currency": payment.currency,
                         "amount": str(payment.amount),
                         "offert": offert,

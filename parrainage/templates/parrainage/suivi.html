@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load formats %}
+
+{% block page_titre %}Coachs et suivi des ventes{% endblock %}
+
+{% block content %}
+{% include 'parrainage/_entete.html' %}
+
+<form method="get" class="card border-0 shadow-sm mb-3">
+    <div class="card-body d-flex flex-wrap align-items-end gap-2">
+        <div>
+            <label class="form-label small mb-1" for="periode">Période</label>
+            <select name="periode" id="periode" class="form-select">
+                {% for code, libelle in periodes %}
+                <option value="{{ code }}" {% if code == choix_periode %}selected{% endif %}>{{ libelle }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="form-label small mb-1" for="debut">Du</label>
+            <input type="date" name="debut" id="debut" class="form-control" value="{{ debut|date:'Y-m-d' }}">
+        </div>
+        <div>
+            <label class="form-label small mb-1" for="fin">Au</label>
+            <input type="date" name="fin" id="fin" class="form-control" value="{{ fin|date:'Y-m-d' }}">
+        </div>
+        <button type="submit" class="btn btn-primary">Afficher</button>
+        <small class="text-muted ms-auto">Du {{ debut|date:"d/m/Y" }} au {{ fin|date:"d/m/Y" }}. Les dates ne servent que pour « Dates choisies ».</small>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <strong>Ce que chacun a amené</strong>
+        <a class="btn btn-primary" href="{% url 'parrainage:partenaire_nouveau' %}">Ajouter un coach ou influenceur</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light"><tr><th>Coach ou influenceur</th><th class="text-end">Ventes</th><th class="text-end">Clients</th><th class="text-end">Réductions accordées</th><th class="text-end">Encaissé</th><th></th></tr></thead>
+            <tbody>
+                {% for l in lignes %}
+                <tr>
+                    <td>{% if l.partenaire %}<strong>{{ l.partenaire.nom }}</strong>{% if l.partenaire.telephone %}<small class="d-block text-muted">{{ l.partenaire.telephone }}</small>{% endif %}{% else %}<em>Codes de la salle</em>{% endif %}</td>
+                    <td class="text-end">{{ l.ventes }}</td>
+                    <td class="text-end">{{ l.clients|length }}</td>
+                    <td class="text-end">{{ l.reduction|montant:2 }} USD</td>
+                    <td class="text-end">{{ l.encaisse|montant }} CDF</td>
+                    <td class="text-end">{% if l.partenaire %}
+                        <a class="btn btn-sm btn-light" href="{% url 'parrainage:partenaire_modifier' l.partenaire.pk %}">Modifier</a>
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'parrainage:code_nouveau' %}?coach={{ l.partenaire.pk }}">Créer un code</a>
+                    {% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-white small text-muted">Les abonnements annulés ne sont pas comptés. Les corrections de formule et les remboursements sont déduits de l'encaissé.</div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white"><strong>Détail des ventes</strong></div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light"><tr><th>Date</th><th>Client</th><th>Formule</th><th>Code</th><th class="text-end">Réduction</th><th class="text-end">Encaissé</th></tr></thead>
+            <tbody>
+                {% for u in ventes %}
+                <tr {% if u.annulee %}class="text-muted"{% endif %}>
+                    <td>{{ u.created_at|date:"d/m/Y H:i" }}</td>
+                    <td>{{ u.member.first_name }} {{ u.member.last_name }}</td>
+                    <td>{{ u.subscription.plan.name|default:"-" }}{% if u.annulee %} <span class="badge bg-secondary">Annulé</span>{% endif %}</td>
+                    <td><strong>{{ u.code.code }}</strong><small class="d-block text-muted">{{ u.code.partenaire.nom|default:"La salle" }}</small></td>
+                    <td class="text-end">{{ u.reduction_usd|montant:2 }} USD</td>
+                    <td class="text-end">{{ u.encaisse|montant }} CDF</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">Aucune vente avec un code sur cette période.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if nb_ventes > ventes|length %}<div class="card-footer bg-white small text-muted">Les {{ ventes|length }} ventes les plus récentes sur {{ nb_ventes }}. Les totaux ci-dessus comptent tout.</div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+<div class="page-header mb-3">
+    <div class="page-header-left d-flex align-items-center">
+        <div class="page-header-title d-flex align-items-center gap-2">
+            <span class="material-icons text-primary" style="font-size:28px;">sell</span>
+            <h5 class="m-b-10 mb-0">Parrainage et codes promo</h5>
+        </div>
+    </div>
+</div>
+<ul class="nav nav-pills mb-3 gap-1">
+    <li class="nav-item"><a class="nav-link {% if onglet == 'codes' %}active{% endif %}" href="{% url 'parrainage:codes' %}">Codes promo</a></li>
+    <li class="nav-item"><a class="nav-link {% if onglet == 'suivi' %}active{% endif %}" href="{% url 'parrainage:suivi' %}">Coachs et suivi des ventes</a></li>
+</ul>
