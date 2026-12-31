@@ -797,23 +797,7 @@
                         </div>
                     </div>
 
-                    <div class="mb-3" data-sale-section="subscription">
-                        <label class="form-label">Formule d'abonnement</label>
-                        <select name="plan" id="planSelect" class="form-select" required>
-                            <option value="">-- Choisir une formule --</option>
-                            {% for p in plans %}
-                                {% comment %} Sans unlocalize, le prix arrive en francais ("19,99") et
-                                   Number() le lit comme NaN : le montant reste vide. {% endcomment %}
-                                <option value="{{ p.id }}"
-                                        data-price="{{ p.price|unlocalize }}"
-                                        data-duration="{{ p.duration_days }}"
-                                        data-etudiant="{% if p.id in formules_etudiant_ids %}1{% endif %}"
-                                        data-currency="USD">
-                                    {{ p.name }} - {{ p.price|montant:2 }} USD ({{ p.duration_days }} jours){% if p.guest_invitation_label %} - invitation incluse{% endif %}
-                                </option>
-                            {% endfor %}
-                        </select>
-                    </div>
+                    {% include "pos/partials/choix_formule.html" %}
 
                     {% comment %}
                     Formule etudiant : l'universite est demandee a la vente. Le
